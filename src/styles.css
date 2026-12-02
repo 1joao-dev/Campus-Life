@@ -41,6 +41,13 @@ button { font: inherit; }
 .welcome-description { max-width: 340px; margin: 17px auto 24px; color: rgba(246, 246, 246, 0.68); font-size: 13px; line-height: 1.7; }
 .enter-button { display: flex; width: 100%; min-height: 52px; align-items: center; justify-content: center; gap: 13px; border: 0; border-radius: 12px; background: linear-gradient(100deg, #a00052, #d5006d 58%, #ff4da6); color: #fff; cursor: pointer; font-size: 13px; font-weight: 800; box-shadow: 0 10px 26px rgba(213, 0, 109, 0.24); transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease; }
 .enter-button:hover { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 14px 32px rgba(213, 0, 109, 0.32); }
+.enter-button:disabled {
+  cursor: wait;
+  opacity: 0.82;
+  transform: none;
+  filter: none;
+}
+
 .enter-button:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 .enter-button span { font-size: 19px; line-height: 1; }
 .prototype-note { margin: 16px 0 0; color: rgba(246, 246, 246, 0.38); font-size: 10px; }
