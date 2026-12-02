@@ -1,0 +1,293 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#70b8e7"/>
+      <stop offset=".58" stop-color="#b7e2f3"/>
+      <stop offset="1" stop-color="#e1f0d7"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b4e5ed"/>
+      <stop offset=".48" stop-color="#5da5b7"/>
+      <stop offset="1" stop-color="#2c6275"/>
+    </linearGradient>
+    <linearGradient id="roof" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#398f87"/>
+      <stop offset=".5" stop-color="#1d6967"/>
+      <stop offset="1" stop-color="#164e59"/>
+    </linearGradient>
+    <linearGradient id="brick" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b75c3e"/>
+      <stop offset="1" stop-color="#8d3f2f"/>
+    </linearGradient>
+    <linearGradient id="pink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f13a91"/>
+      <stop offset="1" stop-color="#b9005d"/>
+    </linearGradient>
+    <pattern id="brick-pattern" width="54" height="28" patternUnits="userSpaceOnUse">
+      <path d="M0 0H54 M0 14H54 M27 0V14 M0 14V28 M54 14V28" fill="none" stroke="#6e342b" stroke-width="1.5" opacity=".32"/>
+      <path d="M3 3H22 M31 17H50" stroke="#e38b62" stroke-width="1" opacity=".22"/>
+    </pattern>
+    <pattern id="pavers" width="56" height="28" patternUnits="userSpaceOnUse">
+      <path d="M0 0L28 14L56 0 M0 0L-28 14 M28 14L0 28 M28 14L56 28" fill="none" stroke="#9d896d" stroke-width="1" opacity=".45"/>
+      <path d="M0 0L28 14L56 0L28 -14Z" fill="#fff8e7" opacity=".08"/>
+    </pattern>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="blur"/>
+      <feOffset dy="9" result="offset"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".24"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="ground-clip">
+      <path d="M640 185L1256 493L808 717L192 409Z"/>
+    </clipPath>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <circle cx="1090" cy="105" r="43" fill="#fff2b8" opacity=".62"/>
+  <circle cx="1090" cy="105" r="59" fill="#fff2b8" opacity=".13"/>
+  <g fill="#fff" opacity=".72">
+    <path d="M170 142c8-17 31-21 44-8 8-21 40-20 47 2 22-4 34 21 17 33H180c-18-4-22-17-10-27Z"/>
+    <path d="M930 128c9-20 34-22 48-8 9-22 42-19 48 4 20-3 34 18 19 30H940c-18-3-22-16-10-26Z"/>
+    <path d="M1120 250c7-13 25-16 35-5 7-17 31-16 36 2 17-2 27 15 14 25h-76c-15-3-18-13-9-22Z" opacity=".55"/>
+  </g>
+
+  <!-- distant campus greenery -->
+  <path d="M0 245C100 205 170 230 252 214s151 24 235 2 148 14 221 0 148 13 220-3 151 15 352-3v145H0Z" fill="#5e9b67" opacity=".55"/>
+  <g opacity=".82">
+    <g fill="#367d4b">
+      <circle cx="42" cy="231" r="42"/><circle cx="86" cy="218" r="35"/><circle cx="142" cy="235" r="44"/>
+      <circle cx="1095" cy="229" r="42"/><circle cx="1148" cy="217" r="34"/><circle cx="1202" cy="235" r="44"/>
+    </g>
+    <g fill="#78b76c">
+      <circle cx="54" cy="216" r="24"/><circle cx="129" cy="216" r="26"/><circle cx="1112" cy="213" r="24"/><circle cx="1186" cy="216" r="27"/>
+    </g>
+  </g>
+
+  <!-- isometric campus plaza -->
+  <path d="M640 185L1256 493L808 717L192 409Z" fill="#d7c39d" filter="url(#shadow)"/>
+  <g clip-path="url(#ground-clip)">
+    <path d="M640 185L1256 493L808 717L192 409Z" fill="#d8c6a5"/>
+    <path d="M640 185L752 241L304 465L192 409Z" fill="#5b9e56"/>
+    <path d="M1190 460L1256 493L808 717L752 689Z" fill="#5c9d55"/>
+    <path d="M640 185L1256 493L808 717L192 409Z" fill="url(#pavers)"/>
+    <path d="M640 185L1256 493L808 717L192 409Z" fill="none" stroke="#a38c6d" stroke-width="5"/>
+    <path d="M668 339L948 479L668 619L388 479Z" fill="#e5d3ae" opacity=".5"/>
+    <path d="M752 381L1032 521L808 633L528 493Z" fill="#d7bd92" opacity=".38"/>
+    <g stroke="#a18d70" stroke-width="1" opacity=".42">
+      <path d="M640 185 L192 409"/>
+<path d="M668 199 L220 423"/>
+<path d="M696 213 L248 437"/>
+<path d="M724 227 L276 451"/>
+<path d="M752 241 L304 465"/>
+<path d="M780 255 L332 479"/>
+<path d="M808 269 L360 493"/>
+<path d="M836 283 L388 507"/>
+<path d="M864 297 L416 521"/>
+<path d="M892 311 L444 535"/>
+<path d="M920 325 L472 549"/>
+<path d="M948 339 L500 563"/>
+<path d="M976 353 L528 577"/>
+<path d="M1004 367 L556 591"/>
+<path d="M1032 381 L584 605"/>
+<path d="M1060 395 L612 619"/>
+<path d="M1088 409 L640 633"/>
+<path d="M1116 423 L668 647"/>
+<path d="M1144 437 L696 661"/>
+<path d="M1172 451 L724 675"/>
+<path d="M1200 465 L752 689"/>
+<path d="M1228 479 L780 703"/>
+<path d="M1256 493 L808 717"/>
+<path d="M640 185 L1256 493"/>
+<path d="M612 199 L1228 507"/>
+<path d="M584 213 L1200 521"/>
+<path d="M556 227 L1172 535"/>
+<path d="M528 241 L1144 549"/>
+<path d="M500 255 L1116 563"/>
+<path d="M472 269 L1088 577"/>
+<path d="M444 283 L1060 591"/>
+<path d="M416 297 L1032 605"/>
+<path d="M388 311 L1004 619"/>
+<path d="M360 325 L976 633"/>
+<path d="M332 339 L948 647"/>
+<path d="M304 353 L920 661"/>
+<path d="M276 367 L892 675"/>
+<path d="M248 381 L864 689"/>
+<path d="M220 395 L836 703"/>
+<path d="M192 409 L808 717"/>
+    </g>
+    <g fill="#78b968" opacity=".82">
+      <path d="M266 405l5-10 4 10 5-13 4 13 6-9 4 12h-29Z"/>
+      <path d="M330 435l4-9 4 9 5-13 4 13 6-8 4 11h-27Z"/>
+      <path d="M1080 585l5-11 4 11 5-14 5 14 5-9 5 11h-29Z"/>
+      <path d="M1160 545l4-10 4 10 5-13 4 13 5-8 4 10h-26Z"/>
+      <path d="M420 630l4-10 5 10 5-13 4 13 5-8 5 10h-28Z"/>
+    </g>
+  </g>
+
+  <!-- main academic building -->
+  <g filter="url(#shadow)">
+    <path d="M738 339L1046 493V635L738 481Z" fill="url(#brick)"/>
+    <path d="M738 339L1046 493V635L738 481Z" fill="url(#brick-pattern)"/>
+    <path d="M1046 493L1116 423V565L1046 635Z" fill="#78372c"/>
+    <path d="M808 127L1116 281L1046 351L738 197Z" fill="url(#roof)" stroke="#263d42" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M808 127L1116 281L1046 351L738 197Z" fill="none" stroke="#d8e1d5" stroke-width="9" opacity=".9"/>
+    <path d="M835 143L1092 272L1038 326L780 197Z" fill="#2e827d" opacity=".35"/>
+    <g stroke="#9bd1c4" stroke-width="3" opacity=".75">
+      <path d="M860 153L806 208"/><path d="M915 180L861 235"/><path d="M970 208L916 263"/><path d="M1025 235L971 290"/>
+    </g>
+    <path d="M738 339L1046 493" stroke="#e2b38d" stroke-width="8"/>
+    <path d="M1046 493L1116 423" stroke="#d6c6ae" stroke-width="7"/>
+    <path d="M738 339L738 481L1046 635L1046 493" fill="none" stroke="#5e3028" stroke-width="3" opacity=".5"/>
+
+    <!-- front facade windows -->
+    <g stroke="#e7d8c4" stroke-width="5">
+      <rect x="765" y="358" width="43" height="66" fill="#29424d"/>
+      <rect x="765" y="358" width="43" height="66" fill="url(#glass)" stroke="#e7d8c4" stroke-width="4"/>
+      <path d="M786 360V422" stroke="#e8f3e8" stroke-width="3"/>
+      <rect x="824" y="387" width="43" height="66" fill="url(#glass)"/>
+      <path d="M845 389V451" stroke="#e8f3e8" stroke-width="3"/>
+      <rect x="960" y="454" width="43" height="66" fill="url(#glass)"/>
+      <path d="M981 456V518" stroke="#e8f3e8" stroke-width="3"/>
+      <rect x="1018" y="482" width="22" height="62" fill="url(#glass)"/>
+    </g>
+    <g stroke="#f0e3d0" stroke-width="4">
+      <rect x="1070" y="450" width="31" height="52" fill="url(#glass)"/>
+      <rect x="1082" y="493" width="27" height="48" fill="url(#glass)"/>
+    </g>
+
+    <!-- main entrance -->
+    <rect x="876" y="426" width="70" height="105" fill="#253740" stroke="#eadbc5" stroke-width="5"/>
+    <rect x="883" y="433" width="28" height="90" fill="url(#glass)" stroke="#3a6874" stroke-width="2"/>
+    <rect x="913" y="433" width="26" height="90" fill="url(#glass)" stroke="#3a6874" stroke-width="2"/>
+    <path d="M911 434V522" stroke="#e7f2ec" stroke-width="3"/>
+    <rect x="929" y="471" width="4" height="5" fill="#ffe29b"/>
+    <path d="M852 421L960 421L981 439L872 439Z" fill="#195d62" stroke="#24363a" stroke-width="4"/>
+    <path d="M862 425L969 425" stroke="#87c9bd" stroke-width="3"/>
+    <rect x="865" y="402" width="95" height="15" rx="2" fill="#D5006D" stroke="#F3F3F3" stroke-width="3"/>
+    <text x="912" y="413" text-anchor="middle" fill="#fff" font-family="Montserrat,Arial,sans-serif" font-size="8" font-weight="900" letter-spacing="1">ENTRADA</text>
+
+    <!-- Afya identity sign -->
+    <rect x="785" y="276" width="248" height="55" rx="3" fill="#8B0047" stroke="#F3F3F3" stroke-width="5"/>
+    <rect x="792" y="283" width="234" height="41" fill="url(#pink)"/>
+    <text x="909" y="301" text-anchor="middle" fill="#fff" font-family="Georgia,serif" font-size="21" font-style="italic">Afya</text>
+    <text x="909" y="316" text-anchor="middle" fill="#fff" font-family="Montserrat,Arial,sans-serif" font-size="10" font-weight="800" letter-spacing="1">UNINOVAFAPI</text>
+
+    <!-- side wall brick courses -->
+    <g stroke="#552e28" stroke-width="2" opacity=".28">
+      <path d="M1052 508L1111 449M1052 532L1111 473M1052 556L1111 497M1052 580L1111 521M1052 604L1111 545"/>
+    </g>
+  </g>
+
+  <!-- entrance steps and central path -->
+  <g>
+    <path d="M846 538L960 538L981 550L867 550Z" fill="#9d9a8e" stroke="#6f6c64" stroke-width="2"/>
+    <path d="M856 550L971 550L990 562L875 562Z" fill="#c3b9a4" stroke="#8d8475" stroke-width="2"/>
+    <path d="M866 562L982 562L1000 574L884 574Z" fill="#d9cbb0" stroke="#9a8c75" stroke-width="2"/>
+    <path d="M884 574L986 574L1001 582L899 582Z" fill="#8B0047" stroke="#F3F3F3" stroke-width="2"/>
+  </g>
+
+  <!-- flower beds, shrubs and campus trees -->
+  <g filter="url(#shadow)">
+    <path d="M282 442L362 402L409 425L329 466Z" fill="#8c563b" stroke="#68442f" stroke-width="3"/>
+    <path d="M289 434L362 398L400 418L327 455Z" fill="#315f39" stroke="#d3a878" stroke-width="3"/>
+    <path d="M1004 608L1082 569L1130 593L1052 632Z" fill="#8c563b" stroke="#68442f" stroke-width="3"/>
+    <path d="M1011 600L1082 565L1120 586L1049 622Z" fill="#315f39" stroke="#d3a878" stroke-width="3"/>
+    <g fill="#4f9a51">
+      <circle cx="312" cy="430" r="10"/><circle cx="337" cy="421" r="9"/><circle cx="360" cy="416" r="10"/><circle cx="382" cy="418" r="9"/>
+      <circle cx="1035" cy="600" r="10"/><circle cx="1058" cy="590" r="9"/><circle cx="1082" cy="583" r="10"/><circle cx="1103" cy="588" r="9"/>
+    </g>
+    <g fill="#f5d4e2">
+      <circle cx="315" cy="422" r="4"/><circle cx="353" cy="408" r="4"/><circle cx="378" cy="410" r="4"/><circle cx="1041" cy="590" r="4"/><circle cx="1080" cy="576" r="4"/><circle cx="1107" cy="581" r="4"/>
+    </g>
+    <g fill="#D5006D">
+      <circle cx="331" cy="433" r="4"/><circle cx="370" cy="424" r="4"/><circle cx="1061" cy="604" r="4"/><circle cx="1096" cy="596" r="4"/>
+    </g>
+  </g>
+
+  <!-- palms -->
+  <g transform="translate(500 311)">
+    <ellipse cx="0" cy="3" rx="28" ry="8" fill="#23482b" opacity=".24"/>
+    <path d="M-6 2L-1 -73L8 -76L8 3Z" fill="#9b613c" stroke="#68432f" stroke-width="2"/>
+    <path d="M-2 -15L7 -15M-1 -32L8 -32M0 -49L9 -49" stroke="#d18a52" stroke-width="2"/>
+    <g fill="#2e7c43" stroke="#28633a" stroke-width="2">
+      <path d="M2 -75L-44 -117L-56 -126L-42 -91L-13 -73Z"/>
+      <path d="M2 -75L-29 -137L-32 -149L-15 -118L9 -76Z" fill="#45934d"/>
+      <path d="M2 -75L-3 -142L2 -154L12 -119L10 -74Z" fill="#5aa653"/>
+      <path d="M2 -75L27 -135L37 -144L27 -111L11 -73Z"/>
+      <path d="M2 -75L50 -113L62 -118L42 -89L10 -72Z" fill="#347c43"/>
+      <path d="M2 -75L45 -83L58 -78L30 -66L9 -70Z" fill="#4b9a4d"/>
+    </g>
+    <path d="M2 -75L-44 -117M2 -75L-29 -137M2 -75L-3 -142M2 -75L27 -135M2 -75L50 -113" stroke="#7dbb65" stroke-width="2" opacity=".7"/>
+  </g>
+  <g transform="translate(976 549) scale(.82)">
+    <ellipse cx="0" cy="3" rx="28" ry="8" fill="#23482b" opacity=".24"/>
+    <path d="M-6 2L-1 -73L8 -76L8 3Z" fill="#9b613c" stroke="#68432f" stroke-width="2"/>
+    <path d="M-2 -15L7 -15M-1 -32L8 -32M0 -49L9 -49" stroke="#d18a52" stroke-width="2"/>
+    <g fill="#2e7c43" stroke="#28633a" stroke-width="2">
+      <path d="M2 -75L-44 -117L-56 -126L-42 -91L-13 -73Z"/>
+      <path d="M2 -75L-29 -137L-32 -149L-15 -118L9 -76Z" fill="#45934d"/>
+      <path d="M2 -75L-3 -142L2 -154L12 -119L10 -74Z" fill="#5aa653"/>
+      <path d="M2 -75L27 -135L37 -144L27 -111L11 -73Z"/>
+      <path d="M2 -75L50 -113L62 -118L42 -89L10 -72Z" fill="#347c43"/>
+      <path d="M2 -75L45 -83L58 -78L30 -66L9 -70Z" fill="#4b9a4d"/>
+    </g>
+  </g>
+
+  <!-- benches -->
+  <g transform="translate(500 395)">
+    <ellipse cx="0" cy="4" rx="34" ry="8" fill="#29442b" opacity=".2"/>
+    <path d="M-20 -6V12M18 -6V12" stroke="#4b392c" stroke-width="6"/>
+    <rect x="-27" y="-25" width="54" height="12" rx="2" fill="#a85f36" stroke="#6f422d" stroke-width="3"/>
+    <rect x="-27" y="-39" width="54" height="10" rx="2" fill="#c17a45" stroke="#6f422d" stroke-width="3"/>
+    <path d="M-21 -35H21" stroke="#e0a66b" stroke-width="2"/>
+  </g>
+  <g transform="translate(780 535)">
+    <ellipse cx="0" cy="4" rx="34" ry="8" fill="#29442b" opacity=".2"/>
+    <path d="M-20 -6V12M18 -6V12" stroke="#4b392c" stroke-width="6"/>
+    <rect x="-27" y="-25" width="54" height="12" rx="2" fill="#a85f36" stroke="#6f422d" stroke-width="3"/>
+    <rect x="-27" y="-39" width="54" height="10" rx="2" fill="#c17a45" stroke="#6f422d" stroke-width="3"/>
+    <path d="M-21 -35H21" stroke="#e0a66b" stroke-width="2"/>
+  </g>
+  <g transform="translate(528 465)">
+    <ellipse cx="0" cy="4" rx="34" ry="8" fill="#29442b" opacity=".2"/>
+    <path d="M-20 -6V12M18 -6V12" stroke="#4b392c" stroke-width="6"/>
+    <rect x="-27" y="-25" width="54" height="12" rx="2" fill="#a85f36" stroke="#6f422d" stroke-width="3"/>
+    <rect x="-27" y="-39" width="54" height="10" rx="2" fill="#c17a45" stroke="#6f422d" stroke-width="3"/>
+  </g>
+
+  <!-- pathway lights -->
+  <g transform="translate(556 339)">
+    <ellipse cx="0" cy="3" rx="10" ry="4" fill="#29442b" opacity=".2"/>
+    <rect x="-3" y="-71" width="6" height="72" fill="#353b42"/>
+    <rect x="-12" y="-91" width="24" height="19" rx="3" fill="#252b32" stroke="#4e555c" stroke-width="2"/>
+    <rect x="-8" y="-87" width="16" height="11" fill="#ffe7a2"/>
+    <circle cx="0" cy="-81" r="22" fill="#fff0b5" opacity=".13"/>
+  </g>
+  <g transform="translate(920 521)">
+    <ellipse cx="0" cy="3" rx="10" ry="4" fill="#29442b" opacity=".2"/>
+    <rect x="-3" y="-71" width="6" height="72" fill="#353b42"/>
+    <rect x="-12" y="-91" width="24" height="19" rx="3" fill="#252b32" stroke="#4e555c" stroke-width="2"/>
+    <rect x="-8" y="-87" width="16" height="11" fill="#ffe7a2"/>
+    <circle cx="0" cy="-81" r="22" fill="#fff0b5" opacity=".13"/>
+  </g>
+
+  <!-- campus wayfinding -->
+  <g transform="translate(500 339)">
+    <rect x="-36" y="-45" width="72" height="24" rx="3" fill="#8B0047" stroke="#F3F3F3" stroke-width="3"/>
+    <text x="0" y="-29" text-anchor="middle" fill="#fff" font-family="Montserrat,Arial,sans-serif" font-size="8" font-weight="900">BIBLIOTECA</text>
+    <rect x="-2" y="-21" width="4" height="21" fill="#75503a"/>
+  </g>
+  <g transform="translate(920 549)">
+    <rect x="-32" y="-45" width="64" height="24" rx="3" fill="#8B0047" stroke="#F3F3F3" stroke-width="3"/>
+    <text x="0" y="-29" text-anchor="middle" fill="#fff" font-family="Montserrat,Arial,sans-serif" font-size="8" font-weight="900">CANTINA</text>
+    <rect x="-2" y="-21" width="4" height="21" fill="#75503a"/>
+  </g>
+
+  <!-- subtle foreground grass and light -->
+  <g fill="#4c934d" opacity=".8">
+    <path d="M255 515l5-15 4 14 6-11 4 13 5-9 4 10Z"/>
+    <path d="M1125 655l5-15 4 14 6-11 4 13 5-9 4 10Z"/>
+    <path d="M650 680l4-13 4 12 5-9 4 10Z"/>
+  </g>
+  <path d="M192 409L808 717L1256 493" fill="none" stroke="#7d6a4f" stroke-width="3" opacity=".5"/>
+</svg>
