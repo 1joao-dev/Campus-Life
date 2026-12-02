@@ -126,9 +126,9 @@
 
   <!-- main academic building -->
   <g filter="url(#shadow)">
-    <path d="M738 339L1046 493V635L738 481Z" fill="url(#brick)"/>
-    <path d="M738 339L1046 493V635L738 481Z" fill="url(#brick-pattern)"/>
-    <path d="M1046 493L1116 423V565L1046 635Z" fill="#78372c"/>
+    <path d="M738 197L1046 351V493L738 339Z" fill="url(#brick)"/>
+    <path d="M738 197L1046 351V635L738 481Z" fill="url(#brick-pattern)"/>
+    <path d="M1046 351L1116 281V423L1046 493Z" fill="#78372c"/>
     <path d="M808 127L1116 281L1046 351L738 197Z" fill="url(#roof)" stroke="#263d42" stroke-width="6" stroke-linejoin="round"/>
     <path d="M808 127L1116 281L1046 351L738 197Z" fill="none" stroke="#d8e1d5" stroke-width="9" opacity=".9"/>
     <path d="M835 143L1092 272L1038 326L780 197Z" fill="#2e827d" opacity=".35"/>
@@ -136,18 +136,18 @@
       <path d="M860 153L806 208"/><path d="M915 180L861 235"/><path d="M970 208L916 263"/><path d="M1025 235L971 290"/>
     </g>
     <path d="M738 339L1046 493" stroke="#e2b38d" stroke-width="8"/>
-    <path d="M1046 493L1116 423" stroke="#d6c6ae" stroke-width="7"/>
-    <path d="M738 339L738 481L1046 635L1046 493" fill="none" stroke="#5e3028" stroke-width="3" opacity=".5"/>
+    <path d="M1046 351L1116 281" stroke="#d6c6ae" stroke-width="7"/>
+    <path d="M738 197L738 339L1046 493L1046 351" fill="none" stroke="#5e3028" stroke-width="3" opacity=".5"/>
 
     <!-- front facade windows -->
     <g stroke="#e7d8c4" stroke-width="5">
       <rect x="765" y="358" width="43" height="66" fill="#29424d"/>
       <rect x="765" y="358" width="43" height="66" fill="url(#glass)" stroke="#e7d8c4" stroke-width="4"/>
-      <path d="M786 360V422" stroke="#e8f3e8" stroke-width="3"/>
+      <path d="M786 262V422" stroke="#e8f3e8" stroke-width="3"/>
       <rect x="824" y="387" width="43" height="66" fill="url(#glass)"/>
-      <path d="M845 389V451" stroke="#e8f3e8" stroke-width="3"/>
+      <path d="M845 291V451" stroke="#e8f3e8" stroke-width="3"/>
       <rect x="960" y="454" width="43" height="66" fill="url(#glass)"/>
-      <path d="M981 456V518" stroke="#e8f3e8" stroke-width="3"/>
+      <path d="M981 358V518" stroke="#e8f3e8" stroke-width="3"/>
       <rect x="1018" y="482" width="22" height="62" fill="url(#glass)"/>
     </g>
     <g stroke="#f0e3d0" stroke-width="4">
@@ -156,34 +156,34 @@
     </g>
 
     <!-- main entrance -->
-    <rect x="876" y="426" width="70" height="105" fill="#253740" stroke="#eadbc5" stroke-width="5"/>
-    <rect x="883" y="433" width="28" height="90" fill="url(#glass)" stroke="#3a6874" stroke-width="2"/>
-    <rect x="913" y="433" width="26" height="90" fill="url(#glass)" stroke="#3a6874" stroke-width="2"/>
-    <path d="M911 434V522" stroke="#e7f2ec" stroke-width="3"/>
-    <rect x="929" y="471" width="4" height="5" fill="#ffe29b"/>
-    <path d="M852 421L960 421L981 439L872 439Z" fill="#195d62" stroke="#24363a" stroke-width="4"/>
-    <path d="M862 425L969 425" stroke="#87c9bd" stroke-width="3"/>
-    <rect x="865" y="402" width="95" height="15" rx="2" fill="#D5006D" stroke="#F3F3F3" stroke-width="3"/>
+    <rect x="876" y="328" width="70" height="105" fill="#253740" stroke="#eadbc5" stroke-width="5"/>
+    <rect x="883" y="335" width="28" height="90" fill="url(#glass)" stroke="#3a6874" stroke-width="2"/>
+    <rect x="913" y="335" width="26" height="90" fill="url(#glass)" stroke="#3a6874" stroke-width="2"/>
+    <path d="M911 336V424" stroke="#e7f2ec" stroke-width="3"/>
+    <rect x="929" y="373" width="4" height="5" fill="#ffe29b"/>
+    <path d="M852 323L960 323L981 341L872 341Z" fill="#195d62" stroke="#24363a" stroke-width="4"/>
+    <path d="M862 327L969 327" stroke="#87c9bd" stroke-width="3"/>
+    <rect x="865" y="304" width="95" height="15" rx="2" fill="#D5006D" stroke="#F3F3F3" stroke-width="3"/>
     <text x="912" y="413" text-anchor="middle" fill="#fff" font-family="Montserrat,Arial,sans-serif" font-size="8" font-weight="900" letter-spacing="1">ENTRADA</text>
 
     <!-- Afya identity sign -->
-    <rect x="785" y="276" width="248" height="55" rx="3" fill="#8B0047" stroke="#F3F3F3" stroke-width="5"/>
-    <rect x="792" y="283" width="234" height="41" fill="url(#pink)"/>
-    <text x="909" y="301" text-anchor="middle" fill="#fff" font-family="Georgia,serif" font-size="21" font-style="italic">Afya</text>
-    <text x="909" y="316" text-anchor="middle" fill="#fff" font-family="Montserrat,Arial,sans-serif" font-size="10" font-weight="800" letter-spacing="1">UNINOVAFAPI</text>
+    <rect x="785" y="307" width="248" height="55" rx="3" fill="#8B0047" stroke="#F3F3F3" stroke-width="5"/>
+    <rect x="792" y="314" width="234" height="41" fill="url(#pink)"/>
+    <text x="909" y="332" text-anchor="middle" fill="#fff" font-family="Georgia,serif" font-size="21" font-style="italic">Afya</text>
+    <text x="909" y="347" text-anchor="middle" fill="#fff" font-family="Montserrat,Arial,sans-serif" font-size="10" font-weight="800" letter-spacing="1">UNINOVAFAPI</text>
 
     <!-- side wall brick courses -->
     <g stroke="#552e28" stroke-width="2" opacity=".28">
-      <path d="M1052 508L1111 449M1052 532L1111 473M1052 556L1111 497M1052 580L1111 521M1052 604L1111 545"/>
+      <path d="M1052 366L1111 307M1052 390L1111 331M1052 414L1111 355"/>
     </g>
   </g>
 
   <!-- entrance steps and central path -->
   <g>
-    <path d="M846 538L960 538L981 550L867 550Z" fill="#9d9a8e" stroke="#6f6c64" stroke-width="2"/>
-    <path d="M856 550L971 550L990 562L875 562Z" fill="#c3b9a4" stroke="#8d8475" stroke-width="2"/>
-    <path d="M866 562L982 562L1000 574L884 574Z" fill="#d9cbb0" stroke="#9a8c75" stroke-width="2"/>
-    <path d="M884 574L986 574L1001 582L899 582Z" fill="#8B0047" stroke="#F3F3F3" stroke-width="2"/>
+    <path d="M846 420L960 420L981 432L867 432Z" fill="#9d9a8e" stroke="#6f6c64" stroke-width="2"/>
+    <path d="M856 432L971 432L990 444L875 444Z" fill="#c3b9a4" stroke="#8d8475" stroke-width="2"/>
+    <path d="M866 444L982 444L1000 456L884 456Z" fill="#d9cbb0" stroke="#9a8c75" stroke-width="2"/>
+    <path d="M884 456L986 456L1001 464L899 464Z" fill="#8B0047" stroke="#F3F3F3" stroke-width="2"/>
   </g>
 
   <!-- flower beds, shrubs and campus trees -->
