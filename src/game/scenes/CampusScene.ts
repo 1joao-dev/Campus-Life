@@ -67,7 +67,6 @@ export class CampusScene extends Phaser.Scene {
   private origin: ScreenPoint = { x: 640, y: 100 };
   private playerTile: GridPoint = { ...PLAYER_START };
   private player!: Phaser.GameObjects.Container;
-  private playerBody!: Phaser.GameObjects.Container;
 
   constructor() {
     super('CampusScene');
@@ -277,7 +276,7 @@ export class CampusScene extends Phaser.Scene {
       graphics.lineStyle(2, 0x5b4b3e, 1);
       graphics.strokePoints(points, true);
       graphics.lineStyle(1, 0xe5f4e9, 0.55);
-      graphics.lineBetween(points[0].x + 2, points[0].y + 2, points[3].x + 2, points[3].y + 2);
+      graphics.lineBetween(points[0]!.x + 2, points[0]!.y + 2, points[3]!.x + 2, points[3]!.y + 2);
     }
   }
 
@@ -424,9 +423,9 @@ export class CampusScene extends Phaser.Scene {
   }
 
   private createStudents(): void {
-    this.createCharacter({ col: 9, row: 8 }, 'ALUNO', CHARACTER_PALETTES[0], false);
-    this.createCharacter({ col: 15, row: 9 }, 'COLEGA', CHARACTER_PALETTES[1], false);
-    this.createCharacter({ col: 11, row: 12 }, 'ESTUDANTE', CHARACTER_PALETTES[2], false);
+    this.createCharacter({ col: 9, row: 8 }, 'ALUNO', CHARACTER_PALETTES[0]!, false);
+    this.createCharacter({ col: 15, row: 9 }, 'COLEGA', CHARACTER_PALETTES[1]!, false);
+    this.createCharacter({ col: 11, row: 12 }, 'ESTUDANTE', CHARACTER_PALETTES[2]!, false);
   }
 
   private createPlayer(): void {
