@@ -19,6 +19,11 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install
+      - name: Report dependency advisories
+        shell: bash
+        run: |
+          npm audit --json > audit-report.json || true
+          node --input-type=commonjs -e "const r=require('./audit-report.json'); console.log('Audit summary:', JSON.stringify(r.metadata?.vulnerabilities)); for (const [name,v] of Object.entries(r.vulnerabilities ?? {})) { const via=(v.via ?? []).map(x => typeof x === 'string' ? x : x.title).join('; '); console.log(name + ' | ' + v.severity + ' | ' + v.range + ' | fix=' + JSON.stringify(v.fixAvailable) + ' | ' + via); }"
       - name: Lint
         run: npm run lint
       - name: Typecheck
