@@ -52,9 +52,11 @@ export class CampusScene extends Phaser.Scene {
   private origin: ScreenPoint = { x: 640, y: 185 };
   private playerTile: GridPoint = { ...PLAYER_START };
   private player!: Phaser.GameObjects.Container;
+  private readonly displayName: string;
 
-  constructor() {
+  constructor(displayName: string) {
     super('CampusScene');
+    this.displayName = displayName;
   }
 
   create(): void {
@@ -511,7 +513,7 @@ export class CampusScene extends Phaser.Scene {
   private createPlayer(): void {
     this.player = this.createCharacter(
       this.playerTile,
-      'VOCÊ',
+      this.displayName.toUpperCase(),
       {
         shirt: 0xd5006d,
         pants: 0x29384d,
