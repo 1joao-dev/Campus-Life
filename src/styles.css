@@ -580,3 +580,17 @@ body.in-game .game-chrome { display: block; }
   .login-description { margin: 7px 0 14px; }
   .login-footnote { margin-top: 14px; padding-top: 10px; }
 }
+
+.icon-library { position: absolute; width: 0; height: 0; overflow: hidden; }
+.pixel-icon {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+  shape-rendering: crispEdges;
+  image-rendering: pixelated;
+}
+.nav-icon .pixel-icon { width: 21px; height: 21px; }
+.feature-item > span .pixel-icon { width: 22px; height: 22px; }
+.inventory-grid span { display: grid; place-items: center; color: #ff8bc1; }
+.inventory-grid span .pixel-icon { width: 27px; height: 27px; }
