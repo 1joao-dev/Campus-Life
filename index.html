@@ -3,44 +3,137 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#1B1025" />
-    <meta name="description" content="Campus Life — o mundo virtual da sua faculdade." />
+    <meta name="theme-color" content="#1B1026" />
+    <meta name="description" content="Campus Life — o mundo virtual da Afya UNINOVAFAPI em Teresina." />
     <link rel="icon" type="image/svg+xml" href="/assets/brand/campus-life-icon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet" />
-    <title>Campus Life — Seu campus, seu mundo</title>
+    <title>Campus Life — Afya UNINOVAFAPI</title>
   </head>
   <body>
     <div id="app">
       <div id="game-root" aria-label="Mundo virtual Campus Life"></div>
-      <div class="game-chrome" aria-hidden="true">
+
+      <div class="game-chrome" id="game-chrome">
         <header class="topbar">
-          <img class="topbar-logo" src="/assets/brand/campus-life-logo.svg" alt="" />
-          <span class="prototype-status"><span class="status-dot"></span> MUNDO SOCIAL · ALPHA</span>
+          <div class="brand-lockup">
+            <img class="topbar-logo" src="/assets/brand/campus-life-logo.svg" alt="Campus Life" />
+            <div class="campus-location">
+              <strong>AFYA UNINOVAFAPI</strong>
+              <span>PÁTIO PRINCIPAL · TERESINA, PI</span>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <div class="online-pill"><span class="online-dot"></span><strong>24</strong> estudantes online</div>
+            <div class="wallet-pill"><span>✦</span> 1.250</div>
+            <button class="profile-chip" type="button" data-panel="profile" aria-label="Abrir perfil">
+              <span class="profile-avatar">CL</span>
+              <span id="current-student">Estudante</span>
+              <span class="profile-chevron">⌄</span>
+            </button>
+          </div>
         </header>
+
+        <aside class="side-nav" aria-label="Menu do Campus Life">
+          <div class="side-nav-label">CAMPUS</div>
+          <button class="nav-button is-selected" type="button" data-panel="profile" aria-label="Perfil">
+            <span class="nav-icon">◉</span><small>Perfil</small>
+          </button>
+          <button class="nav-button" type="button" data-panel="friends" aria-label="Amigos">
+            <span class="nav-icon">♧</span><small>Amigos</small>
+          </button>
+          <button class="nav-button" type="button" data-panel="inventory" aria-label="Mochila">
+            <span class="nav-icon">▣</span><small>Mochila</small>
+          </button>
+          <button class="nav-button" type="button" data-panel="events" aria-label="Eventos">
+            <span class="nav-icon">★</span><small>Eventos</small>
+          </button>
+          <button class="nav-button" type="button" data-panel="map" aria-label="Mapa">
+            <span class="nav-icon">⌖</span><small>Mapa</small>
+          </button>
+          <div class="side-nav-spacer"></div>
+          <button class="nav-button nav-settings" type="button" data-panel="settings" aria-label="Configurações">
+            <span class="nav-icon">⚙</span><small>Ajustes</small>
+          </button>
+        </aside>
+
+        <div class="world-caption">
+          <span class="world-pin">⌖</span>
+          <div><strong>PÁTIO PRINCIPAL</strong><small>Afya UNINOVAFAPI · Teresina, Piauí</small></div>
+        </div>
+
+        <aside id="info-panel" class="info-panel" aria-live="polite" hidden>
+          <div class="info-panel-head">
+            <div><span class="panel-kicker">CAMPUS LIFE</span><h2 id="info-panel-title">Seu perfil</h2></div>
+            <button id="close-info-panel" class="panel-close" type="button" aria-label="Fechar painel">×</button>
+          </div>
+          <div id="info-panel-content" class="info-panel-content"></div>
+        </aside>
+
+        <aside class="event-card">
+          <div class="event-card-top"><span class="event-icon">✦</span><span>AGENDA DO CAMPUS</span></div>
+          <strong>Semana de boas-vindas</strong>
+          <p>Conheça os espaços, encontre colegas e descubra o que acontece na Afya.</p>
+          <span class="event-tag">EM BREVE NO CAMPUS LIFE</span>
+        </aside>
+
+        <section class="chat-dock" id="chat-dock" aria-label="Chat do campus">
+          <header class="chat-head">
+            <div class="chat-head-title"><span class="chat-live-dot"></span><div><strong>Chat do campus</strong><small>CANAL GERAL · DEMONSTRAÇÃO</small></div></div>
+            <button id="chat-minimize" class="chat-minimize" type="button" aria-label="Minimizar chat">−</button>
+          </header>
+          <div id="chat-messages" class="chat-messages" aria-live="polite">
+            <div class="chat-message"><span class="chat-user">MARINA</span><span class="chat-copy">Alguém vai pra biblioteca depois da aula?</span></div>
+            <div class="chat-message"><span class="chat-user chat-user-pink">CAIO</span><span class="chat-copy">Partiu cantina! ☕</span></div>
+            <div class="chat-message"><span class="chat-user chat-user-gold">LIA</span><span class="chat-copy">Oi, pessoal! 👋</span></div>
+          </div>
+          <form id="chat-form" class="chat-form">
+            <input id="chat-input" type="text" maxlength="120" placeholder="Converse com o campus..." autocomplete="off" aria-label="Mensagem" />
+            <button type="submit" aria-label="Enviar mensagem">➤</button>
+          </form>
+        </section>
+
         <div class="movement-hint">
           <span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span>
           <span class="hint-divider">ou</span>
           <span class="keycap">↑</span><span class="keycap">←</span><span class="keycap">↓</span><span class="keycap">→</span>
-          <span class="hint-copy">para caminhar · clique no chão para ir até um local</span>
-        </div>
-        <div class="chat-preview">
-          <span class="chat-preview-icon">✦</span>
-          <div>
-            <strong>Comunidade do campus</strong>
-            <small>O pátio está aberto. Encontre os colegas pelo campus.</small>
-          </div>
+          <span class="hint-copy">mover personagem · clique no piso para caminhar</span>
         </div>
       </div>
+
       <section id="welcome-screen" class="welcome-screen" aria-labelledby="welcome-title">
-        <div class="welcome-card">
-          <img class="welcome-logo" src="/assets/brand/campus-life-logo.svg" alt="Campus Life" />
-          <p class="eyebrow">AFYA UNINOVAFAPI · TERESINA, PI</p>
-          <h1 id="welcome-title">Seu campus.<br /><span>Seu mundo.</span></h1>
-          <p class="welcome-description">Entre no pátio, caminhe pelo campus em estilo pixel art e encontre outros estudantes pelo caminho.</p>
-          <button id="enter-campus" class="enter-button" type="button">Entrar no campus <span aria-hidden="true">→</span></button>
-          <p id="welcome-status" class="prototype-note" aria-live="polite">PRÉVIA JOGÁVEL · MOVIMENTAÇÃO COM WASD OU SETAS</p>
+        <div class="welcome-shell">
+          <div class="welcome-story">
+            <div class="welcome-brand">
+              <img src="/assets/brand/campus-life-logo.svg" alt="Campus Life — Afya UNINOVAFAPI" />
+              <span>O JOGO DA NOSSA FACULDADE</span>
+            </div>
+            <p class="welcome-eyebrow">AFYA UNINOVAFAPI · TERESINA, PIAUÍ</p>
+            <h1 id="welcome-title">O mundo virtual<br />da sua <span>faculdade.</span></h1>
+            <p class="welcome-description">Um campus para explorar, fazer amizades, participar de eventos e viver a experiência universitária de um jeito novo.</p>
+            <div class="feature-grid">
+              <div class="feature-item"><span>♧</span><strong>Comunidade</strong><small>Encontre outros estudantes</small></div>
+              <div class="feature-item"><span>•••</span><strong>Chat e amizades</strong><small>Converse e interaja</small></div>
+              <div class="feature-item"><span>★</span><strong>Eventos</strong><small>Viva o campus</small></div>
+              <div class="feature-item"><span>♟</span><strong>Seu avatar</strong><small>Personalize seu estilo</small></div>
+            </div>
+            <div class="welcome-footer"><span class="footer-mark"></span> UMA NOVA FORMA DE VIVER A VIDA UNIVERSITÁRIA</div>
+          </div>
+
+          <div class="login-panel">
+            <div class="login-icon"><img src="/assets/brand/campus-life-icon.svg" alt="" /></div>
+            <p class="login-eyebrow">ACESSO DEMONSTRATIVO</p>
+            <h2>Entre no Campus Life</h2>
+            <p class="login-description">Escolha como deseja aparecer no pátio e comece a explorar.</p>
+            <form id="entry-form">
+              <label for="student-name">Nome ou apelido</label>
+              <div class="field-wrap"><span>♙</span><input id="student-name" name="student-name" type="text" maxlength="16" placeholder="Como podemos te chamar?" required autocomplete="nickname" /></div>
+              <button id="enter-campus" class="enter-button" type="submit">Entrar no campus <span aria-hidden="true">→</span></button>
+            </form>
+            <div class="login-footnote"><span>✦</span><p>Esta é uma prévia interativa. Cadastro, autenticação e multiplayer serão conectados nas próximas etapas.</p></div>
+            <div id="welcome-status" class="welcome-status" aria-live="polite">CAMPUS LIFE · AFYA UNINOVAFAPI</div>
+          </div>
         </div>
       </section>
     </div>
