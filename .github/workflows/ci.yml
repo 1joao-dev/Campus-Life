@@ -8,22 +8,19 @@ on:
 
 jobs:
   validate:
-    name: Typecheck, lint, test and build
+    name: Typecheck, lint, audit, test and build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 24
       - name: Install dependencies
         run: npm install
-      - name: Report dependency advisories
-        shell: bash
-        run: |
-          npm audit --json > audit-report.json || true
-          node --input-type=commonjs -e "const r=require('./audit-report.json'); console.log('Audit summary:', JSON.stringify(r.metadata?.vulnerabilities)); for (const [name,v] of Object.entries(r.vulnerabilities ?? {})) { const via=(v.via ?? []).map(x => typeof x === 'string' ? x : x.title).join('; '); console.log(name + ' | ' + v.severity + ' | ' + v.range + ' | fix=' + JSON.stringify(v.fixAvailable) + ' | ' + via); }"
+      - name: Dependency security audit
+        run: npm audit --audit-level=moderate
       - name: Lint
         run: npm run lint
       - name: Typecheck
