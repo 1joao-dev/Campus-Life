@@ -123,7 +123,7 @@ body.in-game .game-chrome { display: block; }
 .keycap { width: 19px; height: 19px; display: inline-grid; place-items: center; border: 1px solid rgba(255, 255, 255, .24); border-radius: 5px; background: rgba(255, 255, 255, .08); color: #fff; font-size: 9px; font-weight: 800; }
 .hint-divider { margin: 0 3px; color: rgba(255, 255, 255, .5); }
 .hint-copy { margin-left: 7px; }
-.welcome-screen { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; overflow: auto; padding: 28px; background: radial-gradient(ellipse at 15% 15%, rgba(213, 0, 109, .28), transparent 42%), radial-gradient(ellipse at 85% 85%, rgba(139, 0, 71, .34), transparent 40%), #1B1026; transition: opacity .38s ease, visibility .38s ease, transform .38s ease; }
+.welcome-screen { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; overflow: hidden; padding: 28px; background: radial-gradient(ellipse at 15% 15%, rgba(213, 0, 109, .28), transparent 42%), radial-gradient(ellipse at 85% 85%, rgba(139, 0, 71, .34), transparent 40%), #1B1026; transition: opacity .38s ease, visibility .38s ease, transform .38s ease; }
 .welcome-screen::before, .welcome-screen::after { position: absolute; width: 360px; height: 360px; border: 1px solid rgba(255, 77, 166, .12); content: ''; pointer-events: none; transform: rotate(45deg); }
 .welcome-screen::before { top: -230px; left: -110px; box-shadow: 0 0 0 24px rgba(213, 0, 109, .025), 0 0 0 48px rgba(213, 0, 109, .02); }
 .welcome-screen::after { right: -220px; bottom: -220px; box-shadow: 0 0 0 24px rgba(213, 0, 109, .025), 0 0 0 48px rgba(213, 0, 109, .02); }
@@ -214,6 +214,26 @@ body.in-game .game-chrome { display: block; }
   .login-description { margin: 7px 0 17px; }
   .login-footnote { margin-top: 17px; }
 }
+
+@media (max-height: 700px) and (min-width: 681px) {
+  .welcome-screen { padding: 16px; }
+  .welcome-shell { height: calc(100vh - 32px); min-height: 0; }
+  .welcome-story { padding: 27px 42px; }
+  .welcome-brand { gap: 8px; margin-bottom: 18px; }
+  .welcome-brand img { width: 240px; }
+  .welcome-eyebrow { margin-bottom: 10px; font-size: 8px; }
+  .welcome-story h1 { font-size: 42px; }
+  .welcome-description { margin: 12px 0 17px; font-size: 11px; line-height: 1.6; }
+  .feature-grid { gap: 8px; }
+  .feature-item { min-height: 56px; padding: 8px 10px; }
+  .welcome-footer { margin-top: 18px; }
+  .login-panel { padding: 28px 36px; }
+  .login-icon { width: 58px; height: 58px; margin-bottom: 18px; }
+  .login-description { margin: 8px 0 18px; }
+  .login-footnote { margin-top: 16px; padding-top: 12px; }
+  .welcome-status { margin-top: 14px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
