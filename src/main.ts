@@ -51,11 +51,11 @@ const panelContent: Record<string, { title: string; html: string }> = {
   },
   inventory: {
     title: 'Mochila',
-    html: '<div class="inventory-grid"><div><span>▣</span><small>Mochila Campus</small></div><div><span>▤</span><small>Caderno</small></div><div><span>◈</span><small>Fones</small></div><div><span>●</span><small>Café</small></div></div><p class="panel-note">A mochila mostra itens demonstrativos. No jogo completo, acessórios e itens poderão ser conquistados e equipados.</p>'
+    html: '<div class="inventory-grid"><div><span><svg class="pixel-icon" viewBox="0 0 32 32"><use href="#icon-bag"></use></svg></span><small>Mochila Campus</small></div><div><span><svg class="pixel-icon" viewBox="0 0 32 32"><use href="#icon-book"></use></svg></span><small>Caderno</small></div><div><span><svg class="pixel-icon" viewBox="0 0 32 32"><use href="#icon-headphones"></use></svg></span><small>Fones</small></div><div><span><svg class="pixel-icon" viewBox="0 0 32 32"><use href="#icon-coffee"></use></svg></span><small>Café</small></div></div><p class="panel-note">A mochila mostra itens demonstrativos. No jogo completo, acessórios e itens poderão ser conquistados e equipados.</p>'
   },
   store: {
     title: 'Loja do campus',
-    html: '<div class="inventory-grid"><div><span>▣</span><small>Camiseta Afya</small></div><div><span>▣</span><small>Mochila rosa</small></div><div><span>◆</span><small>Boné Campus</small></div><div><span>◈</span><small>Headset</small></div></div><div class="panel-stat-row"><span>Saldo demonstrativo</span><strong>1.250 ✦</strong></div><p class="panel-note">A loja é uma prévia visual. Nenhuma compra ou cobrança é realizada nesta versão.</p>'
+    html: '<div class="inventory-grid"><div><span><svg class="pixel-icon" viewBox="0 0 32 32"><use href="#icon-shirt"></use></svg></span><small>Camiseta Afya</small></div><div><span><svg class="pixel-icon" viewBox="0 0 32 32"><use href="#icon-bag"></use></svg></span><small>Mochila rosa</small></div><div><span><svg class="pixel-icon" viewBox="0 0 32 32"><use href="#icon-cap"></use></svg></span><small>Boné Campus</small></div><div><span><svg class="pixel-icon" viewBox="0 0 32 32"><use href="#icon-headphones"></use></svg></span><small>Headset</small></div></div><div class="panel-stat-row"><span>Saldo demonstrativo</span><strong>1.250 ✦</strong></div><p class="panel-note">A loja é uma prévia visual. Nenhuma compra ou cobrança é realizada nesta versão.</p>'
   },
   events: {
     title: 'Eventos do campus',
@@ -71,7 +71,7 @@ const panelContent: Record<string, { title: string; html: string }> = {
   },
   athletics: {
     title: 'Atléticas',
-    html: '<div class="event-panel-card"><span>ESPORTE UNIVERSITÁRIO</span><strong>Conheça as atléticas</strong><small>Torcida, integração e identidade dos cursos</small></div><div class="inventory-grid"><div><span>◆</span><small>Futebol</small></div><div><span>◉</span><small>Basquete</small></div><div><span>◈</span><small>Vôlei</small></div><div><span>★</span><small>Competições</small></div></div><p class="panel-note">Espaço demonstrativo. As atléticas oficiais poderão ter páginas próprias mediante autorização.</p>'
+    html: '<div class="event-panel-card"><span>ESPORTE UNIVERSITÁRIO</span><strong>Conheça as atléticas</strong><small>Torcida, integração e identidade dos cursos</small></div><div class="inventory-grid"><div><span><svg class="pixel-icon" viewBox="0 0 32 32"><use href="#icon-athletics"></use></svg></span><small>Futebol</small></div><div><span><svg class="pixel-icon" viewBox="0 0 32 32"><use href="#icon-athletics"></use></svg></span><small>Basquete</small></div><div><span><svg class="pixel-icon" viewBox="0 0 32 32"><use href="#icon-athletics"></use></svg></span><small>Vôlei</small></div><div><span><svg class="pixel-icon" viewBox="0 0 32 32"><use href="#icon-trophy"></use></svg></span><small>Competições</small></div></div><p class="panel-note">Espaço demonstrativo. As atléticas oficiais poderão ter páginas próprias mediante autorização.</p>'
   },
   map: {
     title: 'Mapa do campus',
