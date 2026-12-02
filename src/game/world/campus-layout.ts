@@ -8,10 +8,10 @@ export const CAMPUS_GRID = {
 export const PLAYER_START: GridPoint = { col: 12, row: 10 };
 
 const BUILDING_FOOTPRINTS = [
-  { left: 2, top: 2, right: 8, bottom: 6 },
-  { left: 16, top: 2, right: 21, bottom: 6 },
-  { left: 2, top: 12, right: 7, bottom: 16 },
-  { left: 17, top: 12, right: 22, bottom: 16 }
+  { left: 2, top: 2, right: 9, bottom: 7 },
+  { left: 16, top: 2, right: 22, bottom: 7 },
+  { left: 2, top: 12, right: 8, bottom: 17 },
+  { left: 17, top: 12, right: 23, bottom: 17 }
 ] as const;
 
 const BLOCKED_TILES = new Set([
