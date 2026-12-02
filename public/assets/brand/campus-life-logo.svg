@@ -1,27 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 180" role="img" aria-labelledby="title desc">
-  <title id="title">Campus Life</title>
-  <desc id="desc">Logo Campus Life com capelo universitário e lettering magenta e branco.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 250" role="img" aria-labelledby="title desc">
+  <title id="title">Campus Life — Afya UNINOVAFAPI</title>
+  <desc id="desc">Marca Campus Life com capelo universitário, prédios em pixel art e lettering branco e magenta.</desc>
   <defs>
-    <linearGradient id="pink" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="life" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#FF4DA6"/>
       <stop offset="1" stop-color="#D5006D"/>
     </linearGradient>
-    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+    <linearGradient id="cap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#45414d"/>
+      <stop offset="1" stop-color="#17131d"/>
+    </linearGradient>
+    <filter id="logo-shadow" x="-20%" y="-20%" width="140%" height="150%">
       <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur"/>
-      <feOffset dy="4" result="offset"/>
-      <feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer>
+      <feOffset dy="5" result="offset"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".55"/></feComponentTransfer>
       <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   </defs>
-  <g filter="url(#shadow)">
-    <path d="M33 55 92 29l59 26-59 27z" fill="#20202b" stroke="#F6F6F6" stroke-width="5" stroke-linejoin="round"/>
-    <path d="M55 64v23c19 15 56 15 75 0V64L92 81z" fill="#343442" stroke="#17101f" stroke-width="4"/>
-    <path d="M149 55v38" stroke="#FF4DA6" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="149" cy="96" r="5" fill="#FF4DA6"/>
-    <path d="M30 98h132" stroke="#FF4DA6" stroke-width="5" stroke-linecap="round"/>
-    <text x="181" y="86" fill="#F6F6F6" font-family="Montserrat, Arial, sans-serif" font-size="64" font-weight="900" letter-spacing="-3">CAMPUS</text>
-    <text x="181" y="146" fill="url(#pink)" font-family="Montserrat, Arial, sans-serif" font-size="62" font-weight="900" letter-spacing="-2">LIFE</text>
-    <path d="M180 158h305" stroke="#FF4DA6" stroke-width="3" stroke-linecap="round"/>
-    <text x="500" y="145" fill="#F6F6F6" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.6">UNIVERSITY</text>
+  <g filter="url(#logo-shadow)">
+    <g fill="#D5006D" stroke="#8B0047" stroke-width="3" shape-rendering="crispEdges">
+      <path d="M145 80V45h22V26h17v54z"/>
+      <path d="M184 80V18h24V7h18v73z"/>
+      <path d="M227 80V34h18V18h20v62z"/>
+      <path d="M386 80V37h20V19h20v61z"/>
+      <path d="M428 80V24h21V9h18v71z"/>
+      <path d="M467 80V45h18V27h20v53z"/>
+    </g>
+    <g fill="#F3F3F3" opacity=".88">
+      <rect x="157" y="48" width="6" height="9"/><rect x="157" y="64" width="6" height="9"/>
+      <rect x="196" y="28" width="7" height="9"/><rect x="196" y="46" width="7" height="9"/><rect x="196" y="64" width="7" height="9"/>
+      <rect x="238" y="39" width="7" height="9"/><rect x="238" y="57" width="7" height="9"/>
+      <rect x="398" y="43" width="7" height="9"/><rect x="398" y="61" width="7" height="9"/>
+      <rect x="439" y="29" width="7" height="9"/><rect x="439" y="47" width="7" height="9"/><rect x="439" y="65" width="7" height="9"/>
+      <rect x="478" y="50" width="7" height="9"/><rect x="478" y="66" width="7" height="9"/>
+    </g>
+    <path d="M264 26 332 2l72 27-72 31z" fill="url(#cap)" stroke="#F3F3F3" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M290 40v29c22 17 61 17 83 0V40l-41 19z" fill="#27232f" stroke="#121019" stroke-width="5"/>
+    <path d="M400 29v48" stroke="#FF4DA6" stroke-width="5" stroke-linecap="round"/>
+    <path d="M400 76l-7 12 14 1z" fill="#FF4DA6"/>
+    <text x="310" y="133" text-anchor="middle" fill="#17131d" stroke="#17131d" stroke-width="19" stroke-linejoin="round" paint-order="stroke" font-family="Montserrat,Arial,sans-serif" font-size="76" font-weight="900" letter-spacing="-4">CAMPUS</text>
+    <text x="310" y="133" text-anchor="middle" fill="#F3F3F3" stroke="#F3F3F3" stroke-width="2" paint-order="stroke" font-family="Montserrat,Arial,sans-serif" font-size="76" font-weight="900" letter-spacing="-4">CAMPUS</text>
+    <text x="310" y="201" text-anchor="middle" fill="#17131d" stroke="#17131d" stroke-width="18" stroke-linejoin="round" paint-order="stroke" font-family="Montserrat,Arial,sans-serif" font-size="76" font-weight="900" letter-spacing="-2">LIFE</text>
+    <text x="310" y="201" text-anchor="middle" fill="url(#life)" stroke="#FF4DA6" stroke-width="2" paint-order="stroke" font-family="Montserrat,Arial,sans-serif" font-size="76" font-weight="900" letter-spacing="-2">LIFE</text>
+    <rect x="116" y="211" width="388" height="34" rx="17" fill="url(#life)" stroke="#F3F3F3" stroke-width="4"/>
+    <text x="310" y="234" text-anchor="middle" fill="#FFFFFF" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="800" letter-spacing=".8">Afya UNINOVAFAPI</text>
   </g>
 </svg>
