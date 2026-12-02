@@ -1,23 +1,38 @@
 # Campus Life
 
-**O mundo virtual da sua faculdade.**  
-Protótipo de um jogo social universitário inspirado na experiência de mundos virtuais isométricos, com identidade visual própria para o projeto Campus Life.
+**O mundo virtual da sua faculdade.**
 
-> Projeto independente em desenvolvimento. A referência à Afya UNINOVAFAPI é usada para orientar o cenário acadêmico; qualquer uso institucional de marca, nome, fotografias ou planta do campus deverá ser validado com a instituição.
+Campus Life é um protótipo de jogo social universitário em perspectiva isométrica, com personagens pixel art e identidade visual própria para a comunidade da Afya UNINOVAFAPI, em Teresina — PI.
 
-## Objetivo
+> Projeto independente em desenvolvimento. A referência à Afya UNINOVAFAPI orienta o cenário acadêmico; qualquer uso institucional de marca, nome, fotografias ou planta do campus deverá ser validado com a instituição.
 
-Criar um ambiente virtual multiplayer para aproximar estudantes, cursos e atividades da comunidade universitária por meio de avatares, exploração do campus, conversas, eventos e espaços compartilhados.
+## Visão do produto
 
-## Stack inicial
+Criar um espaço virtual onde estudantes possam explorar o campus, encontrar colegas, conversar, participar de eventos, conhecer cursos e construir uma comunidade universitária.
 
-- **Phaser 3** — renderização e interação do mundo 2D isométrico.
+## Protótipo atual
+
+- Pátio principal externo em perspectiva isométrica.
+- Fachada acadêmica conceitual, jardins, palmeiras, bancos, iluminação e sinalização.
+- Avatares pixel art com variações de cabelo, roupas e acessórios.
+- Movimentação por WASD, setas do teclado ou clique no piso.
+- Busca de caminho e bloqueio de edifícios/mobiliário.
+- Tela de entrada com escolha de apelido.
+- Interface alinhada à identidade Campus Life: magenta, vinho, fundo ameixa e tipografia Montserrat/Inter.
+- Painéis demonstrativos de perfil, comunidade, mochila, eventos, mapa e configurações.
+- Chat local de demonstração. As mensagens ainda não são compartilhadas com outros usuários.
+
+**Importante:** esta versão é um protótipo visual jogável. Cadastro real, autenticação, banco de dados, chat persistente e multiplayer em tempo real ainda não estão conectados.
+
+## Stack
+
+- **Phaser 3** — renderização e interação do mundo 2D.
 - **TypeScript** — tipagem e organização do código.
 - **Vite** — desenvolvimento e build.
 - **Vitest** — testes unitários.
-- **GitHub Actions** — validação automática a cada push e pull request.
+- **GitHub Actions** — validação automatizada.
 
-O protótipo atual roda localmente no navegador. Autenticação, persistência e multiplayer ainda não estão conectados; serão implementados em etapas próprias, com validação no servidor e testes de carga antes de qualquer demonstração pública.
+O motor Phaser é carregado sob demanda quando o estudante entra no campus, reduzindo o peso da tela inicial.
 
 ## Requisitos
 
@@ -26,54 +41,54 @@ O protótipo atual roda localmente no navegador. Autenticação, persistência e
 
 ## Executar localmente
 
-```bash
+\`\`\`bash
 npm ci
 npm run dev
-```
+\`\`\`
 
 Abra o endereço informado pelo Vite no terminal.
 
 ## Verificações
 
-```bash
+\`\`\`bash
 npm run lint
 npm run typecheck
 npm run test
 npm run build
-```
+\`\`\`
 
-## Direção visual
+## Identidade visual
 
-- **Magenta principal:** `#D5006D`
-- **Magenta escuro:** `#A00052`
-- **Fundo:** `#1B1025`
-- **Texto claro:** `#F6F6F6`
-- **Destaque:** `#FF4DA6`
-- **Títulos:** Montserrat
-- **Textos e interface:** Inter
-- **Mundo:** perspectiva isométrica, estética pixelada, leitura clara e personagens originais.
+| Elemento | Valor |
+|---|---|
+| Magenta principal | \`#D5006D\` |
+| Vinho | \`#8B0047\` |
+| Fundo ameixa | \`#1B1026\` |
+| Texto claro | \`#F3F3F3\` |
+| Destaque | \`#FF4DA6\` |
+| Títulos | Montserrat |
+| Textos e interface | Inter |
 
 ## Roadmap
 
-1. Fundação do projeto, identidade visual e protótipo navegável do pátio.
-2. Mapa modular, colisões, caminhos e salas conectadas.
-3. Avatares, animações, roupas e personalização.
-4. Contas, perfis, persistência e segurança.
-5. Multiplayer em tempo real com servidor autoritativo.
-6. Chat, amizades, eventos, atléticas e minijogos.
-7. Acessibilidade, otimização, testes de carga e piloto com estudantes.
+1. **Pátio principal:** cenário inicial, colisões, movimentação e interface.
+2. **Campus modular:** biblioteca, cantina, blocos acadêmicos, laboratórios e salas conectadas.
+3. **Avatares:** editor de aparência, roupas, acessórios e animações.
+4. **Contas e perfis:** autenticação, persistência e permissões.
+5. **Multiplayer:** servidor autoritativo, sincronização de movimento e presença.
+6. **Comunidade:** chat em tempo real, amizades, eventos, atléticas e minijogos.
+7. **Preparação institucional:** acessibilidade, segurança, otimização, testes de carga e piloto com estudantes.
 
 ## Princípios de qualidade
 
 - TypeScript em modo estrito.
 - Separação entre renderização, regras do mundo e interface.
-- Testes para cálculos isométricos e regras críticas.
-- CI obrigatório para auditoria de dependências, lint, tipos, testes e build.
-- Instalação reproduzível com `npm ci` e `package-lock.json` versionado.
+- Testes para cálculos isométricos, colisões e busca de caminhos.
+- CI para lint, tipos, testes e build.
+- Instalação reproduzível com \`npm ci\` e \`package-lock.json\` versionado.
 - Nunca confiar no cliente para validar posição, permissões, moeda ou ações multiplayer.
 - Não publicar dados pessoais ou credenciais no repositório.
 
 ## Status
 
-**Em desenvolvimento — protótipo visual local com movimentação por clique/teclado, busca de caminhos, colisões básicas e carregamento sob demanda do motor do jogo.**  
-O mapa inicial é uma representação conceitual. Para reproduzir fielmente a estrutura física da Afya UNINOVAFAPI, serão necessárias referências autorizadas, como fotos dos ambientes, planta ou um mapa fornecido pela instituição.
+**Protótipo jogável em evolução.** O pátio é uma representação conceitual, não uma reprodução arquitetônica certificada. Para aproximar o mapa da estrutura real da Afya UNINOVAFAPI, serão necessárias referências autorizadas, como fotos dos ambientes, planta ou mapa fornecido pela instituição.
