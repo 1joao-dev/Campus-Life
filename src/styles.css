@@ -594,3 +594,12 @@ body.in-game .game-chrome { display: block; }
 .feature-item > span .pixel-icon { width: 22px; height: 22px; }
 .inventory-grid span { display: grid; place-items: center; color: #ff8bc1; }
 .inventory-grid span .pixel-icon { width: 27px; height: 27px; }
+
+@media (min-width: 681px) {
+  .side-nav { gap: 3px; padding-top: 10px; padding-bottom: 8px; }
+  .side-nav-label { margin-bottom: 4px; }
+  .nav-button { min-height: 42px; }
+  .nav-icon { height: 22px; }
+  .nav-button small { font-size: 6.5px; }
+  .chat-dock { width: 318px; }
+}
