@@ -13,6 +13,22 @@
   </head>
   <body>
     <div id="app">
+      <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="icon-profile" viewBox="0 0 32 32"><rect x="12" y="4" width="8" height="8"/><rect x="9" y="13" width="14" height="3"/><rect x="6" y="20" width="20" height="4"/><rect x="9" y="17" width="14" height="3"/><rect x="4" y="24" width="24" height="4"/></symbol>
+        <symbol id="icon-friends" viewBox="0 0 32 32"><rect x="12" y="4" width="8" height="8"/><rect x="3" y="8" width="6" height="7"/><rect x="23" y="8" width="6" height="7"/><rect x="9" y="14" width="14" height="3"/><rect x="8" y="18" width="16" height="5"/><rect x="4" y="23" width="10" height="5"/><rect x="18" y="23" width="10" height="5"/></symbol>
+        <symbol id="icon-chat" viewBox="0 0 32 32"><path d="M4 5h24v17H17l-7 6v-6H4z"/><rect x="9" y="11" width="3" height="3" fill="#1A1025"/><rect x="15" y="11" width="3" height="3" fill="#1A1025"/><rect x="21" y="11" width="3" height="3" fill="#1A1025"/></symbol>
+        <symbol id="icon-bag" viewBox="0 0 32 32"><rect x="6" y="10" width="20" height="18"/><rect x="10" y="5" width="12" height="5"/><rect x="9" y="14" width="14" height="3" fill="#1A1025"/><rect x="13" y="19" width="6" height="5" fill="#1A1025"/></symbol>
+        <symbol id="icon-store" viewBox="0 0 32 32"><path d="M5 10h22l-2 6H7z"/><rect x="7" y="16" width="18" height="12"/><rect x="11" y="19" width="4" height="9" fill="#1A1025"/><rect x="18" y="19" width="4" height="4" fill="#1A1025"/><rect x="9" y="5" width="14" height="4"/></symbol>
+        <symbol id="icon-calendar" viewBox="0 0 32 32"><rect x="4" y="7" width="24" height="22"/><rect x="4" y="7" width="24" height="6" fill="#8B0047"/><rect x="9" y="3" width="3" height="8"/><rect x="20" y="3" width="3" height="8"/><rect x="9" y="17" width="4" height="4" fill="#1A1025"/><rect x="16" y="17" width="4" height="4" fill="#1A1025"/><rect x="9" y="23" width="4" height="3" fill="#1A1025"/><rect x="16" y="23" width="4" height="3" fill="#1A1025"/></symbol>
+        <symbol id="icon-trophy" viewBox="0 0 32 32"><path d="M9 4h14v5h5v7l-5 5h-4v4h5v4H8v-4h5v-4H9l-5-5V9h5z"/><rect x="1" y="10" width="5" height="4"/><rect x="26" y="10" width="5" height="4"/></symbol>
+        <symbol id="icon-cap" viewBox="0 0 32 32"><path d="M2 11L16 4l14 7-14 7z"/><path d="M7 16v7l9 5 9-5v-7l-9 5z"/><rect x="28" y="12" width="2" height="10"/><rect x="26" y="22" width="6" height="3"/></symbol>
+        <symbol id="icon-athletics" viewBox="0 0 32 32"><rect x="9" y="3" width="14" height="4"/><rect x="5" y="8" width="22" height="16"/><rect x="9" y="25" width="14" height="4"/><path d="M13 8h6v5h-6zM8 14h5v5H8zM19 14h5v5h-5zM13 20h6v4h-6z"/></symbol>
+        <symbol id="icon-map" viewBox="0 0 32 32"><path d="M3 7l8-4 10 4 8-4v22l-8 4-10-4-8 4z"/><rect x="10" y="7" width="3" height="17" fill="#1A1025"/><rect x="20" y="8" width="3" height="17" fill="#1A1025"/><rect x="15" y="13" width="4" height="4" fill="#1A1025"/></symbol>
+        <symbol id="icon-settings" viewBox="0 0 32 32"><path d="M12 2h8l1 5 4 2 4-1 3 7-4 3v4l3 3-4 6-5-2-4 2-2 4h-7l-1-5-4-2-4 1-3-7 4-3v-4l-3-3 4-6 5 2z"/><rect x="12" y="12" width="8" height="8" fill="#1A1025"/></symbol>
+        <symbol id="icon-shirt" viewBox="0 0 32 32"><path d="M10 4h12l4 5 5 3-4 7-4-2v12H9V17l-4 2-4-7 5-3z"/><rect x="14" y="5" width="4" height="6" fill="#1A1025"/></symbol>
+        <symbol id="icon-gamepad" viewBox="0 0 32 32"><path d="M7 9h18l5 5v12h-7l-4-5h-6l-4 5H2V14z"/><rect x="7" y="14" width="3" height="9" fill="#1A1025"/><rect x="4" y="17" width="9" height="3" fill="#1A1025"/><rect x="21" y="15" width="3" height="3" fill="#1A1025"/><rect x="25" y="19" width="3" height="3" fill="#1A1025"/></symbol>
+        <symbol id="icon-coins" viewBox="0 0 32 32"><path d="M4 7h18v6H4zM8 14h18v6H8zM3 21h18v6H3z"/><rect x="23" y="5" width="6" height="6"/><rect x="25" y="17" width="5" height="7"/></symbol>
+      </svg>
       <div id="game-root" aria-label="Mundo virtual Campus Life"></div>
 
       <div class="game-chrome" id="game-chrome">
@@ -26,7 +42,7 @@
           </div>
           <div class="topbar-actions">
             <div class="online-pill"><span class="online-dot"></span><strong>07</strong> avatares demonstrativos</div>
-            <div class="wallet-pill"><span>✦</span> 1.250 <small>DEMO</small></div>
+            <div class="wallet-pill"><span><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-coins"></use></svg></span> 1.250 <small>DEMO</small></div>
             <button class="profile-chip" type="button" data-panel="profile" aria-label="Abrir perfil">
               <span class="profile-avatar">CL</span>
               <span id="current-student">Estudante</span>
@@ -38,38 +54,38 @@
         <aside class="side-nav" aria-label="Menu do Campus Life">
           <div class="side-nav-label">CAMPUS</div>
           <button class="nav-button is-selected" type="button" data-panel="profile" aria-label="Perfil">
-            <span class="nav-icon">♙</span><small>Perfil</small>
+            <span class="nav-icon"><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-profile"></use></svg></span><small>Perfil</small>
           </button>
           <button class="nav-button" type="button" data-panel="friends" aria-label="Amigos">
-            <span class="nav-icon">♧</span><small>Amigos</small>
+            <span class="nav-icon"><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-friends"></use></svg></span><small>Amigos</small>
           </button>
           <button class="nav-button" type="button" data-panel="chat" aria-label="Chat">
-            <span class="nav-icon">✉</span><small>Chat</small>
+            <span class="nav-icon"><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-chat"></use></svg></span><small>Chat</small>
           </button>
           <button class="nav-button" type="button" data-panel="inventory" aria-label="Mochila">
-            <span class="nav-icon">▣</span><small>Mochila</small>
+            <span class="nav-icon"><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-bag"></use></svg></span><small>Mochila</small>
           </button>
           <button class="nav-button" type="button" data-panel="store" aria-label="Loja">
-            <span class="nav-icon">▤</span><small>Loja</small>
+            <span class="nav-icon"><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-store"></use></svg></span><small>Loja</small>
           </button>
           <button class="nav-button" type="button" data-panel="events" aria-label="Eventos">
-            <span class="nav-icon">▦</span><small>Eventos</small>
+            <span class="nav-icon"><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-calendar"></use></svg></span><small>Eventos</small>
           </button>
           <button class="nav-button" type="button" data-panel="achievements" aria-label="Conquistas">
-            <span class="nav-icon">★</span><small>Conquistas</small>
+            <span class="nav-icon"><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-trophy"></use></svg></span><small>Conquistas</small>
           </button>
           <button class="nav-button" type="button" data-panel="courses" aria-label="Cursos">
-            <span class="nav-icon">♜</span><small>Cursos</small>
+            <span class="nav-icon"><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-cap"></use></svg></span><small>Cursos</small>
           </button>
           <button class="nav-button" type="button" data-panel="athletics" aria-label="Atléticas">
-            <span class="nav-icon">◆</span><small>Atléticas</small>
+            <span class="nav-icon"><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-athletics"></use></svg></span><small>Atléticas</small>
           </button>
           <button class="nav-button" type="button" data-panel="map" aria-label="Mapa">
-            <span class="nav-icon">⌖</span><small>Mapa</small>
+            <span class="nav-icon"><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-map"></use></svg></span><small>Mapa</small>
           </button>
           <div class="side-nav-spacer"></div>
           <button class="nav-button nav-settings" type="button" data-panel="settings" aria-label="Configurações">
-            <span class="nav-icon">⚙</span><small>Ajustes</small>
+            <span class="nav-icon"><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-settings"></use></svg></span><small>Ajustes</small>
           </button>
         </aside>
 
@@ -129,11 +145,11 @@
             <h1 id="welcome-title">O mundo virtual<br />da sua <span>faculdade.</span></h1>
             <p class="welcome-description">Um campus para explorar, fazer amizades, participar de eventos e viver a experiência universitária de um jeito novo.</p>
             <div class="feature-grid">
-              <div class="feature-item"><span>♧</span><strong>Comunidade</strong><small>Encontre estudantes</small></div>
-              <div class="feature-item"><span>✉</span><strong>Chat e amizades</strong><small>Converse no campus</small></div>
-              <div class="feature-item"><span>▦</span><strong>Eventos</strong><small>Viva experiências</small></div>
-              <div class="feature-item"><span>▣</span><strong>Personalização</strong><small>Crie seu avatar</small></div>
-              <div class="feature-item"><span>◆</span><strong>Minijogos</strong><small>Desafios e diversão</small></div>
+              <div class="feature-item"><span><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-friends"></use></svg></span><strong>Comunidade</strong><small>Encontre estudantes</small></div>
+              <div class="feature-item"><span><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-chat"></use></svg></span><strong>Chat e amizades</strong><small>Converse no campus</small></div>
+              <div class="feature-item"><span><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-calendar"></use></svg></span><strong>Eventos</strong><small>Viva experiências</small></div>
+              <div class="feature-item"><span><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-shirt"></use></svg></span><strong>Personalização</strong><small>Crie seu avatar</small></div>
+              <div class="feature-item"><span><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-gamepad"></use></svg></span><strong>Minijogos</strong><small>Desafios e diversão</small></div>
               <div class="feature-item"><span>✦</span><strong>Economia do campus</strong><small>Moedas e conquistas</small></div>
             </div>
             <div class="welcome-footer"><span class="footer-mark"></span> UMA NOVA FORMA DE VIVER A VIDA UNIVERSITÁRIA</div>
