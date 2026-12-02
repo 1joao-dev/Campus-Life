@@ -87,8 +87,9 @@ export class CampusScene extends Phaser.Scene {
     const leftBottom = new Phaser.Geom.Point(anchor.x - 155, anchor.y + 34);
     const frontBottom = new Phaser.Geom.Point(anchor.x, anchor.y + 102);
     const rightBottom = new Phaser.Geom.Point(anchor.x + 155, anchor.y + 34);
+    const buildingDepth = anchor.y + 104;
 
-    const building = this.add.graphics().setDepth(28);
+    const building = this.add.graphics().setDepth(buildingDepth);
     building.fillStyle(0x87462f, 1);
     building.fillPoints([left, front, frontBottom, leftBottom], true);
     building.fillStyle(0x6f382b, 1);
@@ -105,22 +106,22 @@ export class CampusScene extends Phaser.Scene {
     for (let index = 0; index < 3; index += 1) {
       this.add.rectangle(anchor.x - 105 + index * 48, windowY + 18, 25, 34, 0x8fc1c3)
         .setStrokeStyle(3, 0x4c3029)
-        .setDepth(29);
+        .setDepth(buildingDepth + 1);
       this.add.rectangle(anchor.x + 34 + index * 38, windowY + 18, 22, 32, 0x8fc1c3)
         .setStrokeStyle(3, 0x4c3029)
-        .setDepth(29);
+        .setDepth(buildingDepth + 1);
     }
 
     this.add.rectangle(anchor.x + 8, anchor.y - 4, 132, 35, 0xd5006d)
       .setStrokeStyle(2, 0xf6f6f6)
-      .setDepth(31);
+      .setDepth(buildingDepth + 2);
 
     this.add.text(anchor.x + 8, anchor.y - 13, 'Afya', {
       fontFamily: 'Montserrat, sans-serif',
       fontSize: '18px',
       fontStyle: 'bold',
       color: '#ffffff'
-    }).setOrigin(0.5).setDepth(32);
+    }).setOrigin(0.5).setDepth(buildingDepth + 3);
 
     this.add.text(anchor.x + 8, anchor.y + 1, 'UNINOVAFAPI', {
       fontFamily: 'Inter, sans-serif',
@@ -128,9 +129,10 @@ export class CampusScene extends Phaser.Scene {
       fontStyle: 'bold',
       color: '#ffffff',
       letterSpacing: 1
-    }).setOrigin(0.5).setDepth(32);
+    }).setOrigin(0.5).setDepth(buildingDepth + 3);
 
-    this.add.rectangle(anchor.x, anchor.y + 104, 58, 7, 0x39251f).setDepth(29);
+    this.add.rectangle(anchor.x, anchor.y + 104, 58, 7, 0x39251f)
+      .setDepth(buildingDepth + 1);
   }
 
   private drawDecorations(): void {
@@ -196,13 +198,13 @@ export class CampusScene extends Phaser.Scene {
         backgroundColor: label.color === '#ffffff' ? '#a00052' : '#e6d5b8',
         padding: { x: 7, y: 4 },
         letterSpacing: 1
-      }).setOrigin(0.5).setDepth(500);
+      }).setOrigin(0.5).setDepth(position.y + 40);
     }
   }
 
   private createPlayer(): void {
     const position = this.tileToScreen(this.playerTile);
-    this.player = this.add.container(position.x, position.y).setDepth(position.y + 100);
+    this.player = this.add.container(position.x, position.y).setDepth(position.y + 8);
 
     const shadow = this.add.ellipse(0, 8, 25, 9, 0x101018, 0.3);
     const leftLeg = this.add.rectangle(-5, 2, 7, 13, 0x26364b);
@@ -305,7 +307,7 @@ export class CampusScene extends Phaser.Scene {
         ease: 'Linear',
         onComplete: () => {
           this.playerTile = nextTile;
-          this.player.setDepth(nextPosition.y + 100);
+          this.player.setDepth(nextPosition.y + 8);
           stepIndex += 1;
           moveNext();
         }
