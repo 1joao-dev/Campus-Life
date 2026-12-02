@@ -21,13 +21,13 @@ O protótipo atual roda localmente no navegador. Autenticação, persistência e
 
 ## Requisitos
 
-- Node.js 20 ou superior
+- Node.js 20.19+, 22.13+ ou 24+
 - npm 10 ou superior
 
 ## Executar localmente
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -51,7 +51,7 @@ npm run build
 - **Destaque:** `#FF4DA6`
 - **Títulos:** Montserrat
 - **Textos e interface:** Inter
-- **Mundo:** pixel art em perspectiva isométrica, com leitura clara e personagens originais.
+- **Mundo:** perspectiva isométrica, estética pixelada, leitura clara e personagens originais.
 
 ## Roadmap
 
@@ -68,11 +68,12 @@ npm run build
 - TypeScript em modo estrito.
 - Separação entre renderização, regras do mundo e interface.
 - Testes para cálculos isométricos e regras críticas.
-- CI obrigatório para lint, tipos, testes e build.
+- CI obrigatório para auditoria de dependências, lint, tipos, testes e build.
+- Instalação reproduzível com `npm ci` e `package-lock.json` versionado.
 - Nunca confiar no cliente para validar posição, permissões, moeda ou ações multiplayer.
 - Não publicar dados pessoais ou credenciais no repositório.
 
 ## Status
 
-**Em desenvolvimento — protótipo visual local.**  
+**Em desenvolvimento — protótipo visual local com movimentação por clique/teclado, busca de caminhos, colisões básicas e carregamento sob demanda do motor do jogo.**  
 O mapa inicial é uma representação conceitual. Para reproduzir fielmente a estrutura física da Afya UNINOVAFAPI, serão necessárias referências autorizadas, como fotos dos ambientes, planta ou um mapa fornecido pela instituição.
