@@ -74,7 +74,7 @@ const STUDENTS: Student[] = [
     }
   },
   {
-    tile: { col: 3, row: 12 },
+    tile: { col: 2, row: 13 },
     name: 'BIA',
     palette: {
       shirt: 0xf3f3f3, pants: 0x56384b, hair: 0x4a2d24, skin: 0xe5b38f,
@@ -84,7 +84,7 @@ const STUDENTS: Student[] = [
     bubble: 'Oi, gente! ✨'
   },
   {
-    tile: { col: 18, row: 14 },
+    tile: { col: 20, row: 13 },
     name: 'MATEUS',
     palette: {
       shirt: 0x8b0047, pants: 0x27384c, hair: 0x211d23, skin: 0x704633,
@@ -368,7 +368,7 @@ export class CampusScene extends Phaser.Scene {
     });
 
     if (bubble) {
-      const bubbleContainer = this.add.container(37, -91);
+      const bubbleContainer = this.add.container(44, -143);
       const bubbleWidth = Math.max(100, bubble.length * 6.8 + 28);
       const bubbleShape = this.add.rectangle(0, 0, bubbleWidth, 29, 0xfff8ed)
         .setStrokeStyle(2, 0x5a3848, 1);
