@@ -12,38 +12,85 @@ import {
 const TILE_WIDTH = 56;
 const TILE_HEIGHT = 28;
 
+type HairStyle = 'curly' | 'long' | 'cap' | 'short' | 'bun';
+type ShirtStyle = 'hoodie' | 'coat' | 'tee';
+
 interface CharacterPalette {
   shirt: number;
   pants: number;
   hair: number;
   skin: number;
   accent: number;
-  hairStyle: 'curly' | 'long' | 'cap' | 'short';
+  hairStyle: HairStyle;
+  shirtStyle: ShirtStyle;
   accessory?: 'glasses' | 'headphones' | 'none';
+  backpack?: number;
 }
 
-const STUDENTS: Array<{ tile: GridPoint; name: string; palette: CharacterPalette; bubble?: string }> = [
+interface Student {
+  tile: GridPoint;
+  name: string;
+  palette: CharacterPalette;
+  bubble?: string;
+}
+
+const STUDENTS: Student[] = [
   {
     tile: { col: 4, row: 10 },
     name: 'MARINA',
-    palette: { shirt: 0xd5006d, pants: 0x33465d, hair: 0x5b3828, skin: 0xe3b18c, accent: 0xf4e7d5, hairStyle: 'long', accessory: 'glasses' },
+    palette: {
+      shirt: 0xd5006d, pants: 0x33465d, hair: 0x5b3828, skin: 0xe3b18c,
+      accent: 0xf4e7d5, hairStyle: 'long', shirtStyle: 'hoodie',
+      accessory: 'glasses', backpack: 0x8b0047
+    },
     bubble: 'Bora pra aula?'
   },
   {
     tile: { col: 14, row: 13 },
     name: 'CAIO',
-    palette: { shirt: 0x252630, pants: 0x34475d, hair: 0x292329, skin: 0x9b6049, accent: 0xd5006d, hairStyle: 'curly', accessory: 'headphones' },
+    palette: {
+      shirt: 0x26242d, pants: 0x34475d, hair: 0x292329, skin: 0x9b6049,
+      accent: 0xd5006d, hairStyle: 'curly', shirtStyle: 'tee',
+      accessory: 'headphones', backpack: 0xd5006d
+    },
     bubble: 'Partiu cantina!'
   },
   {
     tile: { col: 17, row: 11 },
     name: 'LIA',
-    palette: { shirt: 0xf3f3f3, pants: 0x4d5369, hair: 0x32241e, skin: 0xc98763, accent: 0xd5006d, hairStyle: 'long', accessory: 'none' }
+    palette: {
+      shirt: 0xf3f3f3, pants: 0x4d5369, hair: 0x32241e, skin: 0xc98763,
+      accent: 0xd5006d, hairStyle: 'long', shirtStyle: 'coat',
+      accessory: 'none', backpack: 0x315c73
+    }
   },
   {
     tile: { col: 8, row: 14 },
     name: 'RAFAEL',
-    palette: { shirt: 0x315c73, pants: 0x303b4b, hair: 0x3b2922, skin: 0xb87d5c, accent: 0xf0c76c, hairStyle: 'cap', accessory: 'none' }
+    palette: {
+      shirt: 0x315c73, pants: 0x303b4b, hair: 0x3b2922, skin: 0xb87d5c,
+      accent: 0xf0c76c, hairStyle: 'cap', shirtStyle: 'hoodie',
+      accessory: 'none', backpack: 0x8b0047
+    }
+  },
+  {
+    tile: { col: 3, row: 12 },
+    name: 'BIA',
+    palette: {
+      shirt: 0xf3f3f3, pants: 0x56384b, hair: 0x4a2d24, skin: 0xe5b38f,
+      accent: 0xd5006d, hairStyle: 'bun', shirtStyle: 'coat',
+      accessory: 'glasses', backpack: 0x8b0047
+    },
+    bubble: 'Oi, gente! ✨'
+  },
+  {
+    tile: { col: 18, row: 14 },
+    name: 'MATEUS',
+    palette: {
+      shirt: 0x8b0047, pants: 0x27384c, hair: 0x211d23, skin: 0x704633,
+      accent: 0xf3f3f3, hairStyle: 'short', shirtStyle: 'tee',
+      accessory: 'none', backpack: 0x315c73
+    }
   }
 ];
 
@@ -51,6 +98,7 @@ export class CampusScene extends Phaser.Scene {
   private origin: ScreenPoint = { x: 640, y: 185 };
   private playerTile: GridPoint = { ...PLAYER_START };
   private player!: Phaser.GameObjects.Container;
+  private playerBody!: Phaser.GameObjects.Container;
   private readonly displayName: string;
 
   constructor(displayName: string) {
@@ -68,7 +116,10 @@ export class CampusScene extends Phaser.Scene {
   create(): void {
     this.cameras.main.setBackgroundColor('#8cccf0');
     this.origin = { x: this.scale.width / 2, y: 185 };
-    this.add.image(640, 360, 'campus-world').setOrigin(0.5).setDepth(-1000);
+    this.add.image(this.scale.width / 2, this.scale.height / 2, 'campus-world')
+      .setOrigin(0.5)
+      .setDisplaySize(this.scale.width, this.scale.height)
+      .setDepth(-1000);
 
     this.createStudents();
     this.createPlayer();
@@ -98,7 +149,9 @@ export class CampusScene extends Phaser.Scene {
         skin: 0xc98763,
         accent: 0xf3f3f3,
         hairStyle: 'short',
-        accessory: 'none'
+        shirtStyle: 'hoodie',
+        accessory: 'none',
+        backpack: 0x8b0047
       },
       true
     );
@@ -111,116 +164,215 @@ export class CampusScene extends Phaser.Scene {
     isPlayer: boolean,
     bubble?: string
   ): Phaser.GameObjects.Container {
-    const p = this.tileToScreen(tile);
-    const character = this.add.container(p.x, p.y).setDepth(p.y + 35);
+    const position = this.tileToScreen(tile);
+    const character = this.add.container(position.x, position.y).setDepth(position.y + 45);
     const body = this.add.container(0, 0);
-    const shadow = this.add.ellipse(0, 5, 28, 10, 0x25412b, 0.28);
-    const backpack = this.add.rectangle(12, -26, 8, 22, palette.accent)
-      .setStrokeStyle(1, 0x44313a);
-    const leftLeg = this.add.rectangle(-5, -3, 8, 17, palette.pants)
-      .setStrokeStyle(1, 0x263243);
-    const rightLeg = this.add.rectangle(5, -3, 8, 17, palette.pants)
-      .setStrokeStyle(1, 0x263243);
-    const leftShoe = this.add.rectangle(-6, 7, 11, 5, 0x29252a);
-    const rightShoe = this.add.rectangle(6, 7, 11, 5, 0x29252a);
-    const leftArm = this.add.rectangle(-13, -25, 7, 19, palette.skin)
-      .setStrokeStyle(1, 0x825944);
-    const rightArm = this.add.rectangle(13, -25, 7, 19, palette.skin)
-      .setStrokeStyle(1, 0x825944);
-    const torso = this.add.rectangle(0, -27, 22, 23, palette.shirt)
-      .setStrokeStyle(2, 0x3b3440);
-    const collar = this.add.rectangle(0, -39, 8, 4, palette.accent);
-    const neck = this.add.rectangle(0, -42, 7, 7, palette.skin);
-    const face = this.add.rectangle(0, -54, 19, 20, palette.skin)
-      .setStrokeStyle(1, 0x805641);
-    const hairTop = this.add.rectangle(0, -64, 22, 8, palette.hair);
-    const hairSide = this.add.rectangle(-9, -57, 5, 13, palette.hair);
-    const hairDetails = this.add.graphics();
-    const eyeLeft = this.add.rectangle(-4, -54, 2, 3, 0x29232a);
-    const eyeRight = this.add.rectangle(4, -54, 2, 3, 0x29232a);
-    const mouth = this.add.rectangle(0, -47, 4, 1, 0x8c4d4a);
-    const shirtMark = this.add.text(0, -28, 'A', {
+
+    const rect = (
+      x: number,
+      y: number,
+      width: number,
+      height: number,
+      color: number,
+      outline = 0x30242d
+    ): Phaser.GameObjects.Rectangle => this.add.rectangle(x, y, width, height, color)
+      .setStrokeStyle(2, outline, 1);
+
+    const shadow = this.add.ellipse(0, 5, 36, 11, 0x203c2b, 0.3)
+      .setStrokeStyle(1, 0x35543a, 0.25);
+
+    // Mochila e alças ficam atrás do corpo.
+    const backpack = rect(14, -34, 13, 25, palette.backpack ?? palette.accent, 0x372832);
+    const backpackPocket = rect(15, -28, 8, 9, 0x6c234d, 0x3b2632);
+    const backpackTop = rect(14, -47, 9, 4, 0xd5a3bc, 0x372832);
+
+    // Pernas, barras e tênis em blocos para preservar o desenho pixel art.
+    const leftLeg = rect(-6, -14, 10, 22, palette.pants, 0x242936);
+    const rightLeg = rect(6, -14, 10, 22, palette.pants, 0x242936);
+    const leftLegShade = this.add.rectangle(-8, -13, 3, 16, 0x111d2b, 0.35);
+    const rightLegShade = this.add.rectangle(4, -13, 3, 16, 0x111d2b, 0.3);
+    const leftShoe = rect(-7, -1, 15, 7, 0x29252c, 0x16141a);
+    const rightShoe = rect(7, -1, 15, 7, 0x29252c, 0x16141a);
+    const leftSole = this.add.rectangle(-7, 2, 14, 2, 0xf3f0e8);
+    const rightSole = this.add.rectangle(7, 2, 14, 2, 0xf3f0e8);
+    const leftLace = this.add.rectangle(-7, -3, 5, 2, 0xc7c2c9);
+    const rightLace = this.add.rectangle(7, -3, 5, 2, 0xc7c2c9);
+
+    // Tronco com acabamento diferente para moletom, camiseta e jaleco.
+    const torsoColor = palette.shirtStyle === 'coat' ? 0xf3f3f3 : palette.shirt;
+    const torso = rect(0, -35, 29, 27, torsoColor, 0x30242d);
+    const shirtShadow = this.add.rectangle(0, -24, 21, 3, 0x181820, 0.2);
+    const shirtCenter = rect(0, -35, 8, 24, palette.shirtStyle === 'coat' ? palette.accent : palette.shirt, 0x30242d);
+    const shirtMark = this.add.text(0, -34, 'A', {
       fontFamily: 'Montserrat, sans-serif',
-      fontSize: '9px',
+      fontSize: '10px',
       fontStyle: 'bold',
       color: '#' + palette.accent.toString(16).padStart(6, '0')
     }).setOrigin(0.5);
 
+    const leftArm = rect(-18, -34, 8, 23, palette.shirtStyle === 'coat' ? 0xf3f3f3 : palette.shirt, 0x30242d);
+    const rightArm = rect(18, -34, 8, 23, palette.shirtStyle === 'coat' ? 0xf3f3f3 : palette.shirt, 0x30242d);
+    const leftHand = rect(-18, -20, 7, 8, palette.skin, 0x704c42);
+    const rightHand = rect(18, -20, 7, 8, palette.skin, 0x704c42);
+    const sleeveAccent = this.add.rectangle(-18, -25, 7, 3, palette.accent);
+    const sleeveAccentRight = this.add.rectangle(18, -25, 7, 3, palette.accent);
+    const collar = rect(0, -49, 10, 5, palette.accent, 0x30242d);
+    const neck = rect(0, -53, 8, 8, palette.skin, 0x704c42);
+
+    const coatDetails = this.add.graphics();
+    if (palette.shirtStyle === 'coat') {
+      coatDetails.fillStyle(0xd8dce0, 1);
+      coatDetails.fillRect(-13, -45, 5, 20);
+      coatDetails.fillRect(8, -45, 5, 20);
+      coatDetails.fillStyle(0xffffff, 1);
+      coatDetails.fillRect(-12, -44, 3, 17);
+      coatDetails.fillRect(9, -44, 3, 17);
+      coatDetails.fillStyle(0xd5006d, 1);
+      coatDetails.fillRect(-2, -45, 4, 5);
+    } else if (palette.shirtStyle === 'hoodie') {
+      coatDetails.lineStyle(2, 0x27222b, 0.9);
+      coatDetails.lineBetween(-9, -47, -5, -40);
+      coatDetails.lineBetween(9, -47, 5, -40);
+      coatDetails.fillStyle(0x27222b, 0.85);
+      coatDetails.fillRect(-2, -27, 4, 7);
+    } else {
+      coatDetails.fillStyle(palette.accent, 1);
+      coatDetails.fillRect(-10, -43, 4, 3);
+      coatDetails.fillRect(6, -43, 4, 3);
+    }
+
+    // Rosto em camadas: orelhas, pele, sobrancelhas, olhos e expressão.
+    const leftEar = rect(-13, -65, 6, 10, palette.skin, 0x704c42);
+    const rightEar = rect(13, -65, 6, 10, palette.skin, 0x704c42);
+    const face = rect(0, -66, 25, 25, palette.skin, 0x704c42);
+    const faceLight = this.add.rectangle(-5, -69, 6, 10, 0xffffff, 0.11);
+    const cheekLeft = this.add.rectangle(-8, -61, 4, 3, 0xe88b86, 0.38);
+    const cheekRight = this.add.rectangle(8, -61, 4, 3, 0xe88b86, 0.38);
+    const browLeft = this.add.rectangle(-5, -73, 5, 2, palette.hair);
+    const browRight = this.add.rectangle(5, -73, 5, 2, palette.hair);
+    const eyeLeft = rect(-5, -66, 3, 5, 0x25212a, 0x25212a);
+    const eyeRight = rect(5, -66, 3, 5, 0x25212a, 0x25212a);
+    const eyeSparkLeft = this.add.rectangle(-5, -67, 1, 1, 0xffffff);
+    const eyeSparkRight = this.add.rectangle(5, -67, 1, 1, 0xffffff);
+    const nose = this.add.rectangle(0, -61, 3, 3, 0xa96858);
+    const mouth = this.add.rectangle(1, -56, 6, 2, 0x7e3f43);
+
+    // Cabelo desenhado com blocos separados para dar silhuetas diferentes.
+    const hairBase = rect(0, -79, 27, 9, palette.hair, 0x211c23);
+    const hairDetails = this.add.graphics();
+    hairDetails.fillStyle(palette.hair, 1);
     if (palette.hairStyle === 'curly') {
-      hairDetails.fillStyle(palette.hair, 1);
-      for (const [x, y] of [[-9, -67], [-3, -72], [4, -70], [10, -66], [0, -65]] as const) {
-        hairDetails.fillRect(x, y, 7, 7);
-      }
+      hairDetails.fillRect(-14, -82, 8, 8);
+      hairDetails.fillRect(-8, -88, 9, 9);
+      hairDetails.fillRect(1, -89, 9, 10);
+      hairDetails.fillRect(9, -83, 8, 8);
+      hairDetails.fillRect(-15, -76, 6, 6);
+      hairDetails.fillRect(11, -76, 6, 6);
+      hairDetails.fillStyle(0x75513d, 0.7);
+      hairDetails.fillRect(-6, -85, 4, 3);
+      hairDetails.fillRect(5, -86, 4, 3);
     } else if (palette.hairStyle === 'long') {
-      hairDetails.fillStyle(palette.hair, 1);
-      hairDetails.fillRect(7, -62, 5, 28);
-      hairDetails.fillRect(-11, -61, 5, 25);
-      hairDetails.fillRect(-7, -69, 14, 5);
+      hairDetails.fillRect(-15, -80, 6, 29);
+      hairDetails.fillRect(10, -80, 6, 29);
+      hairDetails.fillRect(-11, -87, 22, 6);
+      hairDetails.fillRect(-12, -75, 5, 18);
+      hairDetails.fillRect(9, -75, 5, 18);
+      hairDetails.fillStyle(0x9a7051, 0.55);
+      hairDetails.fillRect(-13, -68, 2, 14);
     } else if (palette.hairStyle === 'cap') {
       hairDetails.fillStyle(0xd5006d, 1);
-      hairDetails.fillRect(-12, -69, 24, 6);
-      hairDetails.fillRect(-6, -75, 14, 7);
+      hairDetails.fillRect(-15, -87, 30, 8);
+      hairDetails.fillRect(-9, -94, 20, 8);
+      hairDetails.fillRect(8, -81, 14, 4);
       hairDetails.fillStyle(0xf3f3f3, 1);
-      hairDetails.fillRect(-2, -73, 5, 3);
+      hairDetails.fillRect(-3, -91, 7, 4);
+    } else if (palette.hairStyle === 'bun') {
+      hairDetails.fillRect(-13, -82, 8, 10);
+      hairDetails.fillRect(-8, -89, 18, 9);
+      hairDetails.fillRect(10, -82, 8, 9);
+      hairDetails.fillRect(11, -94, 11, 11);
+      hairDetails.fillStyle(0x9b6d50, 0.7);
+      hairDetails.fillRect(-4, -86, 4, 3);
     } else {
-      hairDetails.fillStyle(palette.hair, 1);
-      hairDetails.fillRect(-8, -67, 16, 4);
-      hairDetails.fillRect(5, -64, 7, 5);
+      hairDetails.fillRect(-12, -85, 9, 8);
+      hairDetails.fillRect(-4, -89, 13, 8);
+      hairDetails.fillRect(8, -84, 8, 7);
+      hairDetails.fillRect(11, -78, 5, 7);
     }
 
     body.add([
-      shadow, backpack, leftLeg, rightLeg, leftShoe, rightShoe,
-      leftArm, rightArm, torso, collar, neck, face,
-      hairTop, hairSide, hairDetails, eyeLeft, eyeRight, mouth, shirtMark
+      shadow, backpack, backpackPocket, backpackTop,
+      leftLeg, rightLeg, leftLegShade, rightLegShade,
+      leftShoe, rightShoe, leftSole, rightSole, leftLace, rightLace,
+      torso, shirtShadow, shirtCenter, shirtMark,
+      leftArm, rightArm, leftHand, rightHand, sleeveAccent, sleeveAccentRight,
+      collar, neck, coatDetails,
+      leftEar, rightEar, face, faceLight, cheekLeft, cheekRight,
+      browLeft, browRight, eyeLeft, eyeRight, eyeSparkLeft, eyeSparkRight,
+      nose, mouth, hairBase, hairDetails
     ]);
 
     if (palette.accessory === 'glasses') {
       const glasses = this.add.graphics();
-      glasses.lineStyle(2, 0x35313a, 1);
-      glasses.strokeRect(-8, -59, 8, 7);
-      glasses.strokeRect(1, -59, 8, 7);
-      glasses.lineBetween(0, -56, 1, -56);
+      glasses.lineStyle(2, 0x28242c, 1);
+      glasses.strokeRect(-10, -70, 9, 8);
+      glasses.strokeRect(1, -70, 9, 8);
+      glasses.lineBetween(-1, -67, 1, -67);
+      glasses.lineBetween(-13, -68, -16, -68);
+      glasses.lineBetween(10, -68, 13, -68);
       body.add(glasses);
     }
 
     if (palette.accessory === 'headphones') {
       const headphones = this.add.graphics();
-      headphones.lineStyle(3, 0x30333c, 1);
+      headphones.lineStyle(3, 0x28252d, 1);
       headphones.beginPath();
-      headphones.arc(0, -57, 13, Math.PI, Math.PI * 2, false);
+      headphones.moveTo(-13, -67);
+      headphones.lineTo(-13, -81);
+      headphones.lineTo(-8, -87);
+      headphones.lineTo(8, -87);
+      headphones.lineTo(13, -81);
+      headphones.lineTo(13, -67);
       headphones.strokePath();
       headphones.fillStyle(0xd5006d, 1);
-      headphones.fillRect(-14, -59, 4, 10);
-      headphones.fillRect(10, -59, 4, 10);
+      headphones.fillRect(-16, -70, 6, 12);
+      headphones.fillRect(10, -70, 6, 12);
+      headphones.fillStyle(0xff8bc1, 1);
+      headphones.fillRect(-15, -68, 3, 7);
+      headphones.fillRect(12, -68, 3, 7);
       body.add(headphones);
     }
 
     character.add(body);
+    if (isPlayer) this.playerBody = body;
 
-    const nameTag = this.add.text(0, -91, name, {
+    const nameTag = this.add.text(0, -108, name, {
       fontFamily: 'Montserrat, sans-serif',
       fontSize: '9px',
       fontStyle: 'bold',
       color: '#ffffff',
-      backgroundColor: isPlayer ? '#8b0047' : '#24182c',
-      padding: { x: 7, y: 4 },
-      letterSpacing: 0.6
-    }).setOrigin(0.5).setStroke('#f3f3f3', isPlayer ? 1 : 0);
+      backgroundColor: isPlayer ? '#d5006d' : '#241326',
+      padding: { x: 8, y: 5 },
+      letterSpacing: 0.7
+    }).setOrigin(0.5).setStroke('#f3f3f3', 1);
     character.add(nameTag);
 
     this.tweens.add({
       targets: body,
-      y: -1.2,
-      duration: 760 + (name.length * 17),
+      y: isPlayer ? -1 : -1.5,
+      duration: 720 + (name.length * 19),
       yoyo: true,
       repeat: -1,
-      ease: 'Sine.inOut'
+      ease: 'Sine.inOut',
+      delay: name.length * 23
     });
 
     if (bubble) {
-      const bubbleContainer = this.add.container(31, -82);
-      const bubbleShape = this.add.rectangle(0, 0, Math.max(94, bubble.length * 6.4 + 24), 27, 0xfff8ed)
-        .setStrokeStyle(2, 0x7a5260);
+      const bubbleContainer = this.add.container(37, -91);
+      const bubbleWidth = Math.max(100, bubble.length * 6.8 + 28);
+      const bubbleShape = this.add.rectangle(0, 0, bubbleWidth, 29, 0xfff8ed)
+        .setStrokeStyle(2, 0x5a3848, 1);
+      const bubbleHighlight = this.add.rectangle(0, -11, bubbleWidth - 8, 2, 0xffffff, 0.72);
       const bubbleText = this.add.text(0, 0, bubble, {
         fontFamily: 'Inter, sans-serif',
         fontSize: '9px',
@@ -229,11 +381,11 @@ export class CampusScene extends Phaser.Scene {
       }).setOrigin(0.5);
       const tail = this.add.graphics();
       tail.fillStyle(0xfff8ed, 1);
-      tail.fillTriangle(-34, 10, -23, 10, -30, 19);
-      tail.lineStyle(1, 0x7a5260, 1);
-      tail.lineBetween(-34, 10, -30, 19);
-      tail.lineBetween(-30, 19, -23, 10);
-      bubbleContainer.add([bubbleShape, bubbleText, tail]);
+      tail.fillTriangle(-38, 11, -25, 11, -33, 21);
+      tail.lineStyle(2, 0x5a3848, 1);
+      tail.lineBetween(-38, 11, -33, 21);
+      tail.lineBetween(-33, 21, -25, 11);
+      bubbleContainer.add([bubbleShape, bubbleHighlight, bubbleText, tail]);
       character.add(bubbleContainer);
     }
 
@@ -283,11 +435,21 @@ export class CampusScene extends Phaser.Scene {
         targets: this.player,
         x: nextPosition.x,
         y: nextPosition.y,
-        duration: 135,
+        duration: 125,
         ease: 'Linear',
+        onStart: () => {
+          this.tweens.add({
+            targets: this.playerBody,
+            y: -3,
+            duration: 62,
+            yoyo: true,
+            repeat: 1,
+            ease: 'Sine.inOut'
+          });
+        },
         onComplete: () => {
           this.playerTile = nextTile;
-          this.player.setDepth(nextPosition.y + 35);
+          this.player.setDepth(nextPosition.y + 45);
           stepIndex += 1;
           moveNext();
         }
