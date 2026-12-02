@@ -1,21 +1,20 @@
 import type { GridPoint } from './isometric';
 
 export const CAMPUS_GRID = {
-  columns: 16,
-  rows: 12
+  columns: 22,
+  rows: 16
 } as const;
 
-export const PLAYER_START: GridPoint = { col: 7, row: 9 };
+export const PLAYER_START: GridPoint = { col: 10, row: 13 };
 
 const BLOCKED_TILES = new Set([
-  '2,1', '3,1', '4,1',
-  '4,3', '5,3', '4,4', '5,4',
-  '8,3', '9,3', '8,4', '9,4',
-  '11,4', '12,4',
-  '1,5', '1,7',
-  '14,5',
-  '2,9', '13,9', '14,10',
-  '6,8', '10,8'
+  '2,7', '19,7', '3,13', '18,13',
+  '1,5', '2,5', '18,5', '19,5',
+  '1,11', '2,11', '18,11', '19,11',
+  '5,10', '15,10', '8,12',
+  '4,7', '17,7',
+  '3,8', '18,8',
+  '5,6', '16,6', '6,12', '15,13'
 ]);
 
 export function isWalkableTile(tile: GridPoint): boolean {
@@ -32,5 +31,11 @@ export function isWalkableTile(tile: GridPoint): boolean {
     return false;
   }
 
-  return !BLOCKED_TILES.has(tile.col + ',' + tile.row);
+  const insideMainBuilding =
+    tile.col >= 6 &&
+    tile.col <= 16 &&
+    tile.row >= 0 &&
+    tile.row <= 4;
+
+  return !insideMainBuilding && !BLOCKED_TILES.has(tile.col + ',' + tile.row);
 }
