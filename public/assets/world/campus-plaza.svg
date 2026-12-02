@@ -52,7 +52,7 @@
   </g>
 
   <!-- distant campus greenery -->
-  <path d="M0 245C100 205 170 230 252 214s151 24 235 2 148 14 221 0 148 13 220-3 151 15 352-3v145H0Z" fill="#5e9b67" opacity=".55"/>
+  <path d="M0 258C120 232 185 246 252 233s150 18 235 5 150 10 221 0 150 10 220-2 151 12 352-2v80H0Z" fill="#6eaa73" opacity=".18"/>
   <g opacity=".82">
     <g fill="#367d4b">
       <circle cx="42" cy="231" r="42"/><circle cx="86" cy="218" r="35"/><circle cx="142" cy="235" r="44"/>
@@ -60,6 +60,22 @@
     </g>
     <g fill="#78b76c">
       <circle cx="54" cy="216" r="24"/><circle cx="129" cy="216" r="26"/><circle cx="1112" cy="213" r="24"/><circle cx="1186" cy="216" r="27"/>
+    </g>
+  </g>
+
+  <!-- distant trees and garden silhouettes -->
+  <g opacity=".88">
+    <g transform="translate(180 305)">
+      <path d="M-7 72L-3 4H8L13 72Z" fill="#8b5737"/>
+      <circle cx="-18" cy="-4" r="31" fill="#3d854d"/><circle cx="12" cy="-18" r="35" fill="#4d9854"/>
+      <circle cx="37" cy="1" r="27" fill="#367a45"/><circle cx="-1" cy="-34" r="25" fill="#6aae61"/>
+      <circle cx="-28" cy="-24" r="13" fill="#78b96a" opacity=".75"/>
+    </g>
+    <g transform="translate(1110 302)">
+      <path d="M-7 72L-3 4H8L13 72Z" fill="#8b5737"/>
+      <circle cx="-18" cy="-4" r="31" fill="#3d854d"/><circle cx="12" cy="-18" r="35" fill="#4d9854"/>
+      <circle cx="37" cy="1" r="27" fill="#367a45"/><circle cx="-1" cy="-34" r="25" fill="#6aae61"/>
+      <circle cx="-28" cy="-24" r="13" fill="#78b96a" opacity=".75"/>
     </g>
   </g>
 
@@ -73,7 +89,7 @@
     <path d="M640 185L1256 493L808 717L192 409Z" fill="none" stroke="#a38c6d" stroke-width="5"/>
     <path d="M668 339L948 479L668 619L388 479Z" fill="#e5d3ae" opacity=".5"/>
     <path d="M752 381L1032 521L808 633L528 493Z" fill="#d7bd92" opacity=".38"/>
-    <g stroke="#a18d70" stroke-width="1" opacity=".42">
+    <g stroke="#9d896d" stroke-width="1" opacity=".22">
       <path d="M640 185 L192 409"/>
 <path d="M668 199 L220 423"/>
 <path d="M696 213 L248 437"/>
@@ -125,7 +141,7 @@
   </g>
 
   <!-- main academic building -->
-  <g filter="url(#shadow)">
+  <g filter="url(#shadow)" transform="translate(-65 -10)">
     <path d="M738 197L1046 351V493L738 339Z" fill="url(#brick)"/>
     <path d="M738 197L1046 351V635L738 481Z" fill="url(#brick-pattern)"/>
     <path d="M1046 351L1116 281V423L1046 493Z" fill="#78372c"/>
@@ -179,7 +195,7 @@
   </g>
 
   <!-- entrance steps and central path -->
-  <g>
+  <g transform="translate(-65 -10)">
     <path d="M846 420L960 420L981 432L867 432Z" fill="#9d9a8e" stroke="#6f6c64" stroke-width="2"/>
     <path d="M856 432L971 432L990 444L875 444Z" fill="#c3b9a4" stroke="#8d8475" stroke-width="2"/>
     <path d="M866 444L982 444L1000 456L884 456Z" fill="#d9cbb0" stroke="#9a8c75" stroke-width="2"/>
@@ -205,31 +221,36 @@
   </g>
 
   <!-- palms -->
+  <!-- palms with layered pixel-art fronds -->
   <g transform="translate(500 311)">
-    <ellipse cx="0" cy="3" rx="28" ry="8" fill="#23482b" opacity=".24"/>
+    <ellipse cx="0" cy="3" rx="29" ry="8" fill="#23482b" opacity=".25"/>
     <path d="M-6 2L-1 -73L8 -76L8 3Z" fill="#9b613c" stroke="#68432f" stroke-width="2"/>
     <path d="M-2 -15L7 -15M-1 -32L8 -32M0 -49L9 -49" stroke="#d18a52" stroke-width="2"/>
-    <g fill="#2e7c43" stroke="#28633a" stroke-width="2">
-      <path d="M2 -75L-44 -117L-56 -126L-42 -91L-13 -73Z"/>
-      <path d="M2 -75L-29 -137L-32 -149L-15 -118L9 -76Z" fill="#45934d"/>
-      <path d="M2 -75L-3 -142L2 -154L12 -119L10 -74Z" fill="#5aa653"/>
-      <path d="M2 -75L27 -135L37 -144L27 -111L11 -73Z"/>
-      <path d="M2 -75L50 -113L62 -118L42 -89L10 -72Z" fill="#347c43"/>
-      <path d="M2 -75L45 -83L58 -78L30 -66L9 -70Z" fill="#4b9a4d"/>
+    <g stroke="#28633a" stroke-width="2" stroke-linejoin="round">
+      <path d="M1 -75C-24 -118 -65 -126 -80 -112C-48 -111 -25 -92 -4 -69Z" fill="#2e7c43"/>
+      <path d="M1 -75C-15 -130 -43 -153 -55 -146C-37 -120 -18 -94 5 -70Z" fill="#45934d"/>
+      <path d="M1 -75C-4 -137 3 -163 14 -157C16 -125 14 -98 9 -70Z" fill="#5aa653"/>
+      <path d="M1 -75C19 -130 45 -151 55 -141C38 -113 24 -91 10 -69Z" fill="#367f43"/>
+      <path d="M1 -75C46 -116 80 -119 87 -104C55 -103 30 -88 10 -68Z" fill="#2e7340"/>
+      <path d="M1 -75C52 -90 78 -80 78 -66C47 -72 26 -72 9 -68Z" fill="#4b9a4d"/>
+      <path d="M1 -75C-40 -90 -72 -80 -75 -66C-45 -72 -21 -72 7 -68Z" fill="#3b8b49"/>
     </g>
-    <path d="M2 -75L-44 -117M2 -75L-29 -137M2 -75L-3 -142M2 -75L27 -135M2 -75L50 -113" stroke="#7dbb65" stroke-width="2" opacity=".7"/>
+    <g stroke="#8bc76e" stroke-width="2" opacity=".7">
+      <path d="M1 -75L-80 -112M1 -75L-55 -146M1 -75L14 -157M1 -75L55 -141M1 -75L87 -104"/>
+    </g>
   </g>
   <g transform="translate(976 549) scale(.82)">
-    <ellipse cx="0" cy="3" rx="28" ry="8" fill="#23482b" opacity=".24"/>
+    <ellipse cx="0" cy="3" rx="29" ry="8" fill="#23482b" opacity=".25"/>
     <path d="M-6 2L-1 -73L8 -76L8 3Z" fill="#9b613c" stroke="#68432f" stroke-width="2"/>
     <path d="M-2 -15L7 -15M-1 -32L8 -32M0 -49L9 -49" stroke="#d18a52" stroke-width="2"/>
-    <g fill="#2e7c43" stroke="#28633a" stroke-width="2">
-      <path d="M2 -75L-44 -117L-56 -126L-42 -91L-13 -73Z"/>
-      <path d="M2 -75L-29 -137L-32 -149L-15 -118L9 -76Z" fill="#45934d"/>
-      <path d="M2 -75L-3 -142L2 -154L12 -119L10 -74Z" fill="#5aa653"/>
-      <path d="M2 -75L27 -135L37 -144L27 -111L11 -73Z"/>
-      <path d="M2 -75L50 -113L62 -118L42 -89L10 -72Z" fill="#347c43"/>
-      <path d="M2 -75L45 -83L58 -78L30 -66L9 -70Z" fill="#4b9a4d"/>
+    <g stroke="#28633a" stroke-width="2" stroke-linejoin="round">
+      <path d="M1 -75C-24 -118 -65 -126 -80 -112C-48 -111 -25 -92 -4 -69Z" fill="#2e7c43"/>
+      <path d="M1 -75C-15 -130 -43 -153 -55 -146C-37 -120 -18 -94 5 -70Z" fill="#45934d"/>
+      <path d="M1 -75C-4 -137 3 -163 14 -157C16 -125 14 -98 9 -70Z" fill="#5aa653"/>
+      <path d="M1 -75C19 -130 45 -151 55 -141C38 -113 24 -91 10 -69Z" fill="#367f43"/>
+      <path d="M1 -75C46 -116 80 -119 87 -104C55 -103 30 -88 10 -68Z" fill="#2e7340"/>
+      <path d="M1 -75C52 -90 78 -80 78 -66C47 -72 26 -72 9 -68Z" fill="#4b9a4d"/>
+      <path d="M1 -75C-40 -90 -72 -80 -75 -66C-45 -72 -21 -72 7 -68Z" fill="#3b8b49"/>
     </g>
   </g>
 
@@ -255,6 +276,16 @@
     <rect x="-27" y="-39" width="54" height="10" rx="2" fill="#c17a45" stroke="#6f422d" stroke-width="3"/>
   </g>
 
+  <g filter="url(#shadow)">
+    <path d="M405 575L470 543L515 565L450 598Z" fill="#875338" stroke="#68442f" stroke-width="3"/>
+    <path d="M412 568L470 540L506 558L448 588Z" fill="#315f39" stroke="#d3a878" stroke-width="3"/>
+    <g fill="#5ca65b"><circle cx="430" cy="565" r="10"/><circle cx="453" cy="556" r="10"/><circle cx="477" cy="554" r="9"/><circle cx="492" cy="563" r="9"/></g>
+    <g fill="#f4d5e5"><circle cx="431" cy="555" r="4"/><circle cx="467" cy="546" r="4"/><circle cx="491" cy="554" r="4"/></g>
+    <path d="M1030 460L1085 433L1120 450L1065 478Z" fill="#8c573b" stroke="#68442f" stroke-width="3"/>
+    <path d="M1037 454L1085 430L1111 443L1063 467Z" fill="#315f39" stroke="#d3a878" stroke-width="3"/>
+    <g fill="#5ca65b"><circle cx="1053" cy="450" r="8"/><circle cx="1072" cy="441" r="9"/><circle cx="1093" cy="443" r="8"/></g>
+    <g fill="#D5006D"><circle cx="1053" cy="442" r="3"/><circle cx="1084" cy="434" r="3"/><circle cx="1100" cy="438" r="3"/></g>
+  </g>
   <!-- pathway lights -->
   <g transform="translate(556 339)">
     <ellipse cx="0" cy="3" rx="10" ry="4" fill="#29442b" opacity=".2"/>
