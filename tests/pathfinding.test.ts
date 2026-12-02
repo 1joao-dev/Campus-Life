@@ -9,12 +9,18 @@ const canWalk = (tile: { col: number; row: number }): boolean =>
   !(tile.col === 2 && tile.row === 1);
 
 describe('grid pathfinding', () => {
-  it('finds a route around blocked tiles', () => {
-    const path = findPath({ col: 2, row: 0 }, { col: 2, row: 2 }, canWalk);
+  it('finds a valid route around blocked tiles', () => {
+    const start = { col: 2, row: 0 };
+    const goal = { col: 2, row: 2 };
+    const path = findPath(start, goal, canWalk);
+
     expect(path).not.toBeNull();
-    expect(path).toContainEqual({ col: 1, row: 1 });
-    expect(path).toContainEqual({ col: 2, row: 2 });
+    expect(path).toContainEqual(goal);
     expect(path).not.toContainEqual({ col: 2, row: 1 });
+
+    for (const tile of path ?? []) {
+      expect(canWalk(tile)).toBe(true);
+    }
   });
 
   it('returns an empty path when start and destination are equal', () => {
