@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { isWalkableTile, PLAYER_START } from '../world/campus-layout';
+import type { CampusPlayer } from '../world/campus-player';
 import { findPath } from '../world/pathfinding';
 import {
   isoToScreen,
@@ -100,10 +101,13 @@ export class CampusScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Container;
   private playerBody!: Phaser.GameObjects.Container;
   private readonly displayName: string;
+  private readonly onLocalMove?: (tile: GridPoint) => void;
+  private readonly remotePlayers = new Map<string, Phaser.GameObjects.Container>();
 
-  constructor(displayName: string) {
+  constructor(displayName: string, onLocalMove?: (tile: GridPoint) => void) {
     super('CampusScene');
     this.displayName = displayName;
+    this.onLocalMove = onLocalMove;
   }
 
   preload(): void {
@@ -392,6 +396,81 @@ export class CampusScene extends Phaser.Scene {
     return character;
   }
 
+  public syncRemotePlayers(players: CampusPlayer[]): void {
+    const visibleUsers = new Set(players.map((player) => player.userId));
+
+    for (const [userId, character] of this.remotePlayers) {
+      if (visibleUsers.has(userId)) continue;
+      this.tweens.killTweensOf(character);
+      character.destroy();
+      this.remotePlayers.delete(userId);
+    }
+
+    for (const player of players) this.upsertRemotePlayer(player);
+  }
+
+  private upsertRemotePlayer(player: CampusPlayer): void {
+    if (!isWalkableTile(player.tile)) return;
+
+    const name = player.displayName.trim().slice(0, 18).toUpperCase() || 'ESTUDANTE';
+    const existing = this.remotePlayers.get(player.userId);
+
+    if (!existing) {
+      const character = this.createCharacter(
+        { ...player.tile },
+        name,
+        this.paletteForRemotePlayer(player.userId),
+        false
+      );
+      this.remotePlayers.set(player.userId, character);
+      return;
+    }
+
+    const target = this.tileToScreen(player.tile);
+    if (Math.abs(existing.x - target.x) < 1 && Math.abs(existing.y - target.y) < 1) return;
+
+    this.tweens.killTweensOf(existing);
+    this.tweens.add({
+      targets: existing,
+      x: target.x,
+      y: target.y,
+      duration: 125,
+      ease: 'Linear',
+      onUpdate: () => existing.setDepth(existing.y + 45),
+      onComplete: () => existing.setDepth(target.y + 45)
+    });
+  }
+
+  private paletteForRemotePlayer(userId: string): CharacterPalette {
+    const hash = Array.from(userId).reduce(
+      (total, character) => total + character.charCodeAt(0),
+      0
+    );
+    const variant = hash % 3;
+
+    if (variant === 0) {
+      return {
+        shirt: 0x8b0047, pants: 0x33465d, hair: 0x392820, skin: 0xd49a75,
+        accent: 0xf3f3f3, hairStyle: 'curly', shirtStyle: 'hoodie',
+        accessory: 'headphones', backpack: 0xd5006d
+      };
+    }
+
+    if (variant === 1) {
+      return {
+        shirt: 0xf3f3f3, pants: 0x3b465c, hair: 0x292329, skin: 0x9b6049,
+        accent: 0xd5006d, hairStyle: 'bun', shirtStyle: 'coat',
+        accessory: 'glasses', backpack: 0x315c73
+      };
+    }
+
+    return {
+      shirt: 0x315c73, pants: 0x303b4b, hair: 0x4a2d24, skin: 0xe5b38f,
+      accent: 0xf0c76c, hairStyle: 'cap', shirtStyle: 'tee',
+      accessory: 'none', backpack: 0x8b0047
+    };
+  }
+
   private handlePointer(pointer: Phaser.Input.Pointer): void {
     const worldPoint = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
     const fractionalTile = screenToIso(worldPoint, this.origin, TILE_WIDTH, TILE_HEIGHT);
@@ -449,6 +528,7 @@ export class CampusScene extends Phaser.Scene {
         },
         onComplete: () => {
           this.playerTile = nextTile;
+          this.onLocalMove?.({ col: nextTile.col, row: nextTile.row });
           this.player.setDepth(nextPosition.y + 45);
           stepIndex += 1;
           moveNext();

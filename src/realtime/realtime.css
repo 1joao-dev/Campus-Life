@@ -1,0 +1,9 @@
+.online-dot.is-muted { background: #8f8297; box-shadow: none; }
+.online-dot.is-connected { background: #63d18a; box-shadow: 0 0 10px rgba(99, 209, 138, .7); }
+.chat-live-dot.is-disconnected { background: #8f8297; box-shadow: none; }
+.chat-message.is-system .chat-copy {
+  color: #cfc4d4;
+  background: rgba(255, 255, 255, .045);
+  border: 1px dashed rgba(255, 255, 255, .12);
+  font-size: 10px;
+}

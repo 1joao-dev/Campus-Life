@@ -1,4 +1,9 @@
+import type { CampusRoom } from './realtime/CampusRoom';
+import type { CampusPlayer } from './game/world/campus-player';
+import type { CampusChatMessage, CampusConnectionStatus } from './realtime/protocol';
+
 import './styles.css';
+import './realtime/realtime.css';
 
 const gameRoot = document.querySelector<HTMLElement>('#game-root');
 const welcomeScreen = document.querySelector<HTMLElement>('#welcome-screen');
@@ -6,6 +11,7 @@ const entryForm = document.querySelector<HTMLFormElement>('#entry-form');
 const enterButton = document.querySelector<HTMLButtonElement>('#enter-campus');
 const welcomeStatus = document.querySelector<HTMLElement>('#welcome-status');
 const studentNameInput = document.querySelector<HTMLInputElement>('#student-name');
+let activeCampusRoom: CampusRoom | null = null;
 const currentStudent = document.querySelector<HTMLElement>('#current-student');
 
 if (!gameRoot) {
@@ -23,8 +29,28 @@ entryForm?.addEventListener('submit', async (event) => {
   if (welcomeStatus) welcomeStatus.textContent = 'CARREGANDO O MUNDO VIRTUAL...';
 
   try {
-    const { createCampusGame } = await import('./game/createGame');
-    createCampusGame(gameRoot, displayName);
+    const [{ createCampusGame }, { CampusRoom }, { PLAYER_START }] = await Promise.all([
+      import('./game/createGame'),
+      import('./realtime/CampusRoom'),
+      import('./game/world/campus-layout')
+    ]);
+    const gameHandle = createCampusGame(
+      gameRoot,
+      displayName,
+      (tile) => activeCampusRoom?.updatePosition(tile)
+    );
+    const room = new CampusRoom(displayName, {
+      onPlayersChanged: (players: CampusPlayer[]) => {
+        gameHandle.scene.syncRemotePlayers(players);
+        updateOnlineCount(players.length + 1);
+      },
+      onChatMessage: (message: CampusChatMessage) => appendChatMessage(message),
+      onConnectionStatus: (status: CampusConnectionStatus) => updateRoomStatus(status)
+    });
+    activeCampusRoom = room;
+    void room.connect(PLAYER_START).catch((error: unknown) => {
+      console.warn('Multiplayer indisponível; mantendo o modo local.', error);
+    });
     if (currentStudent) currentStudent.textContent = displayName;
     document.body.classList.add('in-game');
     welcomeScreen?.classList.add('is-hidden');
@@ -127,21 +153,92 @@ const chatForm = document.querySelector<HTMLFormElement>('#chat-form');
 const chatInput = document.querySelector<HTMLInputElement>('#chat-input');
 const chatMessages = document.querySelector<HTMLElement>('#chat-messages');
 
-chatForm?.addEventListener('submit', (event) => {
+function appendChatMessage(message: CampusChatMessage, isMine = false): void {
+  if (!chatMessages) return;
+  const row = document.createElement('div');
+  row.className = isMine ? 'chat-message is-mine' : 'chat-message';
+  const user = document.createElement('span');
+  user.className = isMine ? 'chat-user chat-user-pink' : 'chat-user';
+  user.textContent = message.displayName.toUpperCase();
+  const copy = document.createElement('span');
+  copy.className = 'chat-copy';
+  copy.textContent = message.message;
+  row.append(user, copy);
+  chatMessages.append(row);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function appendSystemChatMessage(message: string): void {
+  if (!chatMessages) return;
+  const row = document.createElement('div');
+  row.className = 'chat-message is-system';
+  const copy = document.createElement('span');
+  copy.className = 'chat-copy';
+  copy.textContent = message;
+  row.append(copy);
+  chatMessages.append(row);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function updateOnlineCount(count: number): void {
+  const onlineCount = document.querySelector<HTMLElement>('#online-count');
+  if (onlineCount) onlineCount.textContent = String(count).padStart(2, '0');
+}
+
+function updateRoomStatus(status: CampusConnectionStatus): void {
+  const onlineDot = document.querySelector<HTMLElement>('.online-dot');
+  const chatDot = document.querySelector<HTMLElement>('.chat-live-dot');
+  const onlineLabel = document.querySelector<HTMLElement>('#online-label');
+  const channelStatus = document.querySelector<HTMLElement>('#chat-channel-status');
+
+  onlineDot?.classList.toggle('is-connected', status === 'connected');
+  onlineDot?.classList.toggle('is-muted', status !== 'connected');
+  chatDot?.classList.toggle('is-disconnected', status !== 'connected');
+
+  if (status === 'connected') {
+    if (onlineLabel) onlineLabel.textContent = 'jogadores online';
+    if (channelStatus) channelStatus.textContent = 'PÁTIO PRINCIPAL · AO VIVO';
+    if (chatMessages) chatMessages.innerHTML = '';
+    appendSystemChatMessage('Você entrou no pátio principal. O chat agora é compartilhado ao vivo.');
+  } else if (status === 'connecting') {
+    if (channelStatus) channelStatus.textContent = 'CONECTANDO AO CAMPUS...';
+  } else if (status === 'offline') {
+    if (onlineLabel) onlineLabel.textContent = 'modo local · offline';
+    if (channelStatus) channelStatus.textContent = 'MODO LOCAL · SEM CONEXÃO';
+    appendSystemChatMessage('Não foi possível conectar ao multiplayer. Você continua no modo local.');
+  } else {
+    if (onlineLabel) onlineLabel.textContent = 'avatares demonstrativos';
+    if (channelStatus) channelStatus.textContent = 'CANAL GERAL · DEMONSTRAÇÃO';
+  }
+}
+
+chatForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
   const message = chatInput?.value.trim();
   if (!message || !chatMessages) return;
 
-  const row = document.createElement('div');
-  row.className = 'chat-message is-mine';
-  const user = document.createElement('span');
-  user.className = 'chat-user chat-user-pink';
-  user.textContent = (studentNameInput?.value.trim() || 'VOCÊ').toUpperCase();
-  const copy = document.createElement('span');
-  copy.className = 'chat-copy';
-  copy.textContent = message;
-  row.append(user, copy);
-  chatMessages.append(row);
-  chatMessages.scrollTop = chatMessages.scrollHeight;
+  if (activeCampusRoom?.isConnected) {
+    try {
+      const sent = await activeCampusRoom.sendChat(message);
+      if (!sent) {
+        appendSystemChatMessage('Mensagem não enviada. Verifique sua conexão.');
+        return;
+      }
+      appendChatMessage(sent, true);
+    } catch (error) {
+      console.warn('Falha ao enviar mensagem no chat do campus.', error);
+      appendSystemChatMessage('Não foi possível enviar a mensagem agora.');
+      return;
+    }
+  } else {
+    appendChatMessage({
+      id: Date.now().toString(36),
+      userId: 'local-visitor',
+      displayName: studentNameInput?.value.trim() || 'VOCÊ',
+      message,
+      sentAt: new Date().toISOString()
+    }, true);
+  }
+
   if (chatInput) chatInput.value = '';
 });

@@ -28,16 +28,18 @@ A interface e o mundo foram alinhados à identidade aprovada do Campus Life:
 - Busca de caminho e bloqueio de edifícios/mobiliário.
 - Tela de entrada com escolha de apelido.
 - Painéis demonstrativos de perfil, comunidade, mochila, loja, eventos, conquistas, cursos, atléticas, mapa e configurações.
-- Chat local de demonstração. As mensagens não são compartilhadas com outros usuários.
+- Cliente multiplayer preparado para Supabase Realtime: presença, posição de avatares e chat ao vivo no pátio principal.
+- Sem credenciais do Supabase, o jogo permanece em modo demonstrativo local.
 - Interface e ícones adaptáveis para desktop e dispositivos móveis.
 
-**Importante:** esta versão é um protótipo visual jogável. Cadastro real, autenticação, banco de dados, chat persistente, economia e multiplayer em tempo real ainda não estão conectados. Os números, saldos, amigos, eventos e itens mostrados na interface são dados demonstrativos.
+**Importante:** esta versão continua sendo um protótipo. O código de multiplayer está preparado, mas só conecta jogadores depois de configurar um projeto Supabase e suas políticas privadas. O acesso atual usa sessão anônima de visitante; contas institucionais, chat persistente, moderação, economia e validação autoritativa ainda serão desenvolvidos. Os números, saldos, amigos, eventos e itens sem integração são demonstrativos.
 
 ## Stack
 
 - **Phaser 3** — renderização e interação do mundo 2D.
 - **TypeScript** — tipagem e organização do código.
 - **Vite** — desenvolvimento e build.
+- **Supabase Realtime** — presença, Broadcast e comunicação ao vivo (integração preparada; requer configuração).
 - **Vitest** — testes unitários.
 - **GitHub Actions** — validação automatizada.
 
@@ -55,7 +57,7 @@ npm ci
 npm run dev
 \`\`\`
 
-Abra o endereço informado pelo Vite no terminal.
+Abra o endereço informado pelo Vite no terminal. Para configurar o multiplayer, consulte docs/multiplayer-setup.md e use .env.example como referência.
 
 ## Verificações
 

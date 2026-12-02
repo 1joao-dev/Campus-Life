@@ -1,8 +1,19 @@
 import Phaser from 'phaser';
+import type { GridPoint } from './world/isometric';
 import { CampusScene } from './scenes/CampusScene';
 
-export function createCampusGame(parent: HTMLElement, displayName: string): Phaser.Game {
-  return new Phaser.Game({
+export interface CampusGameHandle {
+  game: Phaser.Game;
+  scene: CampusScene;
+}
+
+export function createCampusGame(
+  parent: HTMLElement,
+  displayName: string,
+  onLocalMove?: (tile: GridPoint) => void
+): CampusGameHandle {
+  const scene = new CampusScene(displayName, onLocalMove);
+  const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent,
     backgroundColor: '#1B1026',
@@ -19,6 +30,8 @@ export function createCampusGame(parent: HTMLElement, displayName: string): Phas
       antialias: false,
       roundPixels: true
     },
-    scene: [new CampusScene(displayName)]
+    scene: [scene]
   });
+
+  return { game, scene };
 }
