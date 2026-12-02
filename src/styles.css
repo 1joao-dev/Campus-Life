@@ -34,6 +34,7 @@ body.in-game .game-chrome { display: block; }
 .online-pill strong { color: #ffffff; font-size: 12px; }
 .wallet-pill { color: #f6d38c; font-size: 11px; }
 .wallet-pill span { color: #ffdf8e; font-size: 15px; }
+.wallet-pill small { color: #bdb4c4; font-size: 7px; font-weight: 900; letter-spacing: .08em; }
 .profile-chip { cursor: pointer; pointer-events: auto; transition: background .18s ease, border-color .18s ease; }
 .profile-chip:hover { background: rgba(213, 0, 109, .18); border-color: rgba(255, 77, 166, .5); }
 .profile-avatar { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 8px; background: linear-gradient(140deg, #D5006D, #8B0047); color: #fff; font-family: 'Montserrat', sans-serif; font-size: 9px; font-weight: 900; }
