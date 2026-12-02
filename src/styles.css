@@ -238,3 +238,345 @@ body.in-game .game-chrome { display: block; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* ── Campus Life visual refresh: approved pixel-art identity ───────────── */
+:root {
+  --campus-pink: #D7006E;
+  --campus-wine: #8B0047;
+  --campus-night: #1A1025;
+  --campus-white: #F3F3F3;
+  --campus-muted: #C9C0CF;
+  --campus-border: rgba(243, 243, 243, .14);
+}
+#game-root {
+  background:
+    radial-gradient(ellipse at 50% 38%, rgba(255,255,255,.16), transparent 56%),
+    linear-gradient(180deg, #68b8e8 0%, #b5dce9 65%, #d8e8c9 100%);
+}
+#game-root canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.topbar {
+  height: 82px;
+  padding-inline: 22px;
+  background: linear-gradient(180deg, rgba(26,16,37,.99), rgba(26,16,37,.94));
+  border-bottom: 2px solid rgba(215,0,110,.5);
+  box-shadow: 0 7px 24px rgba(16,7,22,.28);
+}
+.topbar-logo { width: 136px; height: 62px; }
+.brand-lockup { gap: 16px; }
+.campus-location { border-left-color: rgba(255,255,255,.22); }
+.side-nav {
+  top: 82px;
+  width: 84px;
+  gap: 5px;
+  padding: 14px 8px 12px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  background: linear-gradient(180deg, rgba(26,16,37,.98), rgba(32,17,43,.97));
+}
+.side-nav::-webkit-scrollbar { display: none; }
+.nav-button {
+  width: 66px;
+  min-height: 49px;
+  gap: 2px;
+  border-radius: 10px;
+}
+.nav-button.is-selected {
+  background: linear-gradient(145deg, rgba(215,0,110,.3), rgba(139,0,71,.2));
+  border-color: rgba(255,77,166,.46);
+  box-shadow: inset 3px 0 0 #D7006E, 0 5px 16px rgba(215,0,110,.12);
+}
+.nav-icon {
+  height: 25px;
+  font-size: 19px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 5px rgba(215,0,110,.2));
+}
+.nav-button small { font-size: 7px; letter-spacing: .01em; }
+.world-caption {
+  top: 101px;
+  left: 101px;
+  border-color: rgba(255,255,255,.28);
+  background: rgba(26,16,37,.88);
+  box-shadow: 0 8px 24px rgba(22,10,25,.2);
+}
+.world-pin { background: linear-gradient(145deg,#D7006E,#8B0047); }
+.event-card {
+  top: 101px;
+  right: 20px;
+  width: 226px;
+  border-color: rgba(255,255,255,.22);
+  background: rgba(26,16,37,.9);
+  box-shadow: 0 14px 34px rgba(22,10,25,.24);
+}
+.chat-dock {
+  width: 342px;
+  right: 20px;
+  bottom: 18px;
+  border-color: rgba(255,77,166,.48);
+  background: rgba(26,16,37,.97);
+  box-shadow: 0 18px 48px rgba(15,7,21,.36);
+}
+.chat-head { min-height: 55px; }
+.chat-messages { max-height: 158px; }
+.chat-copy {
+  border-color: rgba(255,255,255,.12);
+  background: rgba(255,255,255,.075);
+}
+.chat-form input { height: 37px; }
+.chat-form button {
+  height: 37px;
+  background: linear-gradient(135deg,#ed1680,#8B0047);
+  box-shadow: 0 4px 12px rgba(215,0,110,.24);
+}
+.movement-hint {
+  bottom: 20px;
+  border-color: rgba(255,255,255,.22);
+  background: rgba(26,16,37,.91);
+  box-shadow: 0 8px 22px rgba(15,7,21,.2);
+}
+.keycap {
+  border-color: rgba(255,255,255,.3);
+  background: linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.045));
+}
+
+/* Welcome: the campus illustration is now the hero, not an empty gradient. */
+.welcome-screen {
+  padding: 24px;
+  background:
+    radial-gradient(ellipse at 12% 12%, rgba(215,0,110,.34), transparent 40%),
+    radial-gradient(ellipse at 90% 90%, rgba(139,0,71,.38), transparent 42%),
+    #1A1025;
+}
+.welcome-shell {
+  width: min(1320px, 100%);
+  min-height: min(710px, calc(100vh - 48px));
+  grid-template-columns: minmax(0,1.32fr) minmax(330px,.68fr);
+  border-color: rgba(255,77,166,.42);
+  border-radius: 19px;
+  background: #1a1025;
+  box-shadow: 0 35px 100px rgba(0,0,0,.48), 0 0 90px rgba(215,0,110,.12);
+}
+.welcome-story {
+  isolation: isolate;
+  justify-content: flex-start;
+  padding: clamp(30px,4vw,54px);
+  background: linear-gradient(180deg,#24142d 0%,rgba(26,16,37,.96) 46%,rgba(26,16,37,.75) 100%);
+}
+.welcome-campus-art {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 60%;
+  object-fit: cover;
+  object-position: center 58%;
+  opacity: .82;
+  filter: saturate(1.12) contrast(1.06);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,.38) 13%, #000 52%);
+  pointer-events: none;
+}
+.welcome-story::before {
+  z-index: -1;
+  right: -150px;
+  bottom: -210px;
+  border-color: rgba(255,77,166,.18);
+  background: radial-gradient(ellipse,rgba(215,0,110,.2),transparent 68%);
+}
+.welcome-brand { gap: 8px; margin-bottom: 22px; }
+.welcome-brand img { width: min(285px,72%); }
+.welcome-brand span { color: #fff0f7; }
+.welcome-eyebrow {
+  margin-bottom: 12px;
+  color: #ff80bb;
+}
+.welcome-story h1 {
+  max-width: 690px;
+  font-size: clamp(38px,4.6vw,59px);
+  text-shadow: 0 3px 18px rgba(14,7,20,.2);
+}
+.welcome-description {
+  max-width: 560px;
+  margin: 14px 0 22px;
+  color: #e0d7e3;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.feature-grid {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 9px;
+  max-width: 690px;
+}
+.feature-item {
+  min-height: 60px;
+  grid-template-columns: 30px 1fr;
+  padding: 8px 9px;
+  border-color: rgba(255,255,255,.14);
+  border-radius: 8px;
+  background: rgba(29,16,38,.72);
+  box-shadow: 0 4px 14px rgba(12,6,18,.12);
+  backdrop-filter: blur(5px);
+}
+.feature-item > span {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: rgba(215,0,110,.24);
+  font-size: 15px;
+}
+.feature-item strong { font-size: 9px; }
+.feature-item small { font-size: 7px; color: #c9bdcf; }
+.welcome-footer {
+  margin-top: auto;
+  padding-top: 22px;
+  color: #c3b4c8;
+}
+.login-panel {
+  padding: clamp(28px,4vw,50px);
+  border-left-color: rgba(255,77,166,.2);
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(215,0,110,.12),transparent 48%),
+    linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
+}
+.login-icon {
+  border: 2px solid rgba(255,255,255,.42);
+  border-radius: 15px;
+  box-shadow: 0 10px 28px rgba(215,0,110,.28), inset 0 0 0 3px rgba(255,255,255,.1);
+}
+.login-panel h2 { font-size: clamp(21px,2vw,26px); }
+.login-description { color: #cfc4d4; }
+.field-wrap {
+  border-color: rgba(255,255,255,.2);
+  background: rgba(255,255,255,.085);
+}
+.enter-button {
+  min-height: 51px;
+  border-radius: 8px;
+  background: linear-gradient(105deg,#8B0047 0%,#D7006E 68%,#ff4da6 100%);
+  box-shadow: 0 10px 26px rgba(215,0,110,.28);
+}
+.login-footnote { border-top-color: rgba(255,255,255,.14); }
+
+/* Panels use the same framed, game-like treatment as the concept board. */
+.info-panel {
+  border-color: rgba(255,77,166,.5);
+  border-radius: 11px;
+  background: rgba(26,16,37,.98);
+  box-shadow: 0 18px 55px rgba(12,5,18,.42), 0 0 24px rgba(215,0,110,.08);
+}
+.info-panel-head { border-bottom-color: rgba(255,77,166,.2); }
+.profile-preview, .inventory-grid > div {
+  border: 1px solid rgba(255,77,166,.18);
+  background: linear-gradient(145deg,rgba(215,0,110,.1),rgba(255,255,255,.035));
+}
+.event-panel-card {
+  border-color: rgba(255,77,166,.28);
+  border-radius: 8px;
+  background: linear-gradient(135deg,rgba(215,0,110,.14),rgba(255,255,255,.035));
+}
+.panel-stat-row { border-bottom-color: rgba(255,77,166,.12); }
+
+@media (max-width: 900px) {
+  .topbar { height: 74px; padding-inline: 13px; }
+  .topbar-logo { width: 116px; height: 54px; }
+  .side-nav { top: 74px; width: 72px; }
+  .nav-button { width: 56px; min-height: 45px; }
+  .world-caption { top: 88px; left: 82px; }
+  .welcome-shell { grid-template-columns: minmax(0,1.15fr) minmax(285px,.85fr); }
+  .welcome-story { padding: 28px; }
+  .welcome-brand img { width: 230px; }
+  .feature-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 680px) {
+  .topbar { height: 64px; padding: 6px 10px; }
+  .topbar-logo { width: 100px; height: 48px; }
+  .topbar-actions { gap: 5px; }
+  .wallet-pill { font-size: 9px; }
+  .profile-chip { gap: 5px; }
+  .side-nav {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: calc(66px + env(safe-area-inset-bottom));
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    padding: 5px 8px calc(5px + env(safe-area-inset-bottom));
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-top: 1px solid rgba(255,77,166,.28);
+    border-right: 0;
+  }
+  .side-nav-label, .side-nav-spacer { display: none; }
+  .nav-button {
+    flex: 0 0 54px;
+    width: 54px;
+    min-width: 54px;
+    min-height: 51px;
+    padding: 3px;
+  }
+  .nav-icon { height: 24px; font-size: 18px; }
+  .nav-button small { font-size: 7px; }
+  .nav-settings { margin: 0; }
+  .world-caption { top: 72px; left: 10px; }
+  .info-panel { top: 128px; left: 10px; width: min(290px,calc(100vw - 20px)); }
+  .event-card { display: none; }
+  .chat-dock {
+    right: 9px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    width: min(300px,calc(100vw - 78px));
+  }
+  .chat-messages { max-height: 88px; }
+  .movement-hint {
+    left: 50%;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 96px);
+    padding: 6px 8px;
+    transform: translateX(-50%);
+  }
+  .hint-copy, .hint-divider { display: none; }
+  .welcome-screen { align-items: start; padding: 8px; overflow-y: auto; }
+  .welcome-shell {
+    width: min(520px,100%);
+    min-height: 0;
+    grid-template-columns: 1fr;
+    border-radius: 14px;
+  }
+  .welcome-story { min-height: 540px; padding: 22px 19px 18px; }
+  .welcome-campus-art { height: 56%; opacity: .76; object-position: center 55%; }
+  .welcome-brand { margin-bottom: 20px; }
+  .welcome-brand img { width: 205px; }
+  .welcome-story h1 { font-size: 35px; }
+  .welcome-description { margin: 11px 0 16px; font-size: 11px; }
+  .feature-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+  .feature-item { min-height: 54px; padding: 6px; }
+  .feature-item strong { font-size: 8px; }
+  .feature-item small { font-size: 6.5px; }
+  .welcome-footer { margin-top: auto; padding-top: 17px; font-size: 6px; }
+  .login-panel { padding: 23px 19px 24px; border-top: 1px solid rgba(255,77,166,.2); border-left: 0; }
+  .login-icon { width: 54px; height: 54px; margin-bottom: 14px; }
+  .login-panel h2 { font-size: 21px; }
+}
+@media (max-height: 700px) and (min-width: 681px) {
+  .welcome-screen { padding: 12px; }
+  .welcome-shell { height: calc(100vh - 24px); min-height: 0; }
+  .welcome-story { padding: 22px 34px; }
+  .welcome-brand { margin-bottom: 13px; }
+  .welcome-brand img { width: 215px; }
+  .welcome-story h1 { font-size: 39px; }
+  .welcome-description { margin: 9px 0 13px; font-size: 10px; }
+  .feature-grid { gap: 6px; }
+  .feature-item { min-height: 48px; padding: 6px; }
+  .welcome-footer { padding-top: 12px; }
+  .login-panel { padding: 20px 30px; }
+  .login-icon { width: 50px; height: 50px; margin-bottom: 12px; }
+  .login-description { margin: 7px 0 14px; }
+  .login-footnote { margin-top: 14px; padding-top: 10px; }
+}
