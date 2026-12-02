@@ -6,23 +6,32 @@ Campus Life é um protótipo de jogo social universitário em perspectiva isomé
 
 > Projeto independente em desenvolvimento. A referência à Afya UNINOVAFAPI orienta o cenário acadêmico; qualquer uso institucional de marca, nome, fotografias ou planta do campus deverá ser validado com a instituição.
 
-## Visão do produto
+## Direção visual
 
-Criar um espaço virtual onde estudantes possam explorar o campus, encontrar colegas, conversar, participar de eventos, conhecer cursos e construir uma comunidade universitária.
+A interface e o mundo foram alinhados à identidade aprovada do Campus Life:
+
+- Pixel art com contornos marcados, volumes, sombras e detalhes em blocos.
+- Perspectiva isométrica inspirada em jogos sociais de navegador.
+- Fachada acadêmica em tijolo aparente, vidro, cobertura moderna e sinalização magenta.
+- Pátio com piso modular, palmeiras, árvores, canteiros, bancos, postes e sinalização.
+- Avatares com roupas, cabelos, acessórios, mochilas e expressões diferentes.
+- Interface em ameixa escuro, magenta, vinho e branco, com ícones SVG em pixel art.
+- Tela de entrada ilustrada, com apresentação do campus e acesso demonstrativo.
+- Layout responsivo para desktop e telas móveis.
 
 ## Protótipo atual
 
 - Pátio principal externo em perspectiva isométrica.
-- Fachada acadêmica conceitual, jardins, palmeiras, bancos, iluminação e sinalização.
-- Avatares pixel art com variações de cabelo, roupas e acessórios.
+- Fachada acadêmica conceitual e paisagismo detalhado em pixel art.
+- Seis personagens demonstrativos e um avatar controlado pelo visitante.
 - Movimentação por WASD, setas do teclado ou clique no piso.
 - Busca de caminho e bloqueio de edifícios/mobiliário.
 - Tela de entrada com escolha de apelido.
-- Interface alinhada à identidade Campus Life: magenta, vinho, fundo ameixa e tipografia Montserrat/Inter.
-- Painéis demonstrativos de perfil, comunidade, mochila, eventos, mapa e configurações.
-- Chat local de demonstração. As mensagens ainda não são compartilhadas com outros usuários.
+- Painéis demonstrativos de perfil, comunidade, mochila, loja, eventos, conquistas, cursos, atléticas, mapa e configurações.
+- Chat local de demonstração. As mensagens não são compartilhadas com outros usuários.
+- Interface e ícones adaptáveis para desktop e dispositivos móveis.
 
-**Importante:** esta versão é um protótipo visual jogável. Cadastro real, autenticação, banco de dados, chat persistente e multiplayer em tempo real ainda não estão conectados.
+**Importante:** esta versão é um protótipo visual jogável. Cadastro real, autenticação, banco de dados, chat persistente, economia e multiplayer em tempo real ainda não estão conectados. Os números, saldos, amigos, eventos e itens mostrados na interface são dados demonstrativos.
 
 ## Stack
 
@@ -32,7 +41,7 @@ Criar um espaço virtual onde estudantes possam explorar o campus, encontrar col
 - **Vitest** — testes unitários.
 - **GitHub Actions** — validação automatizada.
 
-O motor Phaser é carregado sob demanda quando o estudante entra no campus, reduzindo o peso da tela inicial.
+O motor Phaser é carregado sob demanda quando o estudante entra no campus, reduzindo o peso inicial da tela de entrada.
 
 ## Requisitos
 
@@ -61,19 +70,27 @@ npm run build
 
 | Elemento | Valor |
 |---|---|
-| Magenta principal | \`#D5006D\` |
+| Magenta principal | \`#D7006E\` |
 | Vinho | \`#8B0047\` |
-| Fundo ameixa | \`#1B1026\` |
+| Fundo ameixa | \`#1A1025\` |
 | Texto claro | \`#F3F3F3\` |
 | Destaque | \`#FF4DA6\` |
 | Títulos | Montserrat |
 | Textos e interface | Inter |
 
+## Ativos visuais
+
+- \`public/assets/brand/campus-life-logo.svg\` — marca principal.
+- \`public/assets/brand/campus-life-icon.svg\` — ícone do jogo e favicon.
+- \`public/assets/world/campus-hero.svg\` — ilustração de entrada.
+- \`public/assets/world/campus-plaza.svg\` — cenário isométrico do pátio.
+- \`index.html\` — biblioteca de ícones pixel SVG da interface.
+
 ## Roadmap
 
 1. **Pátio principal:** cenário inicial, colisões, movimentação e interface.
 2. **Campus modular:** biblioteca, cantina, blocos acadêmicos, laboratórios e salas conectadas.
-3. **Avatares:** editor de aparência, roupas, acessórios e animações.
+3. **Avatares:** editor de aparência, roupas, acessórios, sprites e animações.
 4. **Contas e perfis:** autenticação, persistência e permissões.
 5. **Multiplayer:** servidor autoritativo, sincronização de movimento e presença.
 6. **Comunidade:** chat em tempo real, amizades, eventos, atléticas e minijogos.
