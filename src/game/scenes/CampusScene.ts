@@ -571,7 +571,7 @@ export class CampusScene extends Phaser.Scene {
 
     if (palette.hairStyle === 'curly') {
       hairDetails.fillStyle(palette.hair, 1);
-      for (const [x, y] of [[-9, -67], [-3, -72], [4, -70], [10, -66], [0, -65]]) {
+      for (const [x, y] of [[-9, -67], [-3, -72], [4, -70], [10, -66], [0, -65]] as const) {
         hairDetails.fillRect(x, y, 7, 7);
       }
     } else if (palette.hairStyle === 'long') {
