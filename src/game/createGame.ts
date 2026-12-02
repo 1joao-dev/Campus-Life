@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
 import { CampusScene } from './scenes/CampusScene';
 
-export function createCampusGame(parent: HTMLElement): Phaser.Game {
+export function createCampusGame(parent: HTMLElement, displayName: string): Phaser.Game {
   return new Phaser.Game({
     type: Phaser.AUTO,
     parent,
-    backgroundColor: '#1B1025',
+    backgroundColor: '#1B1026',
     width: 1280,
     height: 720,
     scale: {
@@ -19,6 +19,6 @@ export function createCampusGame(parent: HTMLElement): Phaser.Game {
       antialias: false,
       roundPixels: true
     },
-    scene: [CampusScene]
+    scene: [new CampusScene(displayName)]
   });
 }
