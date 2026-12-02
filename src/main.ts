@@ -39,27 +39,47 @@ entryForm?.addEventListener('submit', async (event) => {
 const panelContent: Record<string, { title: string; html: string }> = {
   profile: {
     title: 'Seu perfil',
-    html: '<div class="profile-preview"><div class="profile-preview-avatar">CL</div><div><strong>Estudante do campus</strong><small>Afya UNINOVAFAPI</small></div></div><div class="panel-stat-row"><span>Reputação</span><strong>Novato</strong></div><div class="panel-stat-row"><span>Moedas do campus</span><strong>1.250 ✦</strong></div><p class="panel-note">A personalização completa do perfil será liberada na próxima etapa.</p>'
+    html: '<div class="profile-preview"><div class="profile-preview-avatar">CL</div><div><strong>Estudante do campus</strong><small>Afya UNINOVAFAPI</small></div></div><div class="panel-stat-row"><span>Reputação</span><strong>Calouro</strong></div><div class="panel-stat-row"><span>Moedas do campus</span><strong>1.250 ✦ · DEMO</strong></div><div class="panel-stat-row"><span>Conquistas</span><strong>1 de 12</strong></div><p class="panel-note">Seu perfil, aparência e progresso serão salvos quando as contas estiverem conectadas.</p>'
   },
   friends: {
-    title: 'Comunidade',
-    html: '<div class="friend-row"><span class="friend-avatar pink">M</span><div><strong>Marina</strong><small>Explorando o pátio</small></div><i>●</i></div><div class="friend-row"><span class="friend-avatar gold">C</span><div><strong>Caio</strong><small>Na cantina</small></div><i>●</i></div><div class="friend-row"><span class="friend-avatar teal">L</span><div><strong>Lia</strong><small>No pátio principal</small></div><i>●</i></div><p class="panel-note">Lista ilustrativa de personagens da demonstração.</p>'
+    title: 'Amigos e comunidade',
+    html: '<div class="friend-row"><span class="friend-avatar pink">M</span><div><strong>Marina</strong><small>Explorando o pátio</small></div><i>●</i></div><div class="friend-row"><span class="friend-avatar gold">C</span><div><strong>Caio</strong><small>Na cantina</small></div><i>●</i></div><div class="friend-row"><span class="friend-avatar teal">L</span><div><strong>Lia</strong><small>No pátio principal</small></div><i>●</i></div><div class="friend-row"><span class="friend-avatar">R</span><div><strong>Rafael</strong><small>Por perto</small></div><i>●</i></div><p class="panel-note">Personagens ilustrativos da demonstração. A lista de amigos online será ligada ao multiplayer.</p>'
+  },
+  chat: {
+    title: 'Chat do campus',
+    html: '<div class="event-panel-card"><span>CANAL GERAL · DEMONSTRAÇÃO</span><strong>O campus está conversando!</strong><small>Envie uma mensagem pelo chat no canto inferior direito da tela.</small></div><div class="panel-stat-row"><span>Mensagens compartilhadas</span><strong>Não nesta versão</strong></div><p class="panel-note">As mensagens atuais ficam somente nesta demonstração local. O chat em tempo real será conectado ao servidor multiplayer.</p>'
   },
   inventory: {
     title: 'Mochila',
-    html: '<div class="inventory-grid"><div><span>🎒</span><small>Mochila</small></div><div><span>📚</span><small>Caderno</small></div><div><span>🎧</span><small>Fones</small></div><div><span>☕</span><small>Café</small></div></div><p class="panel-note">Seus itens e acessórios poderão ser colecionados e personalizados.</p>'
+    html: '<div class="inventory-grid"><div><span>🎒</span><small>Mochila Campus</small></div><div><span>📚</span><small>Caderno</small></div><div><span>🎧</span><small>Fones</small></div><div><span>☕</span><small>Café</small></div></div><p class="panel-note">A mochila mostra itens demonstrativos. No jogo completo, acessórios e itens poderão ser conquistados e equipados.</p>'
+  },
+  store: {
+    title: 'Loja do campus',
+    html: '<div class="inventory-grid"><div><span>👕</span><small>Camiseta Afya</small></div><div><span>🎒</span><small>Mochila rosa</small></div><div><span>🧢</span><small>Boné Campus</small></div><div><span>🎧</span><small>Headset</small></div></div><div class="panel-stat-row"><span>Saldo demonstrativo</span><strong>1.250 ✦</strong></div><p class="panel-note">A loja é uma prévia visual. Nenhuma compra ou cobrança é realizada nesta versão.</p>'
   },
   events: {
     title: 'Eventos do campus',
-    html: '<div class="event-panel-card"><span>PRÓXIMO EVENTO</span><strong>Semana de boas-vindas</strong><small>Integração · Conheça seus colegas</small></div><div class="event-panel-card"><span>EM PLANEJAMENTO</span><strong>Encontro das atléticas</strong><small>Esporte · Comunidade · Campus</small></div>'
+    html: '<div class="event-panel-card"><span>INTEGRAÇÃO</span><strong>Semana de boas-vindas</strong><small>Conheça os espaços e faça novas amizades</small></div><div class="event-panel-card"><span>COMUNIDADE</span><strong>Encontro das atléticas</strong><small>Esporte · Integração · Vida universitária</small></div><div class="event-panel-card"><span>EM BREVE</span><strong>Quiz entre cursos</strong><small>Desafios e conhecimento</small></div>'
+  },
+  achievements: {
+    title: 'Conquistas',
+    html: '<div class="event-panel-card"><span>PRIMEIROS PASSOS</span><strong>Cheguei ao campus ✦</strong><small>Entre no mundo e conheça o pátio</small></div><div class="event-panel-card"><span>EXPLORADOR</span><strong>Conheça novos espaços</strong><small>Progresso demonstrativo · 0/5</small></div><div class="event-panel-card"><span>VIDA UNIVERSITÁRIA</span><strong>Participe de um evento</strong><small>Disponível nas próximas etapas</small></div>'
+  },
+  courses: {
+    title: 'Cursos',
+    html: '<div class="map-destination"><span>🩺</span> Medicina <em>AFYA</em></div><div class="map-destination"><span>🦷</span> Odontologia <em>AFYA</em></div><div class="map-destination"><span>🧠</span> Psicologia <em>AFYA</em></div><div class="map-destination"><span>💻</span> Engenharia e tecnologia <em>AFYA</em></div><p class="panel-note">Catálogo inicial ilustrativo. Cursos, nomes e informações acadêmicas precisam ser validados pela instituição antes da publicação.</p>'
+  },
+  athletics: {
+    title: 'Atléticas',
+    html: '<div class="event-panel-card"><span>ESPORTE UNIVERSITÁRIO</span><strong>Conheça as atléticas</strong><small>Torcida, integração e identidade dos cursos</small></div><div class="inventory-grid"><div><span>⚽</span><small>Futebol</small></div><div><span>🏀</span><small>Basquete</small></div><div><span>🏐</span><small>Vôlei</small></div><div><span>🏆</span><small>Competições</small></div></div><p class="panel-note">Espaço demonstrativo. As atléticas oficiais poderão ter páginas próprias mediante autorização.</p>'
   },
   map: {
     title: 'Mapa do campus',
-    html: '<div class="map-preview"><span>⌖</span><strong>Pátio principal</strong><small>Você está aqui</small></div><div class="map-destination"><span>▦</span> Biblioteca <em>EM BREVE</em></div><div class="map-destination"><span>☕</span> Cantina <em>EM BREVE</em></div><div class="map-destination"><span>✚</span> Bloco acadêmico <em>EM BREVE</em></div>'
+    html: '<div class="map-preview"><span>⌖</span><strong>Pátio principal</strong><small>Você está aqui</small></div><div class="map-destination"><span>📚</span> Biblioteca <em>PRÓXIMA ETAPA</em></div><div class="map-destination"><span>☕</span> Centro de convivência <em>PRÓXIMA ETAPA</em></div><div class="map-destination"><span>🧪</span> Laboratórios <em>PLANEJADO</em></div><div class="map-destination"><span>🏟️</span> Ginásio <em>PLANEJADO</em></div>'
   },
   settings: {
     title: 'Configurações',
-    html: '<div class="panel-stat-row"><span>Qualidade visual</span><strong>Alta</strong></div><div class="panel-stat-row"><span>Controles</span><strong>WASD / Setas</strong></div><div class="panel-stat-row"><span>Áudio</span><strong>Desativado</strong></div><p class="panel-note">Opções de acessibilidade e preferências serão adicionadas nas próximas versões.</p>'
+    html: '<div class="panel-stat-row"><span>Qualidade visual</span><strong>Alta</strong></div><div class="panel-stat-row"><span>Controles</span><strong>WASD / Setas</strong></div><div class="panel-stat-row"><span>Áudio</span><strong>Desativado</strong></div><div class="panel-stat-row"><span>Versão</span><strong>Protótipo visual</strong></div><p class="panel-note">Preferências de acessibilidade, áudio e desempenho serão adicionadas nas próximas etapas.</p>'
   }
 };
 
