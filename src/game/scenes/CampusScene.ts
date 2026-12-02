@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { CAMPUS_GRID, isWalkableTile, PLAYER_START } from '../world/campus-layout';
+import { isWalkableTile, PLAYER_START } from '../world/campus-layout';
 import { findPath } from '../world/pathfinding';
 import {
   isoToScreen,
