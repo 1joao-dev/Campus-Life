@@ -30,7 +30,7 @@ const STUDENTS: Array<{ tile: GridPoint; name: string; palette: CharacterPalette
     bubble: 'Bora pra aula?'
   },
   {
-    tile: { col: 11, row: 8 },
+    tile: { col: 14, row: 13 },
     name: 'CAIO',
     palette: { shirt: 0x252630, pants: 0x34475d, hair: 0x292329, skin: 0x9b6049, accent: 0xd5006d, hairStyle: 'curly', accessory: 'headphones' },
     bubble: 'Partiu cantina!'
