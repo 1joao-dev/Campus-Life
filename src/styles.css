@@ -1,0 +1,59 @@
+:root {
+  font-family: 'Inter', sans-serif;
+  color: #f6f6f6;
+  background: #1b1025;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  --campus-pink: #d5006d;
+  --campus-pink-dark: #a00052;
+  --campus-bg: #1b1025;
+  --campus-white: #f6f6f6;
+  --campus-highlight: #ff4da6;
+}
+* { box-sizing: border-box; }
+html, body, #app { width: 100%; height: 100%; min-width: 320px; margin: 0; overflow: hidden; }
+body { background: radial-gradient(ellipse at 50% 80%, rgba(213, 0, 109, 0.1), transparent 55%), #1b1025; }
+button { font: inherit; }
+#game-root { position: fixed; inset: 0; display: grid; place-items: center; }
+#game-root canvas { display: block; max-width: 100%; max-height: 100%; image-rendering: pixelated; touch-action: none; }
+.game-chrome { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+.topbar { position: absolute; top: max(18px, env(safe-area-inset-top)); left: max(22px, env(safe-area-inset-left)); right: max(22px, env(safe-area-inset-right)); display: flex; align-items: center; justify-content: space-between; }
+.topbar-logo { width: 178px; height: auto; filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.4)); }
+.prototype-status { display: inline-flex; align-items: center; gap: 9px; padding: 9px 13px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; background: rgba(27, 16, 37, 0.78); color: rgba(246, 246, 246, 0.88); font-size: 10px; font-weight: 800; letter-spacing: 0.12em; backdrop-filter: blur(12px); }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: #ff4da6; box-shadow: 0 0 12px rgba(255, 77, 166, 0.8); }
+.movement-hint { position: absolute; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 5px; max-width: calc(100vw - 32px); padding: 10px 13px; transform: translateX(-50%); border: 1px solid rgba(255, 255, 255, 0.13); border-radius: 12px; background: rgba(27, 16, 37, 0.82); color: rgba(246, 246, 246, 0.8); font-size: 11px; backdrop-filter: blur(12px); white-space: nowrap; }
+.keycap { display: inline-grid; width: 20px; height: 20px; place-items: center; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 5px; background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 10px; font-weight: 800; }
+.hint-divider { margin: 0 4px; color: rgba(255, 255, 255, 0.45); }
+.hint-copy { margin-left: 8px; }
+.chat-preview { position: absolute; right: max(22px, env(safe-area-inset-right)); bottom: max(22px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 11px; width: min(290px, calc(100vw - 36px)); padding: 13px 15px; border: 1px solid rgba(255, 255, 255, 0.13); border-radius: 14px; background: rgba(27, 16, 37, 0.84); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22); backdrop-filter: blur(12px); }
+.chat-preview-icon { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 10px; background: rgba(213, 0, 109, 0.2); color: #ff75b8; font-size: 18px; }
+.chat-preview strong, .chat-preview small { display: block; }
+.chat-preview strong { margin-bottom: 3px; font-size: 11px; font-weight: 700; }
+.chat-preview small { color: rgba(246, 246, 246, 0.58); font-size: 9px; line-height: 1.45; }
+.welcome-screen { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 24px; background: radial-gradient(ellipse at 50% 35%, rgba(213, 0, 109, 0.24), transparent 42%), linear-gradient(120deg, rgba(16, 9, 23, 0.84), rgba(27, 16, 37, 0.72)); backdrop-filter: blur(7px); transition: opacity 350ms ease, visibility 350ms ease, transform 350ms ease; }
+.welcome-card { width: min(440px, 100%); padding: 34px 34px 29px; border: 1px solid rgba(255, 77, 166, 0.34); border-radius: 25px; background: linear-gradient(155deg, rgba(42, 22, 49, 0.97), rgba(22, 13, 31, 0.98)); box-shadow: 0 28px 100px rgba(0, 0, 0, 0.48), 0 0 60px rgba(213, 0, 109, 0.1); text-align: center; }
+.welcome-logo { display: block; width: min(270px, 90%); height: auto; margin: 0 auto 23px; }
+.eyebrow { margin: 0 0 13px; color: #ff75b8; font-size: 9px; font-weight: 800; letter-spacing: 0.19em; }
+.welcome-card h1 { margin: 0; font-family: 'Montserrat', sans-serif; font-size: clamp(32px, 7vw, 43px); font-weight: 900; letter-spacing: -0.055em; line-height: 1.08; }
+.welcome-card h1 span { color: #ff4da6; }
+.welcome-description { max-width: 340px; margin: 17px auto 24px; color: rgba(246, 246, 246, 0.68); font-size: 13px; line-height: 1.7; }
+.enter-button { display: flex; width: 100%; min-height: 52px; align-items: center; justify-content: center; gap: 13px; border: 0; border-radius: 12px; background: linear-gradient(100deg, #a00052, #d5006d 58%, #ff4da6); color: #fff; cursor: pointer; font-size: 13px; font-weight: 800; box-shadow: 0 10px 26px rgba(213, 0, 109, 0.24); transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease; }
+.enter-button:hover { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 14px 32px rgba(213, 0, 109, 0.32); }
+.enter-button:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.enter-button span { font-size: 19px; line-height: 1; }
+.prototype-note { margin: 16px 0 0; color: rgba(246, 246, 246, 0.38); font-size: 10px; }
+.welcome-screen.is-hidden { visibility: hidden; opacity: 0; pointer-events: none; transform: scale(1.015); }
+@media (max-width: 760px) {
+  .topbar { top: max(12px, env(safe-area-inset-top)); left: 14px; right: 14px; }
+  .topbar-logo { width: 130px; }
+  .prototype-status { padding: 8px 10px; font-size: 8px; }
+  .movement-hint { bottom: max(14px, env(safe-area-inset-bottom)); padding: 8px; font-size: 9px; }
+  .hint-copy { display: none; }
+  .chat-preview { right: 14px; bottom: max(60px, calc(env(safe-area-inset-bottom) + 54px)); width: min(250px, calc(100vw - 28px)); padding: 10px; }
+  .welcome-card { padding: 28px 22px 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}

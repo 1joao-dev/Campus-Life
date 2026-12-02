@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#1B1025" />
+    <meta name="description" content="Campus Life — o mundo virtual da sua faculdade." />
+    <link rel="icon" type="image/svg+xml" href="/assets/brand/campus-life-icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet" />
+    <title>Campus Life — Seu campus, seu mundo</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="game-root" aria-label="Mundo virtual Campus Life"></div>
+      <div class="game-chrome" aria-hidden="true">
+        <header class="topbar">
+          <img class="topbar-logo" src="/assets/brand/campus-life-logo.svg" alt="" />
+          <span class="prototype-status"><span class="status-dot"></span> PROTÓTIPO LOCAL</span>
+        </header>
+        <div class="movement-hint">
+          <span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span>
+          <span class="hint-divider">ou</span>
+          <span class="keycap">↑</span><span class="keycap">←</span><span class="keycap">↓</span><span class="keycap">→</span>
+          <span class="hint-copy">para caminhar · clique no chão para ir até um local</span>
+        </div>
+        <div class="chat-preview">
+          <span class="chat-preview-icon">✦</span>
+          <div>
+            <strong>Comunidade do campus</strong>
+            <small>O chat multiplayer será conectado na próxima etapa.</small>
+          </div>
+        </div>
+      </div>
+      <section id="welcome-screen" class="welcome-screen" aria-labelledby="welcome-title">
+        <div class="welcome-card">
+          <img class="welcome-logo" src="/assets/brand/campus-life-logo.svg" alt="Campus Life" />
+          <p class="eyebrow">AFYA UNINOVAFAPI · TERESINA, PI</p>
+          <h1 id="welcome-title">Seu campus.<br /><span>Seu mundo.</span></h1>
+          <p class="welcome-description">Explore um primeiro recorte do campus, caminhe pelo pátio e descubra o universo que estamos construindo para a comunidade universitária.</p>
+          <button id="enter-campus" class="enter-button" type="button">Entrar no campus <span aria-hidden="true">→</span></button>
+          <p class="prototype-note">Demonstração local · sem cadastro nesta versão</p>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
