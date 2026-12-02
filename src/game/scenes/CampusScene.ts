@@ -9,9 +9,9 @@ import {
   type ScreenPoint
 } from '../world/isometric';
 
-const TILE_WIDTH = 64;
-const TILE_HEIGHT = 32;
-const WALL_HEIGHT = 138;
+const TILE_WIDTH = 56;
+const TILE_HEIGHT = 28;
+const BUILDING_HEIGHT = 142;
 
 interface CharacterPalette {
   shirt: number;
@@ -19,28 +19,37 @@ interface CharacterPalette {
   hair: number;
   skin: number;
   accent: number;
+  hairStyle: 'curly' | 'long' | 'cap' | 'short';
+  accessory?: 'glasses' | 'headphones' | 'none';
 }
 
-interface CuboidSpec {
-  col: number;
-  row: number;
-  width: number;
-  depth: number;
-  height: number;
-  top: number;
-  front: number;
-  side: number;
-  outline?: number;
-}
-
-const STUDENT_PALETTES: CharacterPalette[] = [
-  { shirt: 0x2e8f7c, pants: 0x344b67, hair: 0x34241e, skin: 0xc98763, accent: 0xf3c76b },
-  { shirt: 0xe7a34c, pants: 0x51436c, hair: 0x5a3526, skin: 0xe2ad82, accent: 0xf7e5c7 },
-  { shirt: 0x6b78b9, pants: 0x35445b, hair: 0x29232b, skin: 0x9a6047, accent: 0xf3c76b }
+const STUDENTS: Array<{ tile: GridPoint; name: string; palette: CharacterPalette; bubble?: string }> = [
+  {
+    tile: { col: 4, row: 10 },
+    name: 'MARINA',
+    palette: { shirt: 0xd5006d, pants: 0x33465d, hair: 0x5b3828, skin: 0xe3b18c, accent: 0xf4e7d5, hairStyle: 'long', accessory: 'glasses' },
+    bubble: 'Bora pra aula?'
+  },
+  {
+    tile: { col: 11, row: 8 },
+    name: 'CAIO',
+    palette: { shirt: 0x252630, pants: 0x34475d, hair: 0x292329, skin: 0x9b6049, accent: 0xd5006d, hairStyle: 'curly', accessory: 'headphones' },
+    bubble: 'Partiu cantina!'
+  },
+  {
+    tile: { col: 17, row: 11 },
+    name: 'LIA',
+    palette: { shirt: 0xf3f3f3, pants: 0x4d5369, hair: 0x32241e, skin: 0xc98763, accent: 0xd5006d, hairStyle: 'long', accessory: 'none' }
+  },
+  {
+    tile: { col: 8, row: 14 },
+    name: 'RAFAEL',
+    palette: { shirt: 0x315c73, pants: 0x303b4b, hair: 0x3b2922, skin: 0xb87d5c, accent: 0xf0c76c, hairStyle: 'cap', accessory: 'none' }
+  }
 ];
 
 export class CampusScene extends Phaser.Scene {
-  private origin: ScreenPoint = { x: 576, y: 205 };
+  private origin: ScreenPoint = { x: 640, y: 185 };
   private playerTile: GridPoint = { ...PLAYER_START };
   private player!: Phaser.GameObjects.Container;
 
@@ -49,19 +58,17 @@ export class CampusScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.cameras.main.setBackgroundColor('#18202a');
-    this.origin = {
-      x: this.scale.width / 2 - (CAMPUS_GRID.columns - CAMPUS_GRID.rows) * TILE_WIDTH / 4,
-      y: Math.max(175, this.scale.height * 0.285)
-    };
+    this.cameras.main.setBackgroundColor('#8cccf0');
+    this.origin = { x: this.scale.width / 2, y: 185 };
 
-    this.drawRoomWalls();
-    this.drawRoomFloor();
-    this.drawFloorDecor();
-    this.drawFurniture();
+    this.drawSky();
+    this.drawCampusGround();
+    this.drawMainBuilding();
+    this.drawLandscaping();
+    this.drawCampusFurniture();
     this.createStudents();
     this.createPlayer();
-    this.createRoomHeading();
+    this.drawWorldLabels();
 
     this.input.on('pointerdown', this.handlePointer, this);
     this.input.keyboard?.on('keydown', this.handleKeyboard, this);
@@ -72,384 +79,448 @@ export class CampusScene extends Phaser.Scene {
   }
 
   private roomVertex(col: number, row: number): ScreenPoint {
-    return isoToScreen(
-      { col: col - 0.5, row: row - 0.5 },
-      this.origin,
-      TILE_WIDTH,
-      TILE_HEIGHT
-    );
+    return isoToScreen({ col, row }, this.origin, TILE_WIDTH, TILE_HEIGHT);
+  }
+
+  private interpolate(a: ScreenPoint, b: ScreenPoint, t: number): ScreenPoint {
+    return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+  }
+
+  private points(points: ScreenPoint[]): Phaser.Geom.Point[] {
+    return points.map((point) => new Phaser.Geom.Point(point.x, point.y));
   }
 
   private tilePoints(tile: GridPoint): Phaser.Geom.Point[] {
     const p = this.tileToScreen(tile);
-    return [
-      new Phaser.Geom.Point(p.x, p.y - TILE_HEIGHT / 2),
-      new Phaser.Geom.Point(p.x + TILE_WIDTH / 2, p.y),
-      new Phaser.Geom.Point(p.x, p.y + TILE_HEIGHT / 2),
-      new Phaser.Geom.Point(p.x - TILE_WIDTH / 2, p.y)
-    ];
+    return this.points([
+      { x: p.x, y: p.y - TILE_HEIGHT / 2 },
+      { x: p.x + TILE_WIDTH / 2, y: p.y },
+      { x: p.x, y: p.y + TILE_HEIGHT / 2 },
+      { x: p.x - TILE_WIDTH / 2, y: p.y }
+    ]);
   }
 
-  private drawRoomWalls(): void {
-    const top = this.roomVertex(0, 0);
-    const right = this.roomVertex(CAMPUS_GRID.columns, 0);
-    const left = this.roomVertex(0, CAMPUS_GRID.rows);
-    const topUp = { x: top.x, y: top.y - WALL_HEIGHT };
-    const rightUp = { x: right.x, y: right.y - WALL_HEIGHT };
-    const leftUp = { x: left.x, y: left.y - WALL_HEIGHT };
-    const walls = this.add.graphics().setDepth(-20);
+  private drawSky(): void {
+    const sky = this.add.graphics().setDepth(-500);
+    sky.fillGradientStyle(0x78bfe9, 0x78bfe9, 0xb9e4f7, 0xb9e4f7, 1);
+    sky.fillRect(0, 0, this.scale.width, this.scale.height);
 
-    walls.fillStyle(0xb6a58d, 1);
-    walls.fillPoints([
-      new Phaser.Geom.Point(top.x, top.y),
-      new Phaser.Geom.Point(right.x, right.y),
-      new Phaser.Geom.Point(rightUp.x, rightUp.y),
-      new Phaser.Geom.Point(topUp.x, topUp.y)
-    ], true);
+    const cloud = (x: number, y: number, scale: number): void => {
+      const group = this.add.container(x, y).setDepth(-400);
+      group.add([
+        this.add.ellipse(-18 * scale, 3 * scale, 54 * scale, 24 * scale, 0xffffff, 0.7),
+        this.add.ellipse(8 * scale, -5 * scale, 48 * scale, 30 * scale, 0xffffff, 0.82),
+        this.add.ellipse(34 * scale, 4 * scale, 42 * scale, 22 * scale, 0xffffff, 0.68)
+      ]);
+    };
 
-    walls.fillStyle(0x9b8b78, 1);
-    walls.fillPoints([
-      new Phaser.Geom.Point(top.x, top.y),
-      new Phaser.Geom.Point(left.x, left.y),
-      new Phaser.Geom.Point(leftUp.x, leftUp.y),
-      new Phaser.Geom.Point(topUp.x, topUp.y)
-    ], true);
+    cloud(240, 145, 0.72);
+    cloud(1010, 115, 0.9);
+    cloud(1150, 260, 0.55);
 
-    walls.lineStyle(4, 0x64594f, 1);
-    walls.strokePoints([
-      new Phaser.Geom.Point(topUp.x, topUp.y),
-      new Phaser.Geom.Point(rightUp.x, rightUp.y),
-      new Phaser.Geom.Point(right.x, right.y),
-      new Phaser.Geom.Point(left.x, left.y),
-      new Phaser.Geom.Point(leftUp.x, leftUp.y),
-      new Phaser.Geom.Point(topUp.x, topUp.y)
-    ], false);
-
-    walls.lineStyle(3, 0xe1d2b8, 0.8);
-    walls.lineBetween(top.x, top.y - 7, right.x, right.y - 7);
-    walls.lineBetween(top.x, top.y - 7, left.x, left.y - 7);
-
-    for (let index = 1; index < CAMPUS_GRID.columns; index += 1) {
-      const t = index / CAMPUS_GRID.columns;
-      const floorPoint = this.interpolate(top, right, t);
-      walls.lineStyle(1, 0x786c5c, 0.45);
-      walls.lineBetween(floorPoint.x, floorPoint.y, floorPoint.x, floorPoint.y - WALL_HEIGHT);
+    const skyline = this.add.graphics().setDepth(-350);
+    skyline.fillStyle(0x6da98a, 0.42);
+    skyline.fillRect(0, 180, 1280, 72);
+    for (let index = 0; index < 22; index += 1) {
+      const x = index * 62 - 12;
+      const height = 20 + (index % 4) * 11;
+      skyline.fillStyle(index % 2 === 0 ? 0x4f946d : 0x78b27d, 0.52);
+      skyline.fillRect(x, 185 - height, 40, height + 70);
+      skyline.fillCircle(x + 18, 180 - height, 24 + (index % 3) * 4);
     }
-
-    for (let index = 1; index < CAMPUS_GRID.rows; index += 1) {
-      const t = index / CAMPUS_GRID.rows;
-      const floorPoint = this.interpolate(top, left, t);
-      walls.lineStyle(1, 0x75695c, 0.42);
-      walls.lineBetween(floorPoint.x, floorPoint.y, floorPoint.x, floorPoint.y - WALL_HEIGHT);
-    }
-
-    this.drawWallWindow(walls, top, right, 0.18, 0.34);
-    this.drawWallWindow(walls, top, right, 0.43, 0.34);
-    this.drawWallWindow(walls, top, right, 0.68, 0.34);
-    this.drawWallDoor(walls, top, right, 0.88);
-
-    const board = this.interpolate(top, right, 0.48);
-    this.add.rectangle(board.x, board.y - 83, 164, 54, 0x6b4936)
-      .setStrokeStyle(3, 0x47362c)
-      .setDepth(-9);
-    this.add.rectangle(board.x, board.y - 83, 152, 42, 0xf0dfbd)
-      .setStrokeStyle(2, 0x98795b)
-      .setDepth(-8);
-    this.add.text(board.x, board.y - 91, 'MURAL DO CAMPUS', {
-      fontFamily: 'Montserrat, sans-serif',
-      fontSize: '10px',
-      fontStyle: 'bold',
-      color: '#554231',
-      letterSpacing: 0.8
-    }).setOrigin(0.5).setDepth(-7);
-    this.add.rectangle(board.x - 40, board.y - 72, 18, 3, 0xd5006d).setDepth(-7);
-    this.add.rectangle(board.x - 10, board.y - 72, 28, 3, 0x4b8c85).setDepth(-7);
-    this.add.rectangle(board.x + 29, board.y - 72, 23, 3, 0xdca34e).setDepth(-7);
-
-    const leftSign = this.interpolate(top, left, 0.45);
-    this.add.text(leftSign.x + 25, leftSign.y - 82, 'AFYA  •  UNINOVAFAPI', {
-      fontFamily: 'Montserrat, sans-serif',
-      fontSize: '10px',
-      fontStyle: 'bold',
-      color: '#fff8eb',
-      backgroundColor: '#a90056',
-      padding: { x: 8, y: 5 },
-      letterSpacing: 0.8
-    }).setOrigin(0.5).setDepth(-7);
   }
 
-  private drawWallWindow(
-    graphics: Phaser.GameObjects.Graphics,
-    start: ScreenPoint,
-    end: ScreenPoint,
-    position: number,
-    heightRatio: number
-  ): void {
-    const center = this.interpolate(start, end, position);
-    const width = 31;
-    const y = center.y - WALL_HEIGHT * heightRatio;
-    graphics.fillStyle(0x47616b, 1);
-    graphics.fillRect(center.x - width / 2, y - 26, width, 46);
-    graphics.lineStyle(3, 0x5a5147, 1);
-    graphics.strokeRect(center.x - width / 2, y - 26, width, 46);
-    graphics.fillStyle(0x9fc9c8, 0.95);
-    graphics.fillRect(center.x - width / 2 + 4, y - 22, width - 8, 38);
-    graphics.lineStyle(2, 0x647e80, 1);
-    graphics.lineBetween(center.x, y - 21, center.x, y + 14);
-  }
-
-  private drawWallDoor(
-    graphics: Phaser.GameObjects.Graphics,
-    start: ScreenPoint,
-    end: ScreenPoint,
-    position: number
-  ): void {
-    const center = this.interpolate(start, end, position);
-    const y = center.y - 48;
-    graphics.fillStyle(0x4d382c, 1);
-    graphics.fillRect(center.x - 20, y - 42, 40, 84);
-    graphics.lineStyle(4, 0x6c503a, 1);
-    graphics.strokeRect(center.x - 20, y - 42, 40, 84);
-    graphics.fillStyle(0x9b6845, 1);
-    graphics.fillRect(center.x - 14, y - 36, 28, 76);
-    graphics.fillStyle(0xf0c66d, 1);
-    graphics.fillRect(center.x + 8, y + 2, 4, 4);
-    graphics.fillStyle(0xd5006d, 1);
-    graphics.fillRect(center.x - 25, y - 52, 50, 7);
-  }
-
-  private drawRoomFloor(): void {
-    const graphics = this.add.graphics().setDepth(0);
+  private drawCampusGround(): void {
+    const ground = this.add.graphics().setDepth(-100);
+    const centerPath = (col: number, row: number): boolean => col >= 6 && col <= 15 && row >= 5;
+    const garden = (col: number, row: number): boolean =>
+      (col <= 3 || col >= 18) && row >= 4 && row <= 14;
 
     for (let row = 0; row < CAMPUS_GRID.rows; row += 1) {
       for (let col = 0; col < CAMPUS_GRID.columns; col += 1) {
-        const accent = col >= 5 && col <= 10 && row >= 4 && row <= 8;
-        const edge = col === 0 || row === 0 || col === CAMPUS_GRID.columns - 1 || row === CAMPUS_GRID.rows - 1;
-        const color = accent
-          ? ((col + row) % 2 === 0 ? 0xd9b9a9 : 0xcda99a)
-          : edge
-            ? ((col + row) % 2 === 0 ? 0xb7a58e : 0xac9a83)
-            : ((col + row) % 2 === 0 ? 0xe3d5bd : 0xd9c9ad);
+        const isGarden = garden(col, row);
+        const isPath = centerPath(col, row);
+        const checker = (col + row) % 2 === 0;
+        const color = isGarden
+          ? (checker ? 0x62a75a : 0x57994f)
+          : isPath
+            ? (checker ? 0xe2cfaa : 0xd8c39b)
+            : (checker ? 0xcbb994 : 0xc3ad88);
 
-        graphics.fillStyle(color, 1);
-        graphics.fillPoints(this.tilePoints({ col, row }), true);
-        graphics.lineStyle(1, 0x9d8c75, 0.62);
-        graphics.strokePoints(this.tilePoints({ col, row }), true);
+        ground.fillStyle(color, 1);
+        ground.fillPoints(this.tilePoints({ col, row }), true);
+        ground.lineStyle(1, isGarden ? 0x478a48 : 0xa58f70, 0.5);
+        ground.strokePoints(this.tilePoints({ col, row }), true);
+
+        if (isGarden && (col + row) % 3 === 0) {
+          const p = this.tileToScreen({ col, row });
+          ground.fillStyle(0x80bd68, 0.75);
+          ground.fillCircle(p.x - 7, p.y - 2, 2);
+          ground.fillCircle(p.x + 6, p.y + 2, 2);
+        }
       }
     }
+
+    const edge = this.add.graphics().setDepth(-90);
+    const a = this.roomVertex(0, 0);
+    const b = this.roomVertex(CAMPUS_GRID.columns, 0);
+    const c = this.roomVertex(CAMPUS_GRID.columns, CAMPUS_GRID.rows);
+    const d = this.roomVertex(0, CAMPUS_GRID.rows);
+    edge.lineStyle(5, 0x427d4c, 0.9);
+    edge.strokePoints(this.points([a, b, c, d, a]), false);
+
+    const walkway = this.add.graphics().setDepth(-80);
+    const p0 = this.roomVertex(8, 5);
+    const p1 = this.roomVertex(14, 5);
+    const p2 = this.roomVertex(14, 15);
+    const p3 = this.roomVertex(8, 15);
+    walkway.lineStyle(3, 0xf4e2bd, 0.5);
+    walkway.strokePoints(this.points([p0, p1, p2, p3, p0]), false);
   }
 
-  private drawFloorDecor(): void {
-    const rug = this.add.graphics().setDepth(1);
-    const p0 = this.roomVertex(5, 4);
-    const p1 = this.roomVertex(11, 4);
-    const p2 = this.roomVertex(11, 8);
-    const p3 = this.roomVertex(5, 8);
-    rug.fillStyle(0x9b315f, 1);
-    rug.fillPoints([
-      new Phaser.Geom.Point(p0.x, p0.y),
-      new Phaser.Geom.Point(p1.x, p1.y),
-      new Phaser.Geom.Point(p2.x, p2.y),
-      new Phaser.Geom.Point(p3.x, p3.y)
-    ], true);
-    rug.lineStyle(4, 0xe6b9a0, 1);
-    rug.strokePoints([
-      new Phaser.Geom.Point(p0.x + 8, p0.y + 8),
-      new Phaser.Geom.Point(p1.x - 8, p1.y + 8),
-      new Phaser.Geom.Point(p2.x - 8, p2.y - 8),
-      new Phaser.Geom.Point(p3.x + 8, p3.y - 8)
-    ], true);
-
-    const label = this.tileToScreen({ col: 8, row: 6 });
-    this.add.text(label.x, label.y, 'CENTRO DE CONVIVÊNCIA', {
-      fontFamily: 'Montserrat, sans-serif',
-      fontSize: '9px',
-      fontStyle: 'bold',
-      color: '#fff4e8',
-      letterSpacing: 1,
-      backgroundColor: '#7e294f',
-      padding: { x: 8, y: 4 }
-    }).setOrigin(0.5).setDepth(3);
-  }
-
-  private drawFurniture(): void {
-    this.drawCounter({ col: 2, row: 1 });
-    this.drawStudyDesk({ col: 4, row: 3 });
-    this.drawStudyDesk({ col: 8, row: 3 });
-    this.drawSofa({ col: 11, row: 4 });
-    this.drawBookshelf({ col: 1, row: 5 });
-    this.drawBookshelf({ col: 1, row: 7 });
-    this.drawVendingMachine({ col: 14, row: 5 });
-    this.drawPlant({ col: 2, row: 9 });
-    this.drawPlant({ col: 13, row: 9 });
-    this.drawBench({ col: 6, row: 8 });
-    this.drawBench({ col: 10, row: 8 });
-    this.drawPlant({ col: 14, row: 10 });
-  }
-
-  private drawCuboid(spec: CuboidSpec): number {
-    const p0 = this.roomVertex(spec.col, spec.row);
-    const p1 = this.roomVertex(spec.col + spec.width, spec.row);
-    const p2 = this.roomVertex(spec.col + spec.width, spec.row + spec.depth);
-    const p3 = this.roomVertex(spec.col, spec.row + spec.depth);
-    const lower = (p: ScreenPoint): Phaser.Geom.Point =>
-      new Phaser.Geom.Point(p.x, p.y + spec.height);
+  private drawMainBuilding(): void {
+    const col = 6;
+    const row = 0;
+    const width = 11;
+    const depth = 5;
+    const p0 = this.roomVertex(col, row);
+    const p1 = this.roomVertex(col + width, row);
+    const p2 = this.roomVertex(col + width, row + depth);
+    const p3 = this.roomVertex(col, row + depth);
+    const lower = (point: ScreenPoint): ScreenPoint => ({ x: point.x, y: point.y + BUILDING_HEIGHT });
     const p1b = lower(p1);
     const p2b = lower(p2);
     const p3b = lower(p3);
-    const depth = Math.max(p1b.y, p2b.y, p3b.y) + 2;
-    const graphics = this.add.graphics().setDepth(depth);
+    const walls = this.add.graphics().setDepth(35);
 
-    graphics.fillStyle(spec.front, 1);
-    graphics.fillPoints([p1, p2, p2b, p1b], true);
-    graphics.fillStyle(spec.side, 1);
-    graphics.fillPoints([p2, p3, p3b, p2b], true);
-    graphics.fillStyle(spec.top, 1);
-    graphics.fillPoints([p0, p1, p2, p3], true);
-    graphics.lineStyle(2, spec.outline ?? 0x5a493c, 1);
-    graphics.strokePoints([p0, p1, p2, p3, p0], true);
-    graphics.strokePoints([p1, p2, p2b, p1b], true);
-    graphics.strokePoints([p2, p3, p3b, p2b], true);
-    return depth;
+    walls.fillStyle(0x9e482f, 1);
+    walls.fillPoints(this.points([p2, p3, p3b, p2b]), true);
+    walls.fillStyle(0x7f382b, 1);
+    walls.fillPoints(this.points([p1, p2, p2b, p1b]), true);
+    walls.fillStyle(0x247c78, 1);
+    walls.fillPoints(this.points([p0, p1, p2, p3]), true);
+
+    walls.lineStyle(5, 0x30343a, 1);
+    walls.strokePoints(this.points([p0, p1, p2, p3, p0]), false);
+    walls.lineStyle(4, 0xe1d6c7, 1);
+    walls.strokePoints(this.points([p0, p3, p2]), false);
+
+    const roof = this.add.graphics().setDepth(38);
+    for (let index = 0; index < 8; index += 1) {
+      const t = index / 8;
+      const start = this.interpolate(p0, p1, t);
+      const end = this.interpolate(p3, p2, t);
+      roof.lineStyle(2, 0x8fc6b8, 0.7);
+      roof.lineBetween(start.x, start.y, end.x, end.y);
+    }
+    roof.fillStyle(0x174f58, 0.22);
+    roof.fillPoints(this.points([
+      { x: p0.x + 28, y: p0.y + 20 },
+      { x: p1.x - 28, y: p1.y + 20 },
+      { x: p2.x - 28, y: p2.y - 20 },
+      { x: p3.x + 28, y: p3.y - 20 }
+    ]), true);
+
+    const brick = this.add.graphics().setDepth(48);
+    for (let y = 24; y < BUILDING_HEIGHT - 8; y += 18) {
+      const left = { x: p3.x, y: p3.y + y };
+      const right = { x: p2.x, y: p2.y + y };
+      brick.lineStyle(1, 0x633528, 0.28);
+      brick.lineBetween(left.x, left.y, right.x, right.y);
+    }
+    for (let index = 1; index < 16; index += 1) {
+      const t = index / 16;
+      const top = this.interpolate(p3, p2, t);
+      brick.lineStyle(1, 0x633528, 0.22);
+      brick.lineBetween(top.x, top.y + 18, top.x, top.y + BUILDING_HEIGHT);
+    }
+
+    for (const t of [0.12, 0.29, 0.72, 0.89]) {
+      this.drawBuildingWindow(p3, p2, t, 78, 58);
+    }
+    this.drawEntrance(p3, p2, 0.52);
+
+    const signCenter = this.interpolate(p3, p2, 0.52);
+    this.add.rectangle(signCenter.x, signCenter.y - 129, 218, 46, 0xd5006d)
+      .setStrokeStyle(4, 0xf3f3f3)
+      .setDepth(120);
+    this.add.text(signCenter.x, signCenter.y - 132, 'Afya UNINOVAFAPI', {
+      fontFamily: 'Montserrat, sans-serif',
+      fontSize: '17px',
+      fontStyle: 'bold',
+      color: '#ffffff',
+      letterSpacing: 0.3
+    }).setOrigin(0.5).setDepth(121);
+
+    const canopy = this.add.graphics().setDepth(115);
+    const canopyCenter = this.interpolate(p3, p2, 0.52);
+    canopy.fillStyle(0x1f555a, 1);
+    canopy.fillPoints(this.points([
+      { x: canopyCenter.x - 125, y: canopyCenter.y - 91 },
+      { x: canopyCenter.x + 125, y: canopyCenter.y - 91 },
+      { x: canopyCenter.x + 144, y: canopyCenter.y - 73 },
+      { x: canopyCenter.x - 106, y: canopyCenter.y - 73 }
+    ]), true);
+    canopy.lineStyle(3, 0x202b31, 1);
+    canopy.strokePoints(this.points([
+      { x: canopyCenter.x - 125, y: canopyCenter.y - 91 },
+      { x: canopyCenter.x + 125, y: canopyCenter.y - 91 },
+      { x: canopyCenter.x + 144, y: canopyCenter.y - 73 },
+      { x: canopyCenter.x - 106, y: canopyCenter.y - 73 },
+      { x: canopyCenter.x - 125, y: canopyCenter.y - 91 }
+    ]), false);
+    canopy.lineStyle(2, 0x78b6ae, 0.8);
+    canopy.lineBetween(canopyCenter.x - 92, canopyCenter.y - 88, canopyCenter.x - 72, canopyCenter.y - 75);
+    canopy.lineBetween(canopyCenter.x + 18, canopyCenter.y - 88, canopyCenter.x + 38, canopyCenter.y - 75);
+
+    for (const t of [0.28, 0.62]) {
+      const center = this.interpolate(p1, p2, t);
+      this.add.rectangle(center.x - 1, center.y - 81, 35, 54, 0x263c49)
+        .setStrokeStyle(3, 0xe0d4c4).setDepth(105);
+      this.add.rectangle(center.x - 1, center.y - 81, 27, 45, 0x74b9c5)
+        .setStrokeStyle(1, 0x375e6b).setDepth(106);
+      this.add.rectangle(center.x - 1, center.y - 81, 2, 45, 0xe2eee8).setDepth(107);
+    }
+
+    const steps = this.add.graphics().setDepth(130);
+    const stepBase = this.interpolate(p3, p2, 0.52);
+    steps.fillStyle(0x9d9b92, 1);
+    steps.fillPoints(this.points([
+      { x: stepBase.x - 72, y: stepBase.y + 7 },
+      { x: stepBase.x + 72, y: stepBase.y + 7 },
+      { x: stepBase.x + 85, y: stepBase.y + 18 },
+      { x: stepBase.x - 59, y: stepBase.y + 18 }
+    ]), true);
+    steps.fillStyle(0xb9b5aa, 1);
+    steps.fillPoints(this.points([
+      { x: stepBase.x - 58, y: stepBase.y + 19 },
+      { x: stepBase.x + 84, y: stepBase.y + 19 },
+      { x: stepBase.x + 94, y: stepBase.y + 29 },
+      { x: stepBase.x - 48, y: stepBase.y + 29 }
+    ]), true);
+    this.add.rectangle(stepBase.x, stepBase.y + 25, 52, 7, 0x8b0047)
+      .setStrokeStyle(1, 0xf3f3f3).setDepth(132);
   }
 
-  private drawCounter(tile: GridPoint): void {
-    const depth = this.drawCuboid({
-      ...tile, width: 3, depth: 1, height: 34,
-      top: 0x9a5739, front: 0x77432f, side: 0x603a2c
-    });
-    const p = this.tileToScreen({ col: tile.col + 1, row: tile.row });
-    this.add.rectangle(p.x, p.y - 43, 70, 18, 0xd5006d)
-      .setStrokeStyle(2, 0xf7e7d5).setDepth(depth + 2);
-    this.add.text(p.x, p.y - 43, 'CAFÉ AFYA', {
+  private drawBuildingWindow(
+    start: ScreenPoint,
+    end: ScreenPoint,
+    position: number,
+    yOffset: number,
+    height: number
+  ): void {
+    const center = this.interpolate(start, end, position);
+    this.add.rectangle(center.x, center.y - yOffset, 46, height + 8, 0x26343c)
+      .setStrokeStyle(3, 0xe6d8c5).setDepth(105);
+    this.add.rectangle(center.x, center.y - yOffset, 37, height, 0x7fc3cf)
+      .setStrokeStyle(2, 0x456f78).setDepth(106);
+    this.add.rectangle(center.x, center.y - yOffset, 3, height, 0xe5f2e9).setDepth(107);
+    this.add.rectangle(center.x, center.y - yOffset, 37, 2, 0xe5f2e9).setDepth(107);
+  }
+
+  private drawEntrance(start: ScreenPoint, end: ScreenPoint, position: number): void {
+    const center = this.interpolate(start, end, position);
+    this.add.rectangle(center.x, center.y - 48, 62, 104, 0x2c343c)
+      .setStrokeStyle(4, 0xe8d9c6).setDepth(108);
+    this.add.rectangle(center.x - 15, center.y - 48, 24, 91, 0x78b9c7)
+      .setStrokeStyle(2, 0x315a66).setDepth(109);
+    this.add.rectangle(center.x + 15, center.y - 48, 24, 91, 0x78b9c7)
+      .setStrokeStyle(2, 0x315a66).setDepth(109);
+    this.add.rectangle(center.x, center.y - 48, 3, 91, 0xe8eee8).setDepth(110);
+    this.add.rectangle(center.x + 24, center.y - 39, 4, 4, 0xf7cf76).setDepth(111);
+    this.add.rectangle(center.x, center.y - 105, 80, 14, 0xd5006d)
+      .setStrokeStyle(2, 0xf3f3f3).setDepth(112);
+    this.add.text(center.x, center.y - 105, 'ENTRADA', {
       fontFamily: 'Montserrat, sans-serif',
       fontSize: '8px',
       fontStyle: 'bold',
-      color: '#ffffff'
-    }).setOrigin(0.5).setDepth(depth + 3);
-    this.add.rectangle(p.x - 27, p.y - 24, 10, 6, 0xe7c37b).setDepth(depth + 2);
-    this.add.rectangle(p.x, p.y - 24, 10, 6, 0xe7c37b).setDepth(depth + 2);
-    this.add.rectangle(p.x + 27, p.y - 24, 10, 6, 0xe7c37b).setDepth(depth + 2);
+      color: '#ffffff',
+      letterSpacing: 1
+    }).setOrigin(0.5).setDepth(113);
   }
 
-  private drawStudyDesk(tile: GridPoint): void {
-    const depth = this.drawCuboid({
-      ...tile, width: 2, depth: 1, height: 17,
-      top: 0xb77a4b, front: 0x8b5839, side: 0x70452f
-    });
-    const p = this.tileToScreen({ col: tile.col + 1, row: tile.row });
-    this.add.rectangle(p.x + 1, p.y - 39, 23, 17, 0x263642)
-      .setStrokeStyle(2, 0x171f28).setDepth(depth + 2);
-    this.add.rectangle(p.x + 1, p.y - 38, 17, 10, 0x75a7a9).setDepth(depth + 3);
-    this.add.rectangle(p.x + 1, p.y - 27, 28, 3, 0x454b51).setDepth(depth + 3);
-    this.add.rectangle(p.x - 20, p.y - 22, 7, 5, 0xf1e4c9).setDepth(depth + 3);
-    this.drawChair({ col: tile.col, row: tile.row + 1 });
+  private drawLandscaping(): void {
+    this.drawPalm({ col: 2, row: 7 }, 1.0);
+    this.drawPalm({ col: 19, row: 7 }, 0.92);
+    this.drawPalm({ col: 3, row: 13 }, 0.78);
+    this.drawPalm({ col: 18, row: 13 }, 0.82);
+    this.drawFlowerBed({ col: 1, row: 5 }, 2, 1);
+    this.drawFlowerBed({ col: 18, row: 5 }, 2, 1);
+    this.drawFlowerBed({ col: 1, row: 11 }, 2, 1);
+    this.drawFlowerBed({ col: 18, row: 11 }, 2, 1);
+    this.drawBush({ col: 5, row: 6 });
+    this.drawBush({ col: 16, row: 6 });
+    this.drawBush({ col: 6, row: 12 });
+    this.drawBush({ col: 15, row: 13 });
   }
 
-  private drawChair(tile: GridPoint): void {
-    const depth = this.drawCuboid({
-      ...tile, width: 1, depth: 1, height: 12,
-      top: 0x668c91, front: 0x476d73, side: 0x36575e
-    });
+  private drawPalm(tile: GridPoint, scale: number): void {
     const p = this.tileToScreen(tile);
-    this.add.rectangle(p.x, p.y - 26, 19, 16, 0x668c91)
-      .setStrokeStyle(2, 0x36575e).setDepth(depth + 2);
-  }
-
-  private drawSofa(tile: GridPoint): void {
-    const depth = this.drawCuboid({
-      ...tile, width: 2, depth: 1, height: 18,
-      top: 0x9e4d67, front: 0x71394f, side: 0x5c3045
-    });
-    const p = this.tileToScreen({ col: tile.col + 1, row: tile.row });
-    this.add.rectangle(p.x, p.y - 24, 56, 12, 0xc36b83)
-      .setStrokeStyle(2, 0x69364c).setDepth(depth + 2);
-    this.add.rectangle(p.x - 17, p.y - 31, 18, 10, 0xe4b58e)
-      .setStrokeStyle(1, 0x835b4a).setDepth(depth + 3);
-    this.add.rectangle(p.x + 17, p.y - 31, 18, 10, 0xe4b58e)
-      .setStrokeStyle(1, 0x835b4a).setDepth(depth + 3);
-  }
-
-  private drawBookshelf(tile: GridPoint): void {
-    const depth = this.drawCuboid({
-      ...tile, width: 1, depth: 1, height: 68,
-      top: 0x9c6b48, front: 0x765039, side: 0x60402f
-    });
-    const p = this.tileToScreen(tile);
-    const bookColors = [0xd85b6a, 0x5e91a0, 0xe4b45d, 0x6e9b72, 0x9a78aa];
-    for (let shelf = 0; shelf < 3; shelf += 1) {
-      for (let book = 0; book < 4; book += 1) {
-        this.add.rectangle(
-          p.x + 7 + book * 6,
-          p.y - 16 - shelf * 18,
-          4,
-          13,
-          bookColors[(book + shelf) % bookColors.length]!
-        ).setDepth(depth + 2);
-      }
-      this.add.rectangle(p.x + 17, p.y - 8 - shelf * 18, 30, 3, 0xe0b77d).setDepth(depth + 3);
-    }
-  }
-
-  private drawVendingMachine(tile: GridPoint): void {
-    const depth = this.drawCuboid({
-      ...tile, width: 1, depth: 1, height: 76,
-      top: 0x6b8791, front: 0x425f6d, side: 0x334c58
-    });
-    const p = this.tileToScreen(tile);
-    this.add.rectangle(p.x + 7, p.y - 47, 25, 31, 0x213440)
-      .setStrokeStyle(2, 0x1a2932).setDepth(depth + 2);
-    const snacks = [0xe6a54e, 0xd85d6a, 0x80b6a0, 0xe4d08a, 0x9d83b4, 0xe58a57];
-    for (let index = 0; index < snacks.length; index += 1) {
-      this.add.rectangle(
-        p.x + (index % 2) * 10 + 2,
-        p.y - 56 + Math.floor(index / 2) * 9,
-        6,
-        6,
-        snacks[index]!
-      ).setDepth(depth + 3);
-    }
-    this.add.rectangle(p.x + 8, p.y - 8, 5, 5, 0xffe08a).setDepth(depth + 3);
-  }
-
-  private drawPlant(tile: GridPoint): void {
-    const p = this.tileToScreen(tile);
-    const plant = this.add.container(p.x, p.y).setDepth(p.y + 28);
-    const shadow = this.add.ellipse(0, 6, 33, 10, 0x18251f, 0.25);
-    const pot = this.add.rectangle(0, -5, 23, 19, 0xa45e42).setStrokeStyle(2, 0x633e31);
-    const rim = this.add.rectangle(0, -15, 27, 5, 0xc17a50).setStrokeStyle(1, 0x704631);
-    const leaves = [
-      this.add.rectangle(-9, -29, 14, 17, 0x4b8d56).setStrokeStyle(1, 0x2f633b),
-      this.add.rectangle(8, -31, 14, 18, 0x5ca463).setStrokeStyle(1, 0x2f633b),
-      this.add.rectangle(0, -42, 15, 18, 0x6eae68).setStrokeStyle(1, 0x3e7947),
-      this.add.rectangle(0, -26, 19, 10, 0x3e7947)
+    const palm = this.add.container(p.x, p.y).setDepth(p.y + 28);
+    const s = scale;
+    const shadow = this.add.ellipse(0, 4, 58 * s, 16 * s, 0x24462d, 0.24);
+    const trunk = this.add.graphics();
+    trunk.fillStyle(0x9b613c, 1);
+    trunk.fillPoints(this.points([
+      { x: -7 * s, y: -4 * s },
+      { x: 5 * s, y: -4 * s },
+      { x: 10 * s, y: -79 * s },
+      { x: -2 * s, y: -82 * s }
+    ]), true);
+    trunk.lineStyle(2, 0x68432f, 1);
+    trunk.lineBetween(-3 * s, -18 * s, 6 * s, -18 * s);
+    trunk.lineBetween(-2 * s, -35 * s, 7 * s, -35 * s);
+    trunk.lineBetween(-1 * s, -52 * s, 8 * s, -52 * s);
+    const leaves = this.add.graphics();
+    const crownY = -82 * s;
+    const fronds: Array<{ x: number; y: number; color: number }> = [
+      { x: -45, y: -25, color: 0x2f7b43 },
+      { x: -35, y: -48, color: 0x398c4b },
+      { x: -8, y: -56, color: 0x4d9c4f },
+      { x: 28, y: -51, color: 0x367f43 },
+      { x: 49, y: -24, color: 0x2e7340 },
+      { x: 12, y: -18, color: 0x5aa653 }
     ];
-    plant.add([shadow, pot, rim, ...leaves]);
+    for (const frond of fronds) {
+      const tipX = frond.x * s;
+      const tipY = (crownY + frond.y) * s;
+      leaves.fillStyle(frond.color, 1);
+      leaves.fillPoints(this.points([
+        { x: 0, y: crownY },
+        { x: tipX * 0.42, y: crownY + (tipY - crownY) * 0.35 - 7 * s },
+        { x: tipX, y: tipY },
+        { x: tipX * 0.62, y: tipY + 8 * s },
+        { x: tipX * 0.22, y: crownY + 5 * s }
+      ]), true);
+      leaves.lineStyle(2, 0x28643a, 0.9);
+      leaves.lineBetween(0, crownY, tipX, tipY);
+    }
+    palm.add([shadow, trunk, leaves]);
+  }
+
+  private drawFlowerBed(tile: GridPoint, width: number, depth: number): void {
+    const p0 = this.roomVertex(tile.col, tile.row);
+    const p1 = this.roomVertex(tile.col + width, tile.row);
+    const p2 = this.roomVertex(tile.col + width, tile.row + depth);
+    const p3 = this.roomVertex(tile.col, tile.row + depth);
+    const bed = this.add.graphics().setDepth(Math.max(p2.y, p3.y) + 8);
+    bed.fillStyle(0x8c573b, 1);
+    bed.fillPoints(this.points([
+      { x: p0.x, y: p0.y + 5 }, { x: p1.x, y: p1.y + 5 },
+      { x: p2.x, y: p2.y + 5 }, { x: p3.x, y: p3.y + 5 }
+    ]), true);
+    bed.fillStyle(0x355b35, 1);
+    bed.fillPoints(this.points([
+      { x: p0.x, y: p0.y - 3 }, { x: p1.x, y: p1.y - 3 },
+      { x: p2.x, y: p2.y - 3 }, { x: p3.x, y: p3.y - 3 }
+    ]), true);
+    bed.lineStyle(2, 0xd1a477, 1);
+    bed.strokePoints(this.points([p0, p1, p2, p3, p0]), false);
+
+    const flowers = [0xf4d5e5, 0xd5006d, 0xf5c65e, 0xffffff];
+    for (let index = 0; index < 9; index += 1) {
+      const t = (index + 0.5) / 9;
+      const point = this.interpolate(p0, p1, t);
+      bed.fillStyle(0x4e984f, 1);
+      bed.fillCircle(point.x, point.y - 7, 5);
+      bed.fillStyle(flowers[index % flowers.length]!, 1);
+      bed.fillCircle(point.x + (index % 2 === 0 ? 2 : -2), point.y - 13, 3);
+    }
+  }
+
+  private drawBush(tile: GridPoint): void {
+    const p = this.tileToScreen(tile);
+    const bush = this.add.container(p.x, p.y).setDepth(p.y + 18);
+    bush.add([
+      this.add.ellipse(0, 2, 38, 12, 0x24462d, 0.22),
+      this.add.rectangle(-9, -13, 19, 19, 0x4e9650).setStrokeStyle(1, 0x347340),
+      this.add.rectangle(7, -17, 20, 22, 0x61a75b).setStrokeStyle(1, 0x347340),
+      this.add.rectangle(0, -27, 17, 17, 0x75b868).setStrokeStyle(1, 0x347340),
+      this.add.rectangle(-14, -23, 9, 10, 0x3c8046)
+    ]);
+  }
+
+  private drawCampusFurniture(): void {
+    this.drawBench({ col: 5, row: 10 });
+    this.drawBench({ col: 15, row: 10 });
+    this.drawBench({ col: 8, row: 12 });
+    this.drawLamp({ col: 4, row: 7 });
+    this.drawLamp({ col: 17, row: 7 });
+    this.drawCampusSign({ col: 3, row: 8 }, 'BIBLIOTECA');
+    this.drawCampusSign({ col: 18, row: 8 }, 'CANTINA');
   }
 
   private drawBench(tile: GridPoint): void {
-    const depth = this.drawCuboid({
-      ...tile, width: 1, depth: 1, height: 12,
-      top: 0xb77a4b, front: 0x8b5839, side: 0x70452f
-    });
     const p = this.tileToScreen(tile);
-    this.add.rectangle(p.x, p.y - 25, 34, 8, 0xc58b55)
-      .setStrokeStyle(2, 0x70452f).setDepth(depth + 2);
-    this.add.rectangle(p.x, p.y - 15, 34, 6, 0x9a613b)
-      .setStrokeStyle(1, 0x70452f).setDepth(depth + 2);
+    const bench = this.add.container(p.x, p.y).setDepth(p.y + 20);
+    const legs = this.add.graphics();
+    legs.fillStyle(0x4b392c, 1);
+    legs.fillRect(-17, -13, 5, 17);
+    legs.fillRect(14, -13, 5, 17);
+    legs.fillStyle(0xb66c3d, 1);
+    legs.fillRect(-24, -25, 48, 12);
+    legs.fillRect(-24, -39, 48, 10);
+    legs.lineStyle(2, 0x75462f, 1);
+    legs.strokeRect(-24, -25, 48, 12);
+    legs.strokeRect(-24, -39, 48, 10);
+    bench.add([
+      this.add.ellipse(0, 3, 48, 10, 0x29442b, 0.18),
+      legs,
+      this.add.rectangle(0, -34, 39, 3, 0xd28b52)
+    ]);
+  }
+
+  private drawLamp(tile: GridPoint): void {
+    const p = this.tileToScreen(tile);
+    const lamp = this.add.container(p.x, p.y).setDepth(p.y + 22);
+    const post = this.add.graphics();
+    post.fillStyle(0x353b42, 1);
+    post.fillRect(-3, -69, 6, 68);
+    post.fillRect(-10, -73, 20, 4);
+    post.fillStyle(0x252b32, 1);
+    post.fillRect(-11, -89, 22, 17);
+    post.fillStyle(0xffe6a0, 1);
+    post.fillRect(-7, -86, 14, 10);
+    post.fillStyle(0xffdf91, 0.12);
+    post.fillCircle(0, -79, 21);
+    lamp.add([this.add.ellipse(0, 3, 19, 7, 0x243f2c, 0.18), post]);
+  }
+
+  private drawCampusSign(tile: GridPoint, label: string): void {
+    const p = this.tileToScreen(tile);
+    const sign = this.add.container(p.x, p.y).setDepth(p.y + 30);
+    sign.add([
+      this.add.rectangle(0, -35, 64, 24, 0x8b0047).setStrokeStyle(2, 0xf3f3f3),
+      this.add.text(0, -35, label, {
+        fontFamily: 'Montserrat, sans-serif',
+        fontSize: '7px',
+        fontStyle: 'bold',
+        color: '#ffffff',
+        letterSpacing: 0.3
+      }).setOrigin(0.5),
+      this.add.rectangle(0, -15, 4, 17, 0x684a39)
+    ]);
   }
 
   private createStudents(): void {
-    this.createCharacter({ col: 4, row: 7 }, 'MARINA', STUDENT_PALETTES[0]!, false);
-    this.createCharacter({ col: 9, row: 6 }, 'CAIO', STUDENT_PALETTES[1]!, false);
-    this.createCharacter({ col: 12, row: 8 }, 'LIA', STUDENT_PALETTES[2]!, false);
+    for (const student of STUDENTS) {
+      this.createCharacter(student.tile, student.name, student.palette, false, student.bubble);
+    }
   }
 
   private createPlayer(): void {
     this.player = this.createCharacter(
       this.playerTile,
       'VOCÊ',
-      { shirt: 0xd5006d, pants: 0x293b57, hair: 0x30211d, skin: 0xc98763, accent: 0xffffff },
+      {
+        shirt: 0xd5006d,
+        pants: 0x29384d,
+        hair: 0x30211d,
+        skin: 0xc98763,
+        accent: 0xf3f3f3,
+        hairStyle: 'short',
+        accessory: 'none'
+      },
       true
     );
   }
@@ -458,99 +529,156 @@ export class CampusScene extends Phaser.Scene {
     tile: GridPoint,
     name: string,
     palette: CharacterPalette,
-    isPlayer: boolean
+    isPlayer: boolean,
+    bubble?: string
   ): Phaser.GameObjects.Container {
     const p = this.tileToScreen(tile);
-    const character = this.add.container(p.x, p.y).setDepth(p.y + 20);
+    const character = this.add.container(p.x, p.y).setDepth(p.y + 35);
     const body = this.add.container(0, 0);
-    const shadow = this.add.ellipse(0, 7, 27, 10, 0x18221d, 0.34);
-    const leftLeg = this.add.rectangle(-5, 1, 7, 13, palette.pants).setStrokeStyle(1, 0x202c3a);
-    const rightLeg = this.add.rectangle(5, 1, 7, 13, palette.pants).setStrokeStyle(1, 0x202c3a);
-    const leftShoe = this.add.rectangle(-6, 9, 10, 5, 0x25232a);
-    const rightShoe = this.add.rectangle(6, 9, 10, 5, 0x25232a);
-    const leftArm = this.add.rectangle(-12, -13, 6, 17, palette.skin).setStrokeStyle(1, 0x805744);
-    const rightArm = this.add.rectangle(12, -13, 6, 17, palette.skin).setStrokeStyle(1, 0x805744);
-    const torso = this.add.rectangle(0, -15, 20, 20, palette.shirt).setStrokeStyle(2, 0x433449);
-    const shirtDetail = this.add.rectangle(0, -15, 4, 9, palette.accent);
-    const neck = this.add.rectangle(0, -27, 7, 7, palette.skin);
-    const face = this.add.rectangle(0, -37, 17, 17, palette.skin).setStrokeStyle(1, 0x704c3c);
-    const hairTop = this.add.rectangle(0, -45, 19, 8, palette.hair);
-    const hairSide = this.add.rectangle(-8, -40, 4, 10, palette.hair);
-    const eyeLeft = this.add.rectangle(-4, -37, 2, 2, 0x24212a);
-    const eyeRight = this.add.rectangle(4, -37, 2, 2, 0x24212a);
-    const mouth = this.add.rectangle(0, -31, 4, 1, 0x8c4d4a);
-    const backpack = this.add.rectangle(12, -18, 6, 15, palette.accent).setStrokeStyle(1, 0x4d3b3d);
+    const shadow = this.add.ellipse(0, 5, 28, 10, 0x25412b, 0.28);
+    const backpack = this.add.rectangle(12, -26, 8, 22, palette.accent)
+      .setStrokeStyle(1, 0x44313a);
+    const leftLeg = this.add.rectangle(-5, -3, 8, 17, palette.pants)
+      .setStrokeStyle(1, 0x263243);
+    const rightLeg = this.add.rectangle(5, -3, 8, 17, palette.pants)
+      .setStrokeStyle(1, 0x263243);
+    const leftShoe = this.add.rectangle(-6, 7, 11, 5, 0x29252a);
+    const rightShoe = this.add.rectangle(6, 7, 11, 5, 0x29252a);
+    const leftArm = this.add.rectangle(-13, -25, 7, 19, palette.skin)
+      .setStrokeStyle(1, 0x825944);
+    const rightArm = this.add.rectangle(13, -25, 7, 19, palette.skin)
+      .setStrokeStyle(1, 0x825944);
+    const torso = this.add.rectangle(0, -27, 22, 23, palette.shirt)
+      .setStrokeStyle(2, 0x3b3440);
+    const collar = this.add.rectangle(0, -39, 8, 4, palette.accent);
+    const neck = this.add.rectangle(0, -42, 7, 7, palette.skin);
+    const face = this.add.rectangle(0, -54, 19, 20, palette.skin)
+      .setStrokeStyle(1, 0x805641);
+    const hairTop = this.add.rectangle(0, -64, 22, 8, palette.hair);
+    const hairSide = this.add.rectangle(-9, -57, 5, 13, palette.hair);
+    const hairDetails = this.add.graphics();
+    const eyeLeft = this.add.rectangle(-4, -54, 2, 3, 0x29232a);
+    const eyeRight = this.add.rectangle(4, -54, 2, 3, 0x29232a);
+    const mouth = this.add.rectangle(0, -47, 4, 1, 0x8c4d4a);
+    const shirtMark = this.add.text(0, -28, 'A', {
+      fontFamily: 'Montserrat, sans-serif',
+      fontSize: '9px',
+      fontStyle: 'bold',
+      color: '#' + palette.accent.toString(16).padStart(6, '0')
+    }).setOrigin(0.5);
+
+    if (palette.hairStyle === 'curly') {
+      hairDetails.fillStyle(palette.hair, 1);
+      for (const [x, y] of [[-9, -67], [-3, -72], [4, -70], [10, -66], [0, -65]]) {
+        hairDetails.fillRect(x, y, 7, 7);
+      }
+    } else if (palette.hairStyle === 'long') {
+      hairDetails.fillStyle(palette.hair, 1);
+      hairDetails.fillRect(7, -62, 5, 28);
+      hairDetails.fillRect(-11, -61, 5, 25);
+      hairDetails.fillRect(-7, -69, 14, 5);
+    } else if (palette.hairStyle === 'cap') {
+      hairDetails.fillStyle(0xd5006d, 1);
+      hairDetails.fillRect(-12, -69, 24, 6);
+      hairDetails.fillRect(-6, -75, 14, 7);
+      hairDetails.fillStyle(0xf3f3f3, 1);
+      hairDetails.fillRect(-2, -73, 5, 3);
+    } else {
+      hairDetails.fillStyle(palette.hair, 1);
+      hairDetails.fillRect(-8, -67, 16, 4);
+      hairDetails.fillRect(5, -64, 7, 5);
+    }
 
     body.add([
       shadow, backpack, leftLeg, rightLeg, leftShoe, rightShoe,
-      leftArm, rightArm, torso, shirtDetail, neck, face,
-      hairTop, hairSide, eyeLeft, eyeRight, mouth
+      leftArm, rightArm, torso, collar, neck, face,
+      hairTop, hairSide, hairDetails, eyeLeft, eyeRight, mouth, shirtMark
     ]);
+
+    if (palette.accessory === 'glasses') {
+      const glasses = this.add.graphics();
+      glasses.lineStyle(2, 0x35313a, 1);
+      glasses.strokeRect(-8, -59, 8, 7);
+      glasses.strokeRect(1, -59, 8, 7);
+      glasses.lineBetween(0, -56, 1, -56);
+      body.add(glasses);
+    }
+
+    if (palette.accessory === 'headphones') {
+      const headphones = this.add.graphics();
+      headphones.lineStyle(3, 0x30333c, 1);
+      headphones.beginPath();
+      headphones.arc(0, -57, 13, Math.PI, Math.PI * 2, false);
+      headphones.strokePath();
+      headphones.fillStyle(0xd5006d, 1);
+      headphones.fillRect(-14, -59, 4, 10);
+      headphones.fillRect(10, -59, 4, 10);
+      body.add(headphones);
+    }
+
     character.add(body);
 
-    const nameTag = this.add.text(0, -68, name, {
+    const nameTag = this.add.text(0, -91, name, {
       fontFamily: 'Montserrat, sans-serif',
       fontSize: '9px',
       fontStyle: 'bold',
       color: '#ffffff',
-      backgroundColor: isPlayer ? '#a90056' : '#34434a',
-      padding: { x: 6, y: 3 },
+      backgroundColor: isPlayer ? '#8b0047' : '#24182c',
+      padding: { x: 7, y: 4 },
       letterSpacing: 0.6
-    }).setOrigin(0.5);
+    }).setOrigin(0.5).setStroke('#f3f3f3', isPlayer ? 1 : 0);
     character.add(nameTag);
 
     this.tweens.add({
       targets: body,
-      y: -1.5,
-      duration: 700,
+      y: -1.2,
+      duration: 760 + (name.length * 17),
       yoyo: true,
       repeat: -1,
       ease: 'Sine.inOut'
     });
 
-    if (!isPlayer && name === 'MARINA') {
-      const bubble = this.add.container(26, -67);
-      const bubbleShape = this.add.rectangle(0, 0, 86, 25, 0xfff5df).setStrokeStyle(2, 0x6d5b4b);
-      const bubbleText = this.add.text(0, 0, 'Oi! 👋', {
+    if (bubble) {
+      const bubbleContainer = this.add.container(31, -82);
+      const bubbleShape = this.add.rectangle(0, 0, Math.max(94, bubble.length * 6.4 + 24), 27, 0xfff8ed)
+        .setStrokeStyle(2, 0x7a5260);
+      const bubbleText = this.add.text(0, 0, bubble, {
         fontFamily: 'Inter, sans-serif',
-        fontSize: '10px',
+        fontSize: '9px',
         fontStyle: 'bold',
-        color: '#4b3d35'
+        color: '#382b36'
       }).setOrigin(0.5);
-      bubble.add([bubbleShape, bubbleText]);
-      character.add(bubble);
+      const bubbleTail = this.add.triangle(-29, 14, 0, 0, 9, 0, 7, 9, 0x7a5260)
+        .setStrokeStyle(1, 0x7a5260);
+      bubbleContainer.add([bubbleShape, bubbleText, bubbleTail]);
+      character.add(bubbleContainer);
     }
 
     return character;
   }
 
-  private createRoomHeading(): void {
-    this.add.text(24, 78, 'CAMPUS LIFE  /  PÁTIO PRINCIPAL', {
+  private drawWorldLabels(): void {
+    const plaza = this.tileToScreen({ col: 11, row: 11 });
+    this.add.text(plaza.x, plaza.y - 18, 'PÁTIO PRINCIPAL', {
       fontFamily: 'Montserrat, sans-serif',
-      fontSize: '12px',
+      fontSize: '10px',
       fontStyle: 'bold',
       color: '#ffffff',
-      backgroundColor: '#26313b',
-      padding: { x: 11, y: 7 },
+      backgroundColor: '#8b0047',
+      padding: { x: 10, y: 5 },
       letterSpacing: 1
-    }).setScrollFactor(0).setDepth(1000);
+    }).setOrigin(0.5).setDepth(plaza.y + 5);
 
-    this.add.text(25, 108, 'CENTRO DE CONVIVÊNCIA  •  AFYA UNINOVAFAPI', {
-      fontFamily: 'Inter, sans-serif',
-      fontSize: '9px',
+    const welcome = this.tileToScreen({ col: 10, row: 5 });
+    this.add.text(welcome.x, welcome.y + 35, 'BEM-VINDO À AFYA', {
+      fontFamily: 'Montserrat, sans-serif',
+      fontSize: '8px',
       fontStyle: 'bold',
-      color: '#eadcc6',
-      backgroundColor: '#26313b',
-      padding: { x: 8, y: 5 },
+      color: '#fff7ed',
+      backgroundColor: '#8b0047',
+      padding: { x: 7, y: 4 },
       letterSpacing: 0.7
-    }).setScrollFactor(0).setDepth(1000);
-  }
-
-  private interpolate(a: ScreenPoint, b: ScreenPoint, t: number): ScreenPoint {
-    return {
-      x: a.x + (b.x - a.x) * t,
-      y: a.y + (b.y - a.y) * t
-    };
+    }).setOrigin(0.5).setDepth(welcome.y + 6);
   }
 
   private handlePointer(pointer: Phaser.Input.Pointer): void {
@@ -600,11 +728,11 @@ export class CampusScene extends Phaser.Scene {
         targets: this.player,
         x: nextPosition.x,
         y: nextPosition.y,
-        duration: 145,
+        duration: 135,
         ease: 'Linear',
         onComplete: () => {
           this.playerTile = nextTile;
-          this.player.setDepth(nextPosition.y + 20);
+          this.player.setDepth(nextPosition.y + 35);
           stepIndex += 1;
           moveNext();
         }
