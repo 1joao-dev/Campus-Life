@@ -19,6 +19,13 @@ jobs:
           node-version: 24
       - name: Install dependencies
         run: npm install
+      - name: Upload generated dependency lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: campus-life-package-lock
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 1
       - name: Dependency security audit
         run: npm audit --audit-level=moderate
       - name: Lint
