@@ -1,39 +1,21 @@
 import type { GridPoint } from './isometric';
 
 export const CAMPUS_GRID = {
-  columns: 24,
-  rows: 18
+  columns: 16,
+  rows: 12
 } as const;
 
-export const PLAYER_START: GridPoint = { col: 12, row: 10 };
-
-const BUILDING_FOOTPRINTS = [
-  { left: 2, top: 2, right: 9, bottom: 7 },
-  { left: 16, top: 2, right: 22, bottom: 7 },
-  { left: 2, top: 12, right: 8, bottom: 17 },
-  { left: 17, top: 12, right: 23, bottom: 17 }
-] as const;
+export const PLAYER_START: GridPoint = { col: 7, row: 9 };
 
 const BLOCKED_TILES = new Set([
-  '1,8',
-  '8,3',
-  '14,3',
-  '22,8',
-  '8,15',
-  '14,15',
-  '22,11',
-  '9,5',
-  '15,5',
-  '9,13',
-  '15,13',
-  '7,7',
-  '17,7',
-  '7,12',
-  '18,12',
-  '10,11',
-  '14,11',
-  '18,9',
-  '12,8'
+  '2,1', '3,1', '4,1',
+  '4,3', '5,3', '4,4', '5,4',
+  '8,3', '9,3', '8,4', '9,4',
+  '11,4', '12,4',
+  '1,5', '1,7',
+  '14,5',
+  '2,9', '13,9', '14,10',
+  '6,8', '10,8'
 ]);
 
 export function isWalkableTile(tile: GridPoint): boolean {
@@ -49,16 +31,6 @@ export function isWalkableTile(tile: GridPoint): boolean {
   ) {
     return false;
   }
-
-  const insideBuilding = BUILDING_FOOTPRINTS.some(
-    (building) =>
-      tile.col >= building.left &&
-      tile.col < building.right &&
-      tile.row >= building.top &&
-      tile.row < building.bottom
-  );
-
-  if (insideBuilding) return false;
 
   return !BLOCKED_TILES.has(tile.col + ',' + tile.row);
 }
