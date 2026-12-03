@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { isWalkableTile, PLAYER_START } from '../world/campus-layout';
+import { CAMPUS_GRID, isWalkableTile, PLAYER_START } from '../world/campus-layout';
+import { CAMPUS_BENCHES, createCampusEnvironment } from './CampusEnvironment';
 import type { CampusPlayer } from '../world/campus-player';
 import { findPath } from '../world/pathfinding';
 import {
@@ -12,6 +13,7 @@ import {
 
 const TILE_WIDTH = 56;
 const TILE_HEIGHT = 28;
+const HALF_TILE_WIDTH = TILE_WIDTH / 2;
 
 type HairStyle = 'curly' | 'long' | 'cap' | 'short' | 'bun';
 type ShirtStyle = 'hoodie' | 'coat' | 'tee';
@@ -103,6 +105,8 @@ export class CampusScene extends Phaser.Scene {
   private readonly displayName: string;
   private readonly onLocalMove?: (tile: GridPoint) => void;
   private readonly remotePlayers = new Map<string, Phaser.GameObjects.Container>();
+  private actionHint!: Phaser.GameObjects.Text;
+  private isSeated = false;
 
   constructor(displayName: string, onLocalMove?: (tile: GridPoint) => void) {
     super('CampusScene');
@@ -110,26 +114,44 @@ export class CampusScene extends Phaser.Scene {
     this.onLocalMove = onLocalMove;
   }
 
-  preload(): void {
-    this.load.svg('campus-world', '/assets/world/campus-plaza.svg', {
-      width: 1280,
-      height: 720
-    });
-  }
-
   create(): void {
-    this.cameras.main.setBackgroundColor('#8cccf0');
-    this.origin = { x: this.scale.width / 2, y: 185 };
-    this.add.image(this.scale.width / 2, this.scale.height / 2, 'campus-world')
-      .setOrigin(0.5)
-      .setDisplaySize(this.scale.width, this.scale.height)
-      .setDepth(-1000);
+    this.cameras.main.setBackgroundColor('#a9d7e9');
+    this.origin = {
+      x: this.scale.width / 2 - ((CAMPUS_GRID.columns - CAMPUS_GRID.rows) * HALF_TILE_WIDTH) / 2,
+      y: 180
+    };
 
+    createCampusEnvironment(this, (tile) => this.tileToScreen(tile));
     this.createStudents();
     this.createPlayer();
 
+    this.actionHint = this.add.text(0, 0, '', {
+      fontFamily: 'Montserrat, sans-serif',
+      fontSize: '11px',
+      fontStyle: 'bold',
+      color: '#ffffff',
+      backgroundColor: '#8b0047',
+      padding: { x: 10, y: 7 },
+      stroke: '#1b1026',
+      strokeThickness: 3
+    }).setOrigin(0.5).setDepth(10000).setVisible(false);
+
     this.input.on('pointerdown', this.handlePointer, this);
     this.input.keyboard?.on('keydown', this.handleKeyboard, this);
+  }
+
+  update(): void {
+    const nearbyBench = CAMPUS_BENCHES.some((bench) => {
+      const distance = Math.abs(this.playerTile.col - bench.seatTile.col)
+        + Math.abs(this.playerTile.row - bench.seatTile.row);
+      return distance <= 1;
+    });
+    const showHint = this.isSeated || nearbyBench;
+    this.actionHint.setVisible(showHint);
+    if (!showHint) return;
+    this.actionHint.setText(this.isSeated ? 'E  ·  LEVANTAR' : 'E  ·  SENTAR');
+    this.actionHint.setPosition(this.player.x, this.player.y - 145);
+    this.actionHint.setDepth(this.player.depth + 1000);
   }
 
   private tileToScreen(tile: GridPoint): ScreenPoint {
@@ -472,6 +494,7 @@ export class CampusScene extends Phaser.Scene {
   }
 
   private handlePointer(pointer: Phaser.Input.Pointer): void {
+    if (this.isSeated) this.standUp();
     const worldPoint = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
     const fractionalTile = screenToIso(worldPoint, this.origin, TILE_WIDTH, TILE_HEIGHT);
     const target = roundToTile(fractionalTile);
@@ -491,24 +514,71 @@ export class CampusScene extends Phaser.Scene {
       arrowleft: { col: -1, row: 0 },
       a: { col: -1, row: 0 }
     };
+    if (key === 'e') {
+      event.preventDefault();
+      this.toggleBenchSeat();
+      return;
+    }
     const direction = directions[key];
     if (!direction) return;
     event.preventDefault();
+    if (this.isSeated) this.standUp();
     this.moveTo({
       col: this.playerTile.col + direction.col,
       row: this.playerTile.row + direction.row
     });
   }
 
-  private moveTo(target: GridPoint): void {
+  private toggleBenchSeat(): void {
+    if (this.isSeated) {
+      this.standUp();
+      return;
+    }
+    const bench = CAMPUS_BENCHES.find((item) => {
+      const distance = Math.abs(this.playerTile.col - item.seatTile.col)
+        + Math.abs(this.playerTile.row - item.seatTile.row);
+      return distance <= 1;
+    });
+    if (!bench) return;
+    this.moveTo(bench.seatTile, () => this.sitDown());
+  }
+
+  private sitDown(): void {
+    this.isSeated = true;
+    this.tweens.killTweensOf(this.playerBody);
+    this.playerBody.setY(7).setScale(1, 0.78);
+  }
+
+  private standUp(): void {
+    if (!this.isSeated) return;
+    this.isSeated = false;
+    this.playerBody.setY(0).setScale(1, 1);
+    this.tweens.add({
+      targets: this.playerBody,
+      y: -1,
+      duration: 720 + (this.displayName.length * 19),
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.inOut'
+    });
+  }
+
+  private moveTo(target: GridPoint, onComplete?: () => void): void {
     const path = findPath(this.playerTile, target, isWalkableTile);
-    if (!path || path.length === 0) return;
+    if (!path) return;
+    if (path.length === 0) {
+      onComplete?.();
+      return;
+    }
 
     this.tweens.killTweensOf(this.player);
     let stepIndex = 0;
     const moveNext = (): void => {
       const nextTile = path[stepIndex];
-      if (!nextTile) return;
+      if (!nextTile) {
+        onComplete?.();
+        return;
+      }
       const nextPosition = this.tileToScreen(nextTile);
       this.tweens.add({
         targets: this.player,

@@ -18,6 +18,21 @@ describe('campus walkability', () => {
     expect(isWalkableTile({ col: 18, row: 8 })).toBe(false);
   });
 
+  it('blocks the new cafe furniture and lamps', () => {
+    expect(isWalkableTile({ col: 10, row: 8 })).toBe(false);
+    expect(isWalkableTile({ col: 13, row: 8 })).toBe(false);
+    expect(isWalkableTile({ col: 4, row: 6 })).toBe(false);
+    expect(isWalkableTile({ col: 17, row: 6 })).toBe(false);
+    expect(isWalkableTile({ col: 20, row: 5 })).toBe(false);
+    expect(isWalkableTile({ col: 20, row: 11 })).toBe(false);
+  });
+
+  it('keeps bench seating tiles accessible', () => {
+    expect(isWalkableTile({ col: 5, row: 11 })).toBe(true);
+    expect(isWalkableTile({ col: 15, row: 11 })).toBe(true);
+    expect(isWalkableTile({ col: 9, row: 12 })).toBe(true);
+  });
+
   it('allows the paved social plaza', () => {
     expect(isWalkableTile({ col: 10, row: 11 })).toBe(true);
     expect(isWalkableTile({ col: 13, row: 13 })).toBe(true);

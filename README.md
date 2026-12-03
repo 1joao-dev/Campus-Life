@@ -21,8 +21,11 @@ A interface e o mundo foram alinhados à identidade aprovada do Campus Life:
 
 ## Protótipo atual
 
-- Pátio principal externo em perspectiva isométrica.
-- Fachada acadêmica conceitual e paisagismo detalhado em pixel art.
+- Pátio principal externo montado em uma grade isométrica modular de 22 × 16 tiles.
+- Fachada acadêmica conceitual construída por planos, paredes, telhado, janelas e letreiro separados.
+- Piso, gramado, árvores, canteiros, postes, lixeiras, bancos e mesas como elementos independentes do cenário.
+- Colisões próprias para a fachada e para os objetos do pátio.
+- Interação inicial com bancos: aproxime-se, pressione E para sentar e E novamente para levantar.
 - Seis personagens demonstrativos e um avatar controlado pelo visitante.
 - Movimentação por WASD, setas do teclado ou clique no piso.
 - Busca de caminho e bloqueio de edifícios/mobiliário.
@@ -90,7 +93,7 @@ npm run build
 
 ## Roadmap
 
-1. **Pátio principal:** cenário inicial, colisões, movimentação e interface.
+1. **Pátio principal:** tiles modulares, objetos independentes, colisões, movimentação e primeira interação com bancos — em evolução.
 2. **Campus modular:** biblioteca, cantina, blocos acadêmicos, laboratórios e salas conectadas.
 3. **Avatares:** editor de aparência, roupas, acessórios, sprites e animações.
 4. **Contas e perfis:** autenticação, persistência e permissões.
