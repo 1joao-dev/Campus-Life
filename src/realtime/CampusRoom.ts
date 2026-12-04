@@ -1,6 +1,7 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import type { CampusPlayer } from '../game/world/campus-player';
 import type { GridPoint } from '../game/world/isometric';
+import { DEFAULT_AVATAR_PALETTE, type AvatarPalette } from '../game/world/avatar';
 import { getSupabaseClient } from './client';
 import {
   parseCampusChatMessage,
@@ -25,13 +26,19 @@ export class CampusRoom {
   private currentTile: GridPoint = { col: 10, row: 13 };
   private readonly displayName: string;
   private readonly callbacks: CampusRoomCallbacks;
+  private avatarPalette: AvatarPalette;
   private players = new Map<string, CampusPlayer>();
   private lastPositionSentAt = 0;
   private pendingPositionTimer: number | null = null;
 
-  constructor(displayName: string, callbacks: CampusRoomCallbacks) {
+  constructor(
+    displayName: string,
+    callbacks: CampusRoomCallbacks,
+    avatarPalette: AvatarPalette = DEFAULT_AVATAR_PALETTE
+  ) {
     this.displayName = displayName.trim().slice(0, 20) || 'Visitante';
     this.callbacks = callbacks;
+    this.avatarPalette = { ...avatarPalette };
   }
 
   get isConnected(): boolean {
@@ -109,7 +116,8 @@ export class CampusRoom {
               const trackStatus = await channel.track({
                 userId: user.id,
                 displayName: this.displayName,
-                tile: this.currentTile
+                tile: this.currentTile,
+                avatar: this.avatarPalette
               });
               if (trackStatus !== 'ok') {
                 throw new Error('Não foi possível publicar sua presença no campus.');
@@ -163,6 +171,25 @@ export class CampusRoom {
   updatePosition(tile: GridPoint): void {
     this.currentTile = { ...tile };
     this.schedulePositionBroadcast();
+  }
+
+  async updateAvatar(palette: AvatarPalette): Promise<void> {
+    this.avatarPalette = { ...palette };
+    const channel = this.channel;
+    const userId = this.userId;
+    if (!channel || !userId || !this.connected) return;
+
+    const status = await channel.track({
+      userId,
+      displayName: this.displayName,
+      tile: this.currentTile,
+      avatar: this.avatarPalette
+    });
+    if (status !== 'ok') {
+      console.warn('Não foi possível sincronizar a aparência do avatar:', status);
+      return;
+    }
+    await this.publishPosition(this.currentTile);
   }
 
   async sendChat(rawMessage: string): Promise<CampusChatMessage | null> {
@@ -235,7 +262,8 @@ export class CampusRoom {
     const player: CampusPlayer = {
       userId,
       displayName: this.displayName,
-      tile: { ...tile }
+      tile: { ...tile },
+      avatar: this.avatarPalette
     };
 
     const status = await channel.send({

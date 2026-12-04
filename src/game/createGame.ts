@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type { GridPoint } from './world/isometric';
+import { DEFAULT_AVATAR_PALETTE, type AvatarPalette } from './world/avatar';
 import { CampusScene } from './scenes/CampusScene';
 
 export interface CampusGameHandle {
@@ -10,9 +11,10 @@ export interface CampusGameHandle {
 export function createCampusGame(
   parent: HTMLElement,
   displayName: string,
-  onLocalMove?: (tile: GridPoint) => void
+  onLocalMove?: (tile: GridPoint) => void,
+  avatarPalette: AvatarPalette = DEFAULT_AVATAR_PALETTE
 ): CampusGameHandle {
-  const scene = new CampusScene(displayName, onLocalMove);
+  const scene = new CampusScene(displayName, onLocalMove, avatarPalette);
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent,

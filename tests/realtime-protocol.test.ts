@@ -14,6 +14,33 @@ describe('parseCampusPlayer', () => {
     });
   });
 
+  it('preserves a validated custom avatar in multiplayer presence', () => {
+    const player = parseCampusPlayer({
+      userId: 'student-456',
+      displayName: 'Marina',
+      tile: { col: 5, row: 8 },
+      avatar: {
+        shirt: 0x315c73,
+        pants: 0x56384b,
+        hair: 0xd7b46a,
+        skin: 0x704633,
+        accent: 0x5fc2c0,
+        hairStyle: 'bun',
+        shirtStyle: 'coat',
+        accessory: 'glasses'
+      }
+    });
+
+    expect(player?.avatar).toMatchObject({
+      shirt: 0x315c73,
+      hair: 0xd7b46a,
+      skin: 0x704633,
+      hairStyle: 'bun',
+      shirtStyle: 'coat',
+      accessory: 'glasses'
+    });
+  });
+
   it('rejects positions outside the campus grid', () => {
     expect(parseCampusPlayer({
       userId: 'student-123',

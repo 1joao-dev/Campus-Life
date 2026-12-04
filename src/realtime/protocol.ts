@@ -1,5 +1,6 @@
 import type { CampusPlayer } from '../game/world/campus-player';
 import type { GridPoint } from '../game/world/isometric';
+import { normalizeAvatarPalette, type AvatarPalette } from '../game/world/avatar';
 
 export interface CampusChatMessage {
   id: string;
@@ -52,7 +53,16 @@ export function parseCampusPlayer(value: unknown): CampusPlayer | null {
     !tile
   ) return null;
 
-  return { userId, displayName: displayName.trim().slice(0, 20), tile };
+  const avatar: AvatarPalette | undefined = isRecord(value.avatar)
+    ? normalizeAvatarPalette(value.avatar)
+    : undefined;
+
+  return {
+    userId,
+    displayName: displayName.trim().slice(0, 20),
+    tile,
+    ...(avatar ? { avatar } : {})
+  };
 }
 
 export function parseCampusChatMessage(value: unknown): CampusChatMessage | null {

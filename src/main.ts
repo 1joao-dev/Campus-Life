@@ -1,6 +1,8 @@
 import type { CampusRoom } from './realtime/CampusRoom';
 import type { CampusPlayer } from './game/world/campus-player';
 import type { CampusChatMessage, CampusConnectionStatus } from './realtime/protocol';
+import { DEFAULT_AVATAR_PALETTE, normalizeAvatarPalette, type AvatarPalette } from './game/world/avatar';
+import { bindAvatarEditor, renderAvatarEditor } from './ui/avatar-editor';
 
 import './styles.css';
 import './realtime/realtime.css';
@@ -12,10 +14,50 @@ const enterButton = document.querySelector<HTMLButtonElement>('#enter-campus');
 const welcomeStatus = document.querySelector<HTMLElement>('#welcome-status');
 const studentNameInput = document.querySelector<HTMLInputElement>('#student-name');
 let activeCampusRoom: CampusRoom | null = null;
+const AVATAR_STORAGE_KEY = 'campus-life-avatar-v1';
+let currentAvatarPalette = loadSavedAvatarPalette();
+let applyAvatarToScene: ((palette: AvatarPalette) => void) | null = null;
 const currentStudent = document.querySelector<HTMLElement>('#current-student');
 
 if (!gameRoot) {
   throw new Error('Elemento #game-root não encontrado.');
+}
+
+function loadSavedAvatarPalette(): AvatarPalette {
+  try {
+    const saved = localStorage.getItem(AVATAR_STORAGE_KEY);
+    return saved ? normalizeAvatarPalette(JSON.parse(saved) as unknown) : DEFAULT_AVATAR_PALETTE;
+  } catch {
+    return DEFAULT_AVATAR_PALETTE;
+  }
+}
+
+function saveAvatarPalette(palette: AvatarPalette): void {
+  try {
+    localStorage.setItem(AVATAR_STORAGE_KEY, JSON.stringify(palette));
+  } catch {
+    // O avatar continua aplicado na sessão mesmo se o navegador bloquear o armazenamento.
+  }
+}
+
+function showAvatarEditor(message = 'As mudanças são salvas automaticamente neste navegador.'): void {
+  const content = document.querySelector<HTMLElement>('#info-panel-content');
+  if (!content) return;
+  content.innerHTML = renderAvatarEditor(currentAvatarPalette);
+  bindAvatarEditor(content, currentAvatarPalette, (palette) => {
+    currentAvatarPalette = { ...palette };
+    saveAvatarPalette(currentAvatarPalette);
+    applyAvatarToScene?.(currentAvatarPalette);
+    const status = content.querySelector<HTMLElement>('#avatar-save-status');
+    if (status) status.textContent = 'Aparência aplicada e salva neste navegador.';
+  }, () => {
+    currentAvatarPalette = { ...DEFAULT_AVATAR_PALETTE };
+    saveAvatarPalette(currentAvatarPalette);
+    applyAvatarToScene?.(currentAvatarPalette);
+    showAvatarEditor('A aparência padrão foi restaurada.');
+  });
+  const status = content.querySelector<HTMLElement>('#avatar-save-status');
+  if (status) status.textContent = message;
 }
 
 entryForm?.addEventListener('submit', async (event) => {
@@ -37,7 +79,8 @@ entryForm?.addEventListener('submit', async (event) => {
     const gameHandle = createCampusGame(
       gameRoot,
       displayName,
-      (tile) => activeCampusRoom?.updatePosition(tile)
+      (tile) => activeCampusRoom?.updatePosition(tile),
+      currentAvatarPalette
     );
     const room = new CampusRoom(displayName, {
       onPlayersChanged: (players: CampusPlayer[]) => {
@@ -46,8 +89,14 @@ entryForm?.addEventListener('submit', async (event) => {
       },
       onChatMessage: (message: CampusChatMessage) => appendChatMessage(message),
       onConnectionStatus: (status: CampusConnectionStatus) => updateRoomStatus(status)
-    });
+    }, currentAvatarPalette);
     activeCampusRoom = room;
+    applyAvatarToScene = (palette) => {
+      gameHandle.scene.setAvatarPalette(palette);
+      void room.updateAvatar(palette).catch((error: unknown) => {
+        console.warn('Não foi possível sincronizar a aparência no multiplayer.', error);
+      });
+    };
     void room.connect(PLAYER_START).catch((error: unknown) => {
       console.warn('Multiplayer indisponível; mantendo o modo local.', error);
     });
@@ -63,9 +112,10 @@ entryForm?.addEventListener('submit', async (event) => {
 });
 
 const panelContent: Record<string, { title: string; html: string }> = {
+  avatar: { title: 'Personalizar avatar', html: '' },
   profile: {
     title: 'Seu perfil',
-    html: '<div class="profile-preview"><div class="profile-preview-avatar">CL</div><div><strong>Estudante do campus</strong><small>Afya UNINOVAFAPI</small></div></div><div class="panel-stat-row"><span>Reputação</span><strong>Calouro</strong></div><div class="panel-stat-row"><span>Moedas do campus</span><strong>1.250 ✦ · DEMO</strong></div><div class="panel-stat-row"><span>Conquistas</span><strong>1 de 12</strong></div><p class="panel-note">Seu perfil, aparência e progresso serão salvos quando as contas estiverem conectadas.</p>'
+    html: '<div class="profile-preview"><div class="profile-preview-avatar">CL</div><div><strong>Estudante do campus</strong><small>Afya UNINOVAFAPI</small></div></div><div class="panel-stat-row"><span>Reputação</span><strong>Calouro</strong></div><div class="panel-stat-row"><span>Moedas do campus</span><strong>1.250 ✦ · DEMO</strong></div><div class="panel-stat-row"><span>Conquistas</span><strong>1 de 12</strong></div><p class="panel-note">A aparência do avatar é salva neste navegador. Perfil completo e progresso serão vinculados à conta quando o cadastro estiver conectado.</p>'
   },
   friends: {
     title: 'Amigos e comunidade',
@@ -130,6 +180,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-panel]').forEach((button) =>
 
     infoPanelTitle.textContent = panelContent[key].title;
     infoPanelContent.innerHTML = panelContent[key].html;
+    if (key === 'avatar') showAvatarEditor();
     infoPanel.hidden = false;
   });
 });

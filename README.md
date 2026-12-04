@@ -26,6 +26,9 @@ A interface e o mundo foram alinhados à identidade aprovada do Campus Life:
 - Piso, gramado, árvores, canteiros, postes, lixeiras, bancos e mesas como elementos independentes do cenário.
 - Colisões próprias para a fachada e para os objetos do pátio.
 - Interação inicial com bancos: aproxime-se, pressione E para sentar e E novamente para levantar.
+- Editor de avatar com tons de pele, cores de cabelo/roupa/calça, penteados, roupas e acessórios; aparência salva no navegador.
+- Caminhada animada com balanço de braços e pernas, quatro direções isométricas e pose de sentado.
+- Aparência do avatar incluída na presença do Supabase Realtime para que outros jogadores conectados vejam as personalizações.
 - Seis personagens demonstrativos e um avatar controlado pelo visitante.
 - Movimentação por WASD, setas do teclado ou clique no piso.
 - Busca de caminho e bloqueio de edifícios/mobiliário.

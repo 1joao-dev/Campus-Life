@@ -4,6 +4,12 @@ import { CAMPUS_BENCHES, createCampusEnvironment } from './CampusEnvironment';
 import type { CampusPlayer } from '../world/campus-player';
 import { findPath } from '../world/pathfinding';
 import {
+  DEFAULT_AVATAR_PALETTE,
+  getAvatarFacing,
+  type AvatarFacing,
+  type AvatarPalette
+} from '../world/avatar';
+import {
   isoToScreen,
   roundToTile,
   screenToIso,
@@ -15,19 +21,14 @@ const TILE_WIDTH = 56;
 const TILE_HEIGHT = 28;
 const HALF_TILE_WIDTH = TILE_WIDTH / 2;
 
-type HairStyle = 'curly' | 'long' | 'cap' | 'short' | 'bun';
-type ShirtStyle = 'hoodie' | 'coat' | 'tee';
+type CharacterPalette = AvatarPalette;
 
-interface CharacterPalette {
-  shirt: number;
-  pants: number;
-  hair: number;
-  skin: number;
-  accent: number;
-  hairStyle: HairStyle;
-  shirtStyle: ShirtStyle;
-  accessory?: 'glasses' | 'headphones' | 'none';
-  backpack?: number;
+interface CharacterAnimationParts {
+  body: Phaser.GameObjects.Container;
+  leftLeg: Phaser.GameObjects.Container;
+  rightLeg: Phaser.GameObjects.Container;
+  leftArm: Phaser.GameObjects.Container;
+  rightArm: Phaser.GameObjects.Container;
 }
 
 interface Student {
@@ -101,17 +102,27 @@ export class CampusScene extends Phaser.Scene {
   private origin: ScreenPoint = { x: 640, y: 185 };
   private playerTile: GridPoint = { ...PLAYER_START };
   private player!: Phaser.GameObjects.Container;
-  private playerBody!: Phaser.GameObjects.Container;
   private readonly displayName: string;
   private readonly onLocalMove?: (tile: GridPoint) => void;
   private readonly remotePlayers = new Map<string, Phaser.GameObjects.Container>();
+  private readonly remoteTiles = new Map<string, GridPoint>();
+  private readonly remoteAvatarKeys = new Map<string, string>();
+  private readonly characterParts = new WeakMap<Phaser.GameObjects.Container, CharacterAnimationParts>();
   private actionHint!: Phaser.GameObjects.Text;
   private isSeated = false;
+  private isWalking = false;
+  private currentFacing: AvatarFacing = 'south';
+  private avatarPalette: AvatarPalette;
 
-  constructor(displayName: string, onLocalMove?: (tile: GridPoint) => void) {
+  constructor(
+    displayName: string,
+    onLocalMove?: (tile: GridPoint) => void,
+    avatarPalette: AvatarPalette = DEFAULT_AVATAR_PALETTE
+  ) {
     super('CampusScene');
     this.displayName = displayName;
     this.onLocalMove = onLocalMove;
+    this.avatarPalette = { ...avatarPalette };
   }
 
   create(): void {
@@ -168,19 +179,82 @@ export class CampusScene extends Phaser.Scene {
     this.player = this.createCharacter(
       this.playerTile,
       this.displayName.toUpperCase(),
-      {
-        shirt: 0xd5006d,
-        pants: 0x29384d,
-        hair: 0x30211d,
-        skin: 0xc98763,
-        accent: 0xf3f3f3,
-        hairStyle: 'short',
-        shirtStyle: 'hoodie',
-        accessory: 'none',
-        backpack: 0x8b0047
-      },
+      this.avatarPalette,
       true
     );
+    this.setCharacterFacing(this.player, this.currentFacing);
+  }
+
+  public setAvatarPalette(palette: AvatarPalette): void {
+    this.avatarPalette = { ...palette };
+    if (!this.player) return;
+
+    this.tweens.killTweensOf(this.player);
+    this.stopWalkAnimation(this.player, false);
+    this.player.destroy();
+    this.player = this.createCharacter(
+      this.playerTile,
+      this.displayName.toUpperCase(),
+      this.avatarPalette,
+      true
+    );
+    this.setCharacterFacing(this.player, this.currentFacing);
+    if (this.isSeated) this.sitDown();
+    else this.stopWalkAnimation(this.player);
+  }
+
+  private setCharacterFacing(character: Phaser.GameObjects.Container, facing: AvatarFacing): void {
+    const parts = this.characterParts.get(character);
+    if (!parts) return;
+    switch (facing) {
+      case 'north': parts.body.setScale(0.88, 0.98).setAngle(-4); break;
+      case 'east': parts.body.setScale(1, 1).setAngle(0); break;
+      case 'south': parts.body.setScale(0.94, 1).setAngle(4); break;
+      case 'west': parts.body.setScale(-1, 1).setAngle(0); break;
+    }
+  }
+
+  private startWalkAnimation(character: Phaser.GameObjects.Container, facing: AvatarFacing): void {
+    const parts = this.characterParts.get(character);
+    if (!parts) return;
+    this.setCharacterFacing(character, facing);
+    [parts.body, parts.leftLeg, parts.rightLeg, parts.leftArm, parts.rightArm]
+      .forEach((target) => this.tweens.killTweensOf(target));
+    parts.body.setY(0);
+    parts.leftLeg.setAngle(0);
+    parts.rightLeg.setAngle(0);
+    parts.leftArm.setAngle(0);
+    parts.rightArm.setAngle(0);
+
+    this.tweens.add({ targets: parts.body, y: -3, duration: 112, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    this.tweens.add({ targets: parts.leftLeg, angle: 23, duration: 112, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    this.tweens.add({ targets: parts.rightLeg, angle: -23, duration: 112, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    this.tweens.add({ targets: parts.leftArm, angle: -17, duration: 112, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    this.tweens.add({ targets: parts.rightArm, angle: 17, duration: 112, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    if (character === this.player) this.isWalking = true;
+  }
+
+  private stopWalkAnimation(character: Phaser.GameObjects.Container, idle = true): void {
+    const parts = this.characterParts.get(character);
+    if (!parts) return;
+    [parts.body, parts.leftLeg, parts.rightLeg, parts.leftArm, parts.rightArm]
+      .forEach((target) => this.tweens.killTweensOf(target));
+    parts.body.setY(0);
+    parts.leftLeg.setAngle(0);
+    parts.rightLeg.setAngle(0);
+    parts.leftArm.setAngle(0);
+    parts.rightArm.setAngle(0);
+    if (idle) {
+      this.tweens.add({
+        targets: parts.body,
+        y: -1.5,
+        duration: 720 + (character === this.player ? this.displayName.length * 19 : 0),
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.inOut'
+      });
+    }
+    if (character === this.player) this.isWalking = false;
   }
 
   private createCharacter(
@@ -212,17 +286,23 @@ export class CampusScene extends Phaser.Scene {
     const backpackPocket = rect(15, -28, 8, 9, 0x6c234d, 0x3b2632);
     const backpackTop = rect(14, -47, 9, 4, 0xd5a3bc, 0x372832);
 
-    // Pernas, barras e tênis em blocos para preservar o desenho pixel art.
-    const leftLeg = rect(-6, -14, 10, 22, palette.pants, 0x242936);
-    const rightLeg = rect(6, -14, 10, 22, palette.pants, 0x242936);
-    const leftLegShade = this.add.rectangle(-8, -13, 3, 16, 0x111d2b, 0.35);
-    const rightLegShade = this.add.rectangle(4, -13, 3, 16, 0x111d2b, 0.3);
-    const leftShoe = rect(-7, -1, 15, 7, 0x29252c, 0x16141a);
-    const rightShoe = rect(7, -1, 15, 7, 0x29252c, 0x16141a);
-    const leftSole = this.add.rectangle(-7, 2, 14, 2, 0xf3f0e8);
-    const rightSole = this.add.rectangle(7, 2, 14, 2, 0xf3f0e8);
-    const leftLace = this.add.rectangle(-7, -3, 5, 2, 0xc7c2c9);
-    const rightLace = this.add.rectangle(7, -3, 5, 2, 0xc7c2c9);
+    // Cada perna é um grupo com pivô próprio para animar o passo.
+    const leftLeg = this.add.container(-6, -14);
+    leftLeg.add([
+      rect(0, 0, 10, 22, palette.pants, 0x242936),
+      this.add.rectangle(-2, 1, 3, 16, 0x111d2b, 0.35),
+      rect(-1, 13, 15, 7, 0x29252c, 0x16141a),
+      this.add.rectangle(-1, 16, 14, 2, 0xf3f0e8),
+      this.add.rectangle(-1, 11, 5, 2, 0xc7c2c9)
+    ]);
+    const rightLeg = this.add.container(6, -14);
+    rightLeg.add([
+      rect(0, 0, 10, 22, palette.pants, 0x242936),
+      this.add.rectangle(-2, 1, 3, 16, 0x111d2b, 0.3),
+      rect(1, 13, 15, 7, 0x29252c, 0x16141a),
+      this.add.rectangle(1, 16, 14, 2, 0xf3f0e8),
+      this.add.rectangle(1, 11, 5, 2, 0xc7c2c9)
+    ]);
 
     // Tronco com acabamento diferente para moletom, camiseta e jaleco.
     const torsoColor = palette.shirtStyle === 'coat' ? 0xf3f3f3 : palette.shirt;
@@ -236,12 +316,19 @@ export class CampusScene extends Phaser.Scene {
       color: '#' + palette.accent.toString(16).padStart(6, '0')
     }).setOrigin(0.5);
 
-    const leftArm = rect(-18, -34, 8, 23, palette.shirtStyle === 'coat' ? 0xf3f3f3 : palette.shirt, 0x30242d);
-    const rightArm = rect(18, -34, 8, 23, palette.shirtStyle === 'coat' ? 0xf3f3f3 : palette.shirt, 0x30242d);
-    const leftHand = rect(-18, -20, 7, 8, palette.skin, 0x704c42);
-    const rightHand = rect(18, -20, 7, 8, palette.skin, 0x704c42);
-    const sleeveAccent = this.add.rectangle(-18, -25, 7, 3, palette.accent);
-    const sleeveAccentRight = this.add.rectangle(18, -25, 7, 3, palette.accent);
+    const sleeveColor = palette.shirtStyle === 'coat' ? 0xf3f3f3 : palette.shirt;
+    const leftArm = this.add.container(-18, -34);
+    leftArm.add([
+      rect(0, 0, 8, 23, sleeveColor, 0x30242d),
+      rect(0, 14, 7, 8, palette.skin, 0x704c42),
+      this.add.rectangle(0, 9, 7, 3, palette.accent)
+    ]);
+    const rightArm = this.add.container(18, -34);
+    rightArm.add([
+      rect(0, 0, 8, 23, sleeveColor, 0x30242d),
+      rect(0, 14, 7, 8, palette.skin, 0x704c42),
+      this.add.rectangle(0, 9, 7, 3, palette.accent)
+    ]);
     const collar = rect(0, -49, 10, 5, palette.accent, 0x30242d);
     const neck = rect(0, -53, 8, 8, palette.skin, 0x704c42);
 
@@ -328,10 +415,9 @@ export class CampusScene extends Phaser.Scene {
 
     body.add([
       shadow, backpack, backpackPocket, backpackTop,
-      leftLeg, rightLeg, leftLegShade, rightLegShade,
-      leftShoe, rightShoe, leftSole, rightSole, leftLace, rightLace,
+      leftLeg, rightLeg,
       torso, shirtShadow, shirtCenter, shirtMark,
-      leftArm, rightArm, leftHand, rightHand, sleeveAccent, sleeveAccentRight,
+      leftArm, rightArm,
       collar, neck, coatDetails,
       leftEar, rightEar, face, faceLight, cheekLeft, cheekRight,
       browLeft, browRight, eyeLeft, eyeRight, eyeSparkLeft, eyeSparkRight,
@@ -370,7 +456,7 @@ export class CampusScene extends Phaser.Scene {
     }
 
     character.add(body);
-    if (isPlayer) this.playerBody = body;
+    this.characterParts.set(character, { body, leftLeg, rightLeg, leftArm, rightArm });
 
     const nameTag = this.add.text(0, -108, name, {
       fontFamily: 'Montserrat, sans-serif',
@@ -426,6 +512,8 @@ export class CampusScene extends Phaser.Scene {
       this.tweens.killTweensOf(character);
       character.destroy();
       this.remotePlayers.delete(userId);
+      this.remoteTiles.delete(userId);
+      this.remoteAvatarKeys.delete(userId);
     }
 
     for (const player of players) this.upsertRemotePlayer(player);
@@ -436,22 +524,33 @@ export class CampusScene extends Phaser.Scene {
 
     const name = player.displayName.trim().slice(0, 18).toUpperCase() || 'ESTUDANTE';
     const existing = this.remotePlayers.get(player.userId);
+    const palette = player.avatar ?? this.paletteForRemotePlayer(player.userId);
+    const avatarKey = JSON.stringify(palette);
 
     if (!existing) {
-      const character = this.createCharacter(
-        { ...player.tile },
-        name,
-        this.paletteForRemotePlayer(player.userId),
-        false
-      );
+      const character = this.createCharacter({ ...player.tile }, name, palette, false);
       this.remotePlayers.set(player.userId, character);
+      this.remoteTiles.set(player.userId, { ...player.tile });
+      this.remoteAvatarKeys.set(player.userId, avatarKey);
       return;
     }
 
+    if (this.remoteAvatarKeys.get(player.userId) !== avatarKey) {
+      this.tweens.killTweensOf(existing);
+      existing.destroy();
+      const updatedCharacter = this.createCharacter({ ...player.tile }, name, palette, false);
+      this.remotePlayers.set(player.userId, updatedCharacter);
+      this.remoteTiles.set(player.userId, { ...player.tile });
+      this.remoteAvatarKeys.set(player.userId, avatarKey);
+      return;
+    }
+
+    const previousTile = this.remoteTiles.get(player.userId);
     const target = this.tileToScreen(player.tile);
     if (Math.abs(existing.x - target.x) < 1 && Math.abs(existing.y - target.y) < 1) return;
 
     this.tweens.killTweensOf(existing);
+    if (previousTile) this.startWalkAnimation(existing, getAvatarFacing(previousTile, player.tile));
     this.tweens.add({
       targets: existing,
       x: target.x,
@@ -459,7 +558,11 @@ export class CampusScene extends Phaser.Scene {
       duration: 125,
       ease: 'Linear',
       onUpdate: () => existing.setDepth(existing.y + 45),
-      onComplete: () => existing.setDepth(target.y + 45)
+      onComplete: () => {
+        existing.setDepth(target.y + 45);
+        this.remoteTiles.set(player.userId, { ...player.tile });
+        this.stopWalkAnimation(existing);
+      }
     });
   }
 
@@ -545,22 +648,22 @@ export class CampusScene extends Phaser.Scene {
 
   private sitDown(): void {
     this.isSeated = true;
-    this.tweens.killTweensOf(this.playerBody);
-    this.playerBody.setY(7).setScale(1, 0.78);
+    this.stopWalkAnimation(this.player, false);
+    const parts = this.characterParts.get(this.player);
+    if (!parts) return;
+    this.setCharacterFacing(this.player, this.currentFacing);
+    parts.body.setY(7).setScale(parts.body.scaleX, 0.78);
+    parts.leftLeg.setAngle(68);
+    parts.rightLeg.setAngle(68);
+    parts.leftArm.setAngle(-8);
+    parts.rightArm.setAngle(8);
   }
 
   private standUp(): void {
     if (!this.isSeated) return;
     this.isSeated = false;
-    this.playerBody.setY(0).setScale(1, 1);
-    this.tweens.add({
-      targets: this.playerBody,
-      y: -1,
-      duration: 720 + (this.displayName.length * 19),
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.inOut'
-    });
+    this.setCharacterFacing(this.player, this.currentFacing);
+    this.stopWalkAnimation(this.player);
   }
 
   private moveTo(target: GridPoint, onComplete?: () => void): void {
@@ -572,13 +675,21 @@ export class CampusScene extends Phaser.Scene {
     }
 
     this.tweens.killTweensOf(this.player);
+    this.stopWalkAnimation(this.player, false);
     let stepIndex = 0;
     const moveNext = (): void => {
       const nextTile = path[stepIndex];
       if (!nextTile) {
+        this.stopWalkAnimation(this.player);
         onComplete?.();
         return;
       }
+
+      const facing = getAvatarFacing(this.playerTile, nextTile);
+      this.currentFacing = facing;
+      this.setCharacterFacing(this.player, facing);
+      if (!this.isWalking) this.startWalkAnimation(this.player, facing);
+
       const nextPosition = this.tileToScreen(nextTile);
       this.tweens.add({
         targets: this.player,
@@ -586,16 +697,6 @@ export class CampusScene extends Phaser.Scene {
         y: nextPosition.y,
         duration: 125,
         ease: 'Linear',
-        onStart: () => {
-          this.tweens.add({
-            targets: this.playerBody,
-            y: -3,
-            duration: 62,
-            yoyo: true,
-            repeat: 1,
-            ease: 'Sine.inOut'
-          });
-        },
         onComplete: () => {
           this.playerTile = nextTile;
           this.onLocalMove?.({ col: nextTile.col, row: nextTile.row });
