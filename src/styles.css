@@ -373,9 +373,9 @@ body.in-game .game-chrome { display: block; }
   bottom: 0;
   width: 100%;
   height: 60%;
-  object-fit: cover;
-  object-position: center 58%;
-  opacity: .82;
+  object-fit: contain;
+  object-position: left bottom;
+  opacity: .86;
   filter: saturate(1.12) contrast(1.06);
   mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,.38) 13%, #000 52%);
   pointer-events: none;
@@ -643,3 +643,71 @@ body.in-game .game-chrome { display: block; }
 }
 .avatar-reset-button:hover { background: rgba(215,0,110,.24); }
 .avatar-save-status { margin: -2px 0 0; color: #a99eaf; font-size: 8px; line-height: 1.45; }
+
+
+/* Official pixel-art avatar presets */
+.avatar-editor-preview {
+  min-height: 104px;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+}
+.avatar-preview-art,
+.avatar-preset-art {
+  display: block;
+  flex: 0 0 auto;
+  background-image: url('/assets/world/campus-art-pack.webp');
+  background-repeat: no-repeat;
+  background-size: 580px 225px;
+  image-rendering: pixelated;
+}
+.avatar-preview-art {
+  width: 45px;
+  height: 100px;
+  margin: 0 3px;
+}
+.avatar-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.avatar-preset-button {
+  min-width: 0;
+  min-height: 112px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 9px;
+  background: rgba(255,255,255,.035);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, transform .16s ease;
+}
+.avatar-preset-button:hover { transform: translateY(-2px); border-color: rgba(255,77,166,.5); }
+.avatar-preset-button.is-active {
+  border-color: #ff4da6;
+  background: rgba(213,0,109,.16);
+  box-shadow: inset 0 0 0 1px rgba(255,77,166,.16), 0 6px 18px rgba(213,0,109,.12);
+}
+.avatar-preset-art {
+  width: 45px;
+  height: 100px;
+}
+.avatar-preset-copy { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.avatar-preset-copy strong { font-size: 9px; line-height: 1.2; }
+.avatar-preset-copy small { color: #bdb4c4; font-size: 7px; line-height: 1.35; }
+.avatar-art-curly { background-position: -400px 0; }
+.avatar-art-bun { background-position: -445px 0; }
+.avatar-art-headphones { background-position: -490px 0; }
+.avatar-art-cap { background-position: -535px 0; }
+@media (max-width: 420px) {
+  .avatar-preset-button { min-height: 104px; gap: 4px; padding: 5px; }
+  .avatar-preset-art { width: 39px; height: 88px; background-size: 503px 195px; }
+  .avatar-art-curly { background-position: -347px 0; }
+  .avatar-art-bun { background-position: -386px 0; }
+  .avatar-art-headphones { background-position: -425px 0; }
+  .avatar-art-cap { background-position: -464px 0; }
+}
