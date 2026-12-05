@@ -142,7 +142,7 @@
       <section id="welcome-screen" class="welcome-screen" aria-labelledby="welcome-title">
         <div class="welcome-shell">
           <div class="welcome-story">
-            <img class="welcome-campus-art" src="/assets/world/campus-art-pack.webp" alt="" aria-hidden="true" />
+            <img class="welcome-campus-art" src="/assets/world/campus-hero.svg" alt="" aria-hidden="true" />
             <div class="welcome-brand">
               <img src="/assets/brand/campus-life-logo.svg" alt="Campus Life — Afya UNINOVAFAPI" />
               <span>O JOGO DA NOSSA FACULDADE</span>
@@ -162,18 +162,59 @@
           </div>
 
           <div class="login-panel">
-            <div class="login-icon"><img src="/assets/brand/campus-life-icon.svg" alt="" /></div>
-            <p class="login-eyebrow">ACESSO DEMONSTRATIVO</p>
-            <h2>Entre no Campus Life</h2>
-            <p class="login-description">Escolha como deseja aparecer no pátio e comece a explorar.</p>
-            <form id="entry-form">
-              <label for="student-name">Nome ou apelido</label>
-              <div class="field-wrap"><span>♙</span><input id="student-name" name="student-name" type="text" maxlength="16" placeholder="Como podemos te chamar?" required autocomplete="nickname" /></div>
-              <button id="enter-campus" class="enter-button" type="submit">Entrar no campus <span aria-hidden="true">→</span></button>
+            <div class="login-panel-top">
+              <div class="login-icon"><img src="/assets/brand/campus-life-icon.svg" alt="" /></div>
+              <div>
+                <p class="login-eyebrow">ÁREA DO ESTUDANTE</p>
+                <span class="login-campus-label">AFYA UNINOVAFAPI · TERESINA, PI</span>
+              </div>
+            </div>
+
+            <h2>Bem-vindo ao <span>Campus Life.</span></h2>
+            <p class="login-description">Entre na comunidade da sua faculdade e comece a viver o campus de um jeito novo.</p>
+
+            <form id="institutional-login-form" class="institutional-login-form">
+              <label for="login-email">E-mail ou matrícula</label>
+              <div class="field-wrap">
+                <span aria-hidden="true">✉</span>
+                <input id="login-email" name="email" type="email" placeholder="seuemail@afya.com.br" autocomplete="username" required />
+              </div>
+
+              <label for="login-password">Senha</label>
+              <div class="field-wrap">
+                <span aria-hidden="true">▣</span>
+                <input id="login-password" name="password" type="password" placeholder="Digite sua senha" autocomplete="current-password" required />
+              </div>
+
+              <div class="login-options">
+                <label class="remember-option"><input type="checkbox" name="remember" /> <span>Manter conectado</span></label>
+                <button id="forgot-password" class="text-action" type="button">Esqueci minha senha</button>
+              </div>
+
+              <button id="login-submit" class="enter-button" type="submit">Entrar <span aria-hidden="true">→</span></button>
             </form>
-            <div class="login-footnote"><span>✦</span><p>Esta é uma prévia interativa. Cadastro, autenticação e multiplayer serão conectados nas próximas etapas.</p></div>
+
+            <div class="login-divider"><span>OU</span></div>
+            <button id="create-account" class="login-outline-button" type="button">Criar minha conta</button>
+
+            <div class="guest-access">
+              <span>Quer conhecer o campus primeiro?</span>
+              <button id="guest-access-toggle" class="guest-access-button" type="button" aria-expanded="false">Entrar como visitante</button>
+            </div>
+
+            <form id="guest-entry-form" class="guest-entry-form" hidden>
+              <label for="student-name">Como devemos chamar você?</label>
+              <div class="field-wrap">
+                <span aria-hidden="true">♙</span>
+                <input id="student-name" name="student-name" type="text" maxlength="16" placeholder="Seu nome ou apelido" required autocomplete="nickname" />
+              </div>
+              <button id="enter-campus" class="enter-button guest-enter-button" type="submit">Explorar o campus <span aria-hidden="true">→</span></button>
+            </form>
+
+            <p id="auth-notice" class="auth-notice" role="status" aria-live="polite">Acesso institucional em preparação. Você já pode explorar a prévia como visitante.</p>
+            <div class="login-footnote"><span>✦</span><p>Protótipo interativo do Campus Life. O acesso institucional será ativado após a integração de autenticação e validação da Afya.</p></div>
             <div id="welcome-status" class="welcome-status" aria-live="polite">CAMPUS LIFE · AFYA UNINOVAFAPI</div>
-          </div>
+          </div>          </div>
         </div>
       </section>
     </div>
