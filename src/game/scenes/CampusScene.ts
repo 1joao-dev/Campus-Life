@@ -17,8 +17,8 @@ import {
   type ScreenPoint
 } from '../world/isometric';
 
-const TILE_WIDTH = 56;
-const TILE_HEIGHT = 28;
+const TILE_WIDTH = 56.1;
+const TILE_HEIGHT = 28.7;
 const HALF_TILE_WIDTH = TILE_WIDTH / 2;
 
 type CharacterPalette = AvatarPalette;
@@ -125,14 +125,27 @@ export class CampusScene extends Phaser.Scene {
     this.avatarPalette = { ...avatarPalette };
   }
 
+  preload(): void {
+    this.load.svg('campus-plaza', '/assets/world/campus-plaza.svg', {
+      width: 1280,
+      height: 720
+    });
+  }
+
   create(): void {
     this.cameras.main.setBackgroundColor('#a9d7e9');
-    this.origin = {
-      x: this.scale.width / 2 - ((CAMPUS_GRID.columns - CAMPUS_GRID.rows) * HALF_TILE_WIDTH) / 2,
-      y: 180
-    };
+    // Os pontos da grade representam o centro dos tiles da praça ilustrada.
+    // O cenário SVG é a arte oficial do conceito; a grade e os avatares continuam interativos.
+    this.origin = { x: this.scale.width / 2, y: 178 };
 
-    createCampusEnvironment(this, (tile) => this.tileToScreen(tile));
+    if (this.textures.exists('campus-plaza')) {
+      this.add.image(0, 0, 'campus-plaza')
+        .setOrigin(0, 0)
+        .setDisplaySize(1280, 720)
+        .setDepth(-2000);
+    } else {
+      createCampusEnvironment(this, (tile) => this.tileToScreen(tile));
+    }
     this.createStudents();
     this.createPlayer();
 
