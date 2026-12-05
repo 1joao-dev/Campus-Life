@@ -8,11 +8,10 @@ export interface BenchDefinition {
 }
 
 export const CAMPUS_BENCHES: BenchDefinition[] = [
-  { tile: { col: 5, row: 10 }, seatTile: { col: 5, row: 11 } },
-  { tile: { col: 15, row: 10 }, seatTile: { col: 15, row: 11 } },
-  { tile: { col: 8, row: 12 }, seatTile: { col: 9, row: 12 } },
-  { tile: { col: 4, row: 7 }, seatTile: { col: 5, row: 7 } },
-  { tile: { col: 17, row: 7 }, seatTile: { col: 16, row: 7 } }
+  // Posições alinhadas aos três bancos desenhados em campus-plaza.svg.
+  { tile: { col: 9, row: 14 }, seatTile: { col: 8, row: 14 } },
+  { tile: { col: 17, row: 13 }, seatTile: { col: 17, row: 12 } },
+  { tile: { col: 17, row: 4 }, seatTile: { col: 18, row: 4 } }
 ];
 
 const TREE_TILES: GridPoint[] = [
