@@ -8,10 +8,10 @@ export interface BenchDefinition {
 }
 
 export const CAMPUS_BENCHES: BenchDefinition[] = [
-  // Posições alinhadas aos três bancos desenhados em campus-plaza.svg.
-  { tile: { col: 9, row: 14 }, seatTile: { col: 8, row: 14 } },
-  { tile: { col: 17, row: 13 }, seatTile: { col: 17, row: 12 } },
-  { tile: { col: 17, row: 4 }, seatTile: { col: 18, row: 4 } }
+  // Bancos interativos distribuídos pelo pátio ilustrado.
+  { tile: { col: 8, row: 10 }, seatTile: { col: 8, row: 11 } },
+  { tile: { col: 18, row: 5 }, seatTile: { col: 18, row: 6 } },
+  { tile: { col: 2, row: 14 }, seatTile: { col: 3, row: 14 } }
 ];
 
 const TREE_TILES: GridPoint[] = [
@@ -29,7 +29,7 @@ const LAMP_TILES: GridPoint[] = [{ col: 4, row: 6 }, { col: 17, row: 6 }];
 const TRASH_TILES: GridPoint[] = [{ col: 1, row: 11 }, { col: 18, row: 11 }];
 const CAFE_TABLE_TILES: GridPoint[] = [{ col: 10, row: 8 }, { col: 13, row: 8 }];
 const TILE_WIDTH = 56;
-const TILE_HEIGHT = 28;
+const TILE_HEIGHT = 20;
 
 export function createCampusEnvironment(
   scene: Phaser.Scene,
