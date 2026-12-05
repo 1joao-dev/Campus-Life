@@ -8,14 +8,11 @@ export const CAMPUS_GRID = {
 export const PLAYER_START: GridPoint = { col: 10, row: 13 };
 
 const BLOCKED_TILES = new Set([
-  '2,7', '19,7', '3,13', '18,13',
-  '1,5', '2,5', '18,5', '19,5',
-  '1,11', '2,11', '18,11', '19,11',
-  '5,10', '15,10', '8,12',
-  '4,7', '17,7',
-  '3,8', '18,8',
-  '5,6', '16,6', '6,12', '15,13',
-  '20,5', '20,11', '4,6', '17,6', '10,8', '13,8'
+  // Obstáculos visibles na praça ilustrada: bancos, postes, placas e palmeiras.
+  '9,14', '17,13', '17,4',
+  '6,9', '19,8',
+  '6,12', '21,10',
+  '3,13', '15,2'
 ]);
 
 export function isWalkableTile(tile: GridPoint): boolean {
