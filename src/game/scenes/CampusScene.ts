@@ -152,6 +152,22 @@ export class CampusScene extends Phaser.Scene {
         .setOrigin(0, 0)
         .setDisplaySize(this.scale.width, this.scale.height)
         .setDepth(-2000);
+      // Identificação da instituição sobre a placa magenta vazia da arte original.
+      this.add.text(this.scale.width * 0.59, this.scale.height * 0.255, 'Afya', {
+        fontFamily: 'Georgia, serif',
+        fontSize: '36px',
+        fontStyle: 'italic',
+        color: '#ffffff',
+        stroke: '#8b0047',
+        strokeThickness: 2
+      }).setOrigin(0.5).setDepth(-1999);
+      this.add.text(this.scale.width * 0.59, this.scale.height * 0.296, 'UNINOVAFAPI', {
+        fontFamily: 'Montserrat, sans-serif',
+        fontSize: '11px',
+        fontStyle: 'bold',
+        color: '#ffffff',
+        letterSpacing: 1.8
+      }).setOrigin(0.5).setDepth(-1999);
     } else {
       createCampusEnvironment(this, (tile) => this.tileToScreen(tile));
     }
