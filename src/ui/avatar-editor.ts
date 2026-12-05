@@ -23,7 +23,7 @@ export function renderAvatarEditor(palette: AvatarPalette): string {
   }).join('');
 
   const selectedPreset = AVATAR_PRESETS.find((preset) => preset.value === palette.hairStyle)
-    ?? AVATAR_PRESETS[2];
+    ?? AVATAR_PRESETS[2]!;
 
   return '<div class="avatar-editor">'
     + '<div class="avatar-editor-preview">'
