@@ -131,6 +131,7 @@ export class CampusScene extends Phaser.Scene {
   }
 
   preload(): void {
+    this.load.image('campus-plaza', '/assets/world/campus-plaza.svg');
     this.load.image('campus-art-pack', '/assets/world/campus-art-pack.webp');
   }
 
@@ -138,21 +139,31 @@ export class CampusScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#1b1026');
     this.origin = { x: this.scale.width / 2, y: 300 };
 
-    if (this.textures.exists('campus-art-pack')) {
+    const hasAvatarAtlas = this.textures.exists('campus-art-pack');
+    if (hasAvatarAtlas) {
       const art = this.textures.get('campus-art-pack');
       if (!art.has('campus-background')) {
-        // A arte original ocupa os 640x360 pixels à esquerda do atlas.
+        // O atlas mantém os sprites de avatar usados pelos personagens.
         art.add('campus-background', 0, 0, 0, 640, 360);
         art.add('avatar-curly', 0, 640, 0, 72, 160);
         art.add('avatar-bun', 0, 712, 0, 72, 160);
         art.add('avatar-headphones', 0, 784, 0, 72, 160);
         art.add('avatar-cap', 0, 856, 0, 72, 160);
       }
+    }
+
+    if (this.textures.exists('campus-plaza')) {
+      // Cenário principal oficial: pátio isométrico em pixel art.
+      this.add.image(0, 0, 'campus-plaza')
+        .setOrigin(0, 0)
+        .setDisplaySize(this.scale.width, this.scale.height)
+        .setDepth(-2000);
+    } else if (hasAvatarAtlas) {
+      // Fallback para a arte anterior, mantendo o protótipo jogável.
       this.add.image(0, 0, 'campus-art-pack', 'campus-background')
         .setOrigin(0, 0)
         .setDisplaySize(this.scale.width, this.scale.height)
         .setDepth(-2000);
-      // Identificação da instituição sobre a placa magenta vazia da arte original.
       this.add.text(this.scale.width * 0.59, this.scale.height * 0.255, 'Afya', {
         fontFamily: 'Georgia, serif',
         fontSize: '36px',
@@ -180,7 +191,7 @@ export class CampusScene extends Phaser.Scene {
       fontSize: '11px',
       fontStyle: 'bold',
       color: '#ffffff',
-      backgroundColor: '#8b0047',
+      backgroundColor: '#D7006E',
       padding: { x: 10, y: 7 },
       stroke: '#1b1026',
       strokeThickness: 3
@@ -293,24 +304,38 @@ export class CampusScene extends Phaser.Scene {
   ): Phaser.GameObjects.Container {
     const position = this.tileToScreen(tile);
     const character = this.add.container(position.x, position.y).setDepth(position.y + 45);
-    const shadow = this.add.ellipse(0, 5, 42, 12, 0x1b1026, 0.24);
+    const selectionRing = isPlayer
+      ? this.add.ellipse(0, 5, 56, 18, 0xd7006e, 0.12).setStrokeStyle(2, 0xff4da6, 0.78)
+      : null;
+    const shadow = this.add.ellipse(0, 5, 42, 12, 0x1a1025, 0.3);
     const body = this.add.container(0, 0);
     const spriteFrame = avatarFrameForPalette(palette);
     const sprite = this.add.image(0, 0, 'campus-art-pack', spriteFrame)
       .setOrigin(0.5, 1)
       .setDisplaySize(72, 160);
     body.add(sprite);
-    character.add([shadow, body]);
+    character.add(selectionRing ? [selectionRing, shadow, body] : [shadow, body]);
+    if (selectionRing) {
+      this.tweens.add({
+        targets: selectionRing,
+        alpha: { from: 0.38, to: 0.82 },
+        scaleX: { from: 0.94, to: 1.08 },
+        duration: 1050,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.inOut'
+      });
+    }
     this.characterParts.set(character, { body });
 
     const nameTag = this.add.text(0, -171, name, {
       fontFamily: 'Montserrat, sans-serif',
-      fontSize: '10px',
+      fontSize: '9px',
       fontStyle: 'bold',
       color: '#ffffff',
-      backgroundColor: isPlayer ? '#d5006d' : '#241326',
-      padding: { x: 8, y: 5 },
-      letterSpacing: 0.7
+      backgroundColor: isPlayer ? '#D7006E' : '#1A1025',
+      padding: { x: 8, y: 4 },
+      letterSpacing: 0.9
     }).setOrigin(0.5).setStroke('#f3f3f3', 1);
     character.add(nameTag);
 
