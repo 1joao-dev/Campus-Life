@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { isWalkableTile, PLAYER_START } from '../world/campus-layout';
 import { CAMPUS_BENCHES, createCampusEnvironment } from './CampusEnvironment';
+import { createPixelAvatar } from './PixelAvatar';
 import type { CampusPlayer } from '../world/campus-player';
 import { findPath } from '../world/pathfinding';
 import {
@@ -93,16 +94,6 @@ const STUDENTS: Student[] = [
   }
 ];
 
-function avatarFrameForPalette(palette: CharacterPalette): string {
-  switch (palette.hairStyle) {
-    case 'curly': return 'avatar-curly';
-    case 'bun': return 'avatar-bun';
-    case 'cap': return 'avatar-cap';
-    case 'long': return 'avatar-bun';
-    case 'short': return 'avatar-headphones';
-  }
-}
-
 export class CampusScene extends Phaser.Scene {
   private origin: ScreenPoint = { x: 640, y: 300 };
   private playerTile: GridPoint = { ...PLAYER_START };
@@ -141,12 +132,8 @@ export class CampusScene extends Phaser.Scene {
     if (this.textures.exists('campus-art-pack')) {
       const art = this.textures.get('campus-art-pack');
       if (!art.has('campus-background')) {
-        // A arte original ocupa os 640x360 pixels à esquerda do atlas.
+        // A ilustração do campus é opcional; os avatares são desenhados pelo próprio Phaser.
         art.add('campus-background', 0, 0, 0, 640, 360);
-        art.add('avatar-curly', 0, 640, 0, 72, 160);
-        art.add('avatar-bun', 0, 712, 0, 72, 160);
-        art.add('avatar-headphones', 0, 784, 0, 72, 160);
-        art.add('avatar-cap', 0, 856, 0, 72, 160);
       }
       this.add.image(0, 0, 'campus-art-pack', 'campus-background')
         .setOrigin(0, 0)
@@ -200,7 +187,7 @@ export class CampusScene extends Phaser.Scene {
     this.actionHint.setVisible(showHint);
     if (!showHint) return;
     this.actionHint.setText(this.isSeated ? 'E  ·  LEVANTAR' : 'E  ·  SENTAR');
-    this.actionHint.setPosition(this.player.x, this.player.y - 178);
+    this.actionHint.setPosition(this.player.x, this.player.y - 128);
     this.actionHint.setDepth(this.player.depth + 1000);
   }
 
@@ -295,15 +282,11 @@ export class CampusScene extends Phaser.Scene {
     const character = this.add.container(position.x, position.y).setDepth(position.y + 45);
     const shadow = this.add.ellipse(0, 5, 42, 12, 0x1b1026, 0.24);
     const body = this.add.container(0, 0);
-    const spriteFrame = avatarFrameForPalette(palette);
-    const sprite = this.add.image(0, 0, 'campus-art-pack', spriteFrame)
-      .setOrigin(0.5, 1)
-      .setDisplaySize(72, 160);
-    body.add(sprite);
+    body.add(createPixelAvatar(this, palette));
     character.add([shadow, body]);
     this.characterParts.set(character, { body });
 
-    const nameTag = this.add.text(0, -171, name, {
+    const nameTag = this.add.text(0, -116, name, {
       fontFamily: 'Montserrat, sans-serif',
       fontSize: '10px',
       fontStyle: 'bold',
@@ -325,7 +308,7 @@ export class CampusScene extends Phaser.Scene {
     });
 
     if (bubble) {
-      const bubbleContainer = this.add.container(58, -204);
+      const bubbleContainer = this.add.container(58, -151);
       const bubbleWidth = Math.max(112, bubble.length * 7 + 30);
       const bubbleShape = this.add.rectangle(0, 0, bubbleWidth, 31, 0xfff8ed)
         .setStrokeStyle(2, 0x5a3848, 1);
