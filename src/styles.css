@@ -1017,3 +1017,498 @@ body.in-game .game-chrome { display: block; }
   .welcome-screen { align-items: start; }
   .welcome-shell { min-height: 700px; }
 }
+
+
+/* Campus Life — login showcase polish, motion and responsive composition */
+.welcome-screen {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: clamp(14px, 2.4vw, 34px);
+  background:
+    radial-gradient(ellipse at 12% 14%, rgba(213,0,109,.28), transparent 38%),
+    radial-gradient(ellipse at 88% 82%, rgba(139,0,71,.32), transparent 42%),
+    radial-gradient(ellipse at 52% 48%, rgba(65,30,75,.24), transparent 62%),
+    #1B1026;
+}
+.welcome-screen::before {
+  animation: welcome-frame-drift 22s ease-in-out infinite alternate;
+}
+.welcome-screen::after {
+  animation: welcome-frame-drift-reverse 26s ease-in-out infinite alternate;
+}
+.welcome-shell {
+  width: min(1480px, 100%);
+  min-height: min(820px, calc(100dvh - 68px));
+  grid-template-columns: minmax(0, 1.42fr) minmax(370px, .72fr);
+  border: 1px solid rgba(255,77,166,.38);
+  border-radius: 24px;
+  background: linear-gradient(135deg, rgba(37,20,45,.98), rgba(20,12,28,.99));
+  box-shadow: 0 38px 110px rgba(0,0,0,.5), 0 0 90px rgba(213,0,109,.1);
+  animation: welcome-shell-enter .85s cubic-bezier(.2,.75,.25,1) both;
+}
+.welcome-story {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  justify-content: flex-start;
+  overflow: hidden;
+  padding: clamp(30px, 4vw, 62px);
+  background: linear-gradient(145deg, rgba(42,20,48,.96), rgba(27,16,38,.9) 60%, rgba(27,16,38,.72));
+}
+.welcome-story::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(27,16,38,.14) 0%, rgba(27,16,38,.12) 44%, rgba(27,16,38,.72) 100%),
+    linear-gradient(90deg, rgba(27,16,38,.24), transparent 72%);
+  content: '';
+  pointer-events: none;
+}
+.welcome-story::after {
+  position: absolute;
+  z-index: 1;
+  right: -150px;
+  bottom: -170px;
+  width: 430px;
+  height: 430px;
+  border: 1px solid rgba(255,77,166,.13);
+  border-radius: 50%;
+  box-shadow: 0 0 0 22px rgba(213,0,109,.025), 0 0 0 48px rgba(213,0,109,.018);
+  content: '';
+  pointer-events: none;
+  animation: welcome-orbit 34s linear infinite;
+}
+.welcome-campus-art {
+  position: absolute;
+  z-index: 0;
+  right: -2%;
+  bottom: -2%;
+  width: 104%;
+  height: 70%;
+  object-fit: cover;
+  object-position: center bottom;
+  opacity: .48;
+  filter: saturate(1.12) contrast(1.05);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,.18) 16%, #000 48%);
+  pointer-events: none;
+  animation: campus-art-float 26s ease-in-out infinite alternate;
+}
+.welcome-story > :not(.welcome-campus-art) {
+  position: relative;
+  z-index: 2;
+}
+.welcome-brand {
+  align-items: flex-start;
+  gap: 9px;
+  margin-bottom: 20px;
+  animation: welcome-reveal .7s .08s both;
+}
+.welcome-brand img {
+  width: min(285px, 70%);
+  filter: drop-shadow(0 8px 22px rgba(0,0,0,.42));
+}
+.welcome-brand span {
+  color: #F3F3F3;
+  font-size: 8px;
+  letter-spacing: .24em;
+}
+.welcome-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  margin: 0 0 17px;
+  color: #F5A6CC;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .17em;
+  animation: welcome-reveal .7s .16s both;
+}
+.welcome-kicker-dot,
+.login-demo-dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #FF4DA6;
+  box-shadow: 0 0 0 4px rgba(255,77,166,.12), 0 0 15px rgba(255,77,166,.7);
+}
+.welcome-kicker-dot::after,
+.login-demo-dot::after {
+  position: absolute;
+  inset: -4px;
+  border: 1px solid rgba(255,77,166,.55);
+  border-radius: 50%;
+  content: '';
+  animation: welcome-dot-wave 2.2s ease-out infinite;
+}
+.welcome-eyebrow {
+  margin: 0 0 11px;
+  color: #FF75B7;
+  font-size: 8px;
+  letter-spacing: .2em;
+  animation: welcome-reveal .7s .22s both;
+}
+.welcome-story h1 {
+  max-width: 660px;
+  margin: 0;
+  font-size: clamp(40px, 4.3vw, 62px);
+  line-height: 1.04;
+  letter-spacing: -.06em;
+  text-shadow: 0 5px 24px rgba(10,4,16,.55);
+  animation: welcome-reveal .75s .28s both;
+}
+.welcome-story h1 span {
+  color: #FF4DA6;
+  text-shadow: 0 0 28px rgba(213,0,109,.22);
+}
+.welcome-description {
+  max-width: 570px;
+  margin: 16px 0 24px;
+  color: #E1D9E5;
+  font-size: 12px;
+  line-height: 1.75;
+  text-shadow: 0 2px 12px rgba(12,5,18,.6);
+  animation: welcome-reveal .75s .36s both;
+}
+.feature-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  max-width: 720px;
+  animation: welcome-reveal .75s .44s both;
+}
+.feature-item {
+  min-height: 66px;
+  grid-template-columns: 32px minmax(0,1fr);
+  padding: 10px 11px;
+  border: 1px solid rgba(243,243,243,.14);
+  border-radius: 10px;
+  background: rgba(27,16,38,.72);
+  backdrop-filter: blur(12px);
+  transition: transform .22s ease, border-color .22s ease, background .22s ease, box-shadow .22s ease;
+}
+.feature-item:nth-child(2) { animation-delay: .5s; }
+.feature-item:nth-child(3) { animation-delay: .56s; }
+.feature-item:nth-child(4) { animation-delay: .62s; }
+.feature-item:nth-child(5) { animation-delay: .68s; }
+.feature-item:nth-child(6) { animation-delay: .74s; }
+.feature-item:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255,77,166,.42);
+  background: rgba(56,23,53,.86);
+  box-shadow: 0 10px 26px rgba(0,0,0,.18);
+}
+.feature-item > span {
+  background: rgba(213,0,109,.22);
+  color: #FF70B4;
+}
+.feature-item strong { font-size: 9px; }
+.feature-item small { font-size: 7px; }
+.welcome-footer {
+  margin-top: auto;
+  padding-top: 24px;
+  color: #C9C0CF;
+  font-size: 7px;
+  animation: welcome-reveal .75s .55s both;
+}
+.footer-mark {
+  width: 28px;
+  height: 2px;
+  background: #FF4DA6;
+  box-shadow: 9px 0 0 rgba(255,77,166,.32), 0 0 12px rgba(255,77,166,.55);
+}
+.login-panel {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  justify-content: center;
+  overflow: hidden;
+  padding: clamp(30px, 3.5vw, 54px);
+  border-left: 1px solid rgba(255,77,166,.22);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(213,0,109,.2), transparent 48%),
+    linear-gradient(160deg, #26162F 0%, #1B1026 62%, #170D20 100%);
+}
+.login-panel::before {
+  position: absolute;
+  z-index: -1;
+  top: -190px;
+  left: 50%;
+  width: 380px;
+  height: 380px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(255,77,166,.1);
+  border-radius: 50%;
+  box-shadow: 0 0 0 24px rgba(213,0,109,.025), 0 0 0 52px rgba(213,0,109,.018);
+  content: '';
+  animation: welcome-orbit 38s linear infinite;
+}
+.login-demo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  align-self: flex-start;
+  margin: 0 0 25px;
+  padding: 8px 11px;
+  border: 1px solid rgba(255,77,166,.24);
+  border-radius: 999px;
+  background: rgba(213,0,109,.08);
+  color: #E9DDEB;
+  font-size: 7px;
+  font-weight: 900;
+  letter-spacing: .11em;
+  animation: welcome-reveal .7s .12s both;
+}
+.login-demo-dot {
+  width: 6px;
+  height: 6px;
+  flex-basis: 6px;
+}
+.login-panel-top {
+  margin-bottom: 25px;
+  animation: welcome-reveal .7s .2s both;
+}
+.login-icon {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  border: 1px solid rgba(255,255,255,.72);
+  border-radius: 17px;
+  background: linear-gradient(145deg, #F04498, #D5006D 48%, #8B0047);
+  box-shadow: 0 12px 30px rgba(213,0,109,.3), inset 0 0 0 3px rgba(255,255,255,.09);
+  animation: login-emblem-float 4.5s ease-in-out infinite;
+}
+.login-icon::after {
+  position: absolute;
+  inset: -7px;
+  border: 1px solid rgba(255,77,166,.25);
+  border-radius: 21px;
+  content: '';
+  animation: login-emblem-ring 3.2s ease-in-out infinite;
+}
+.login-icon img { width: 45px; height: 45px; }
+.login-eyebrow { color: #FF79B9; }
+.login-campus-label { color: #C9C0CF; }
+.login-panel h2 {
+  font-size: clamp(24px, 2.2vw, 31px);
+  line-height: 1.13;
+  animation: welcome-reveal .7s .28s both;
+}
+.login-panel h2 span { color: #FF4DA6; }
+.login-description {
+  margin: 12px 0 25px;
+  color: #C9C0CF;
+  font-size: 11px;
+  line-height: 1.7;
+  animation: welcome-reveal .7s .34s both;
+}
+.institutional-login-form {
+  gap: 10px;
+  animation: welcome-reveal .7s .4s both;
+}
+.login-panel .field-wrap {
+  height: 50px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  background: rgba(255,255,255,.055);
+}
+.login-panel .field-wrap:focus-within {
+  border-color: #FF4DA6;
+  box-shadow: 0 0 0 3px rgba(213,0,109,.15), 0 0 22px rgba(213,0,109,.08);
+}
+.login-panel .enter-button {
+  min-height: 51px;
+  margin-top: 7px;
+  border-radius: 10px;
+  background: linear-gradient(105deg, #8B0047 0%, #D5006D 52%, #F04498 100%);
+  background-size: 200% 100%;
+  box-shadow: 0 10px 28px rgba(213,0,109,.25);
+  animation: login-gradient-shift 7s ease-in-out infinite;
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+.login-panel .enter-button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow: 0 15px 34px rgba(213,0,109,.34);
+}
+.login-outline-button {
+  min-height: 46px;
+  border-radius: 10px;
+}
+.login-footnote {
+  margin-top: 21px;
+  padding-top: 16px;
+  border-top-color: rgba(243,243,243,.1);
+}
+.login-footnote p {
+  color: #A99EAF;
+  font-size: 8px;
+  line-height: 1.65;
+}
+.auth-notice {
+  color: #C9C0CF;
+  font-size: 8px;
+  line-height: 1.6;
+}
+.welcome-status {
+  margin-top: 16px;
+  color: #8F8298;
+  letter-spacing: .18em;
+}
+
+@keyframes welcome-shell-enter {
+  from { opacity: 0; transform: translateY(18px) scale(.985); filter: blur(5px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+@keyframes welcome-reveal {
+  from { opacity: 0; transform: translateY(13px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes campus-art-float {
+  from { transform: scale(1.015) translate3d(0,0,0); }
+  to { transform: scale(1.065) translate3d(-1.2%, -1%, 0); }
+}
+@keyframes welcome-frame-drift {
+  from { transform: rotate(45deg) translate3d(-10px,-7px,0); opacity: .55; }
+  to { transform: rotate(51deg) translate3d(15px,13px,0); opacity: 1; }
+}
+@keyframes welcome-frame-drift-reverse {
+  from { transform: rotate(45deg) translate3d(12px,8px,0); opacity: .5; }
+  to { transform: rotate(39deg) translate3d(-12px,-14px,0); opacity: .9; }
+}
+@keyframes welcome-orbit {
+  to { transform: rotate(360deg); }
+}
+@keyframes welcome-dot-wave {
+  0% { transform: scale(.75); opacity: .85; }
+  100% { transform: scale(2.8); opacity: 0; }
+}
+@keyframes login-emblem-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes login-emblem-ring {
+  0%, 100% { transform: scale(.96); opacity: .45; }
+  50% { transform: scale(1.08); opacity: .95; }
+}
+@keyframes login-gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@media (max-width: 1100px) and (min-width: 681px) {
+  .welcome-shell {
+    grid-template-columns: minmax(0,1.12fr) minmax(340px,.88fr);
+  }
+  .welcome-story { padding: 30px; }
+  .welcome-brand img { width: 235px; }
+  .welcome-story h1 { font-size: clamp(37px,4.5vw,50px); }
+  .feature-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .login-panel { padding: 30px; }
+}
+@media (max-width: 680px) {
+  .welcome-screen {
+    display: block;
+    padding: max(9px, env(safe-area-inset-top)) 9px max(12px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .welcome-shell {
+    width: min(560px,100%);
+    min-height: 0;
+    margin: 0 auto;
+    grid-template-columns: minmax(0,1fr);
+    border-radius: 17px;
+  }
+  .welcome-story {
+    min-height: 490px;
+    padding: 25px 22px 23px;
+  }
+  .welcome-campus-art {
+    right: -9%;
+    bottom: -1%;
+    width: 118%;
+    height: 62%;
+    opacity: .36;
+    object-position: center bottom;
+  }
+  .welcome-brand { margin-bottom: 17px; }
+  .welcome-brand img { width: 205px; }
+  .welcome-brand span { font-size: 7px; }
+  .welcome-kicker {
+    margin-bottom: 13px;
+    font-size: 7px;
+    letter-spacing: .12em;
+  }
+  .welcome-eyebrow { font-size: 7px; }
+  .welcome-story h1 { font-size: clamp(34px,8.7vw,43px); }
+  .welcome-description {
+    max-width: 430px;
+    margin: 12px 0 18px;
+    font-size: 10px;
+  }
+  .feature-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+  .feature-item { min-height: 56px; padding: 7px 8px; }
+  .feature-item strong { font-size: 8px; }
+  .feature-item small { font-size: 7px; }
+  .welcome-footer { margin-top: 20px; padding-top: 8px; font-size: 6px; }
+  .login-panel {
+    min-height: 0;
+    padding: 27px 23px 26px;
+    border-top: 1px solid rgba(255,77,166,.22);
+    border-left: 0;
+  }
+  .login-demo-chip { margin-bottom: 20px; font-size: 6px; }
+  .login-panel-top { margin-bottom: 19px; }
+  .login-icon { width: 54px; height: 54px; flex-basis: 54px; }
+  .login-icon img { width: 39px; height: 39px; }
+  .login-panel h2 { font-size: 23px; }
+  .login-description { margin: 9px 0 20px; }
+  .login-panel .field-wrap { height: 48px; }
+  .login-footnote { margin-top: 18px; }
+}
+@media (max-width: 390px) {
+  .welcome-story { padding-inline: 18px; }
+  .welcome-brand img { width: 185px; }
+  .welcome-story h1 { font-size: 33px; }
+  .feature-item { grid-template-columns: 24px minmax(0,1fr); column-gap: 6px; }
+  .feature-item > span { width: 23px; height: 23px; }
+  .feature-item strong { font-size: 7px; }
+  .feature-item small { font-size: 6px; }
+  .login-panel { padding-inline: 18px; }
+}
+@media (max-height: 760px) and (min-width: 681px) {
+  .welcome-screen { align-items: start; }
+  .welcome-shell { min-height: 740px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-screen::before,
+  .welcome-screen::after,
+  .welcome-shell,
+  .welcome-story::after,
+  .welcome-campus-art,
+  .welcome-brand,
+  .welcome-kicker,
+  .welcome-eyebrow,
+  .welcome-story h1,
+  .welcome-description,
+  .feature-grid,
+  .welcome-footer,
+  .login-demo-chip,
+  .login-panel-top,
+  .login-icon,
+  .login-icon::after,
+  .login-panel h2,
+  .institutional-login-form,
+  .login-panel .enter-button {
+    animation: none !important;
+    transition: none !important;
+  }
+}
