@@ -9,7 +9,12 @@ import './realtime/realtime.css';
 
 const gameRoot = document.querySelector<HTMLElement>('#game-root');
 const welcomeScreen = document.querySelector<HTMLElement>('#welcome-screen');
-const entryForm = document.querySelector<HTMLFormElement>('#entry-form');
+const entryForm = document.querySelector<HTMLFormElement>('#guest-entry-form');
+const institutionalLoginForm = document.querySelector<HTMLFormElement>('#institutional-login-form');
+const authNotice = document.querySelector<HTMLElement>('#auth-notice');
+const guestAccessToggle = document.querySelector<HTMLButtonElement>('#guest-access-toggle');
+const forgotPasswordButton = document.querySelector<HTMLButtonElement>('#forgot-password');
+const createAccountButton = document.querySelector<HTMLButtonElement>('#create-account');
 const enterButton = document.querySelector<HTMLButtonElement>('#enter-campus');
 const welcomeStatus = document.querySelector<HTMLElement>('#welcome-status');
 const studentNameInput = document.querySelector<HTMLInputElement>('#student-name');
@@ -59,6 +64,37 @@ function showAvatarEditor(message = 'As mudanças são salvas automaticamente ne
   const status = content.querySelector<HTMLElement>('#avatar-save-status');
   if (status) status.textContent = message;
 }
+
+institutionalLoginForm?.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (authNotice) {
+    authNotice.textContent = 'O login institucional ainda não está conectado. Use “Entrar como visitante” para testar o protótipo.';
+  }
+});
+
+forgotPasswordButton?.addEventListener('click', () => {
+  if (authNotice) {
+    authNotice.textContent = 'A recuperação de senha será habilitada junto com a autenticação institucional.';
+  }
+});
+
+createAccountButton?.addEventListener('click', () => {
+  if (authNotice) {
+    authNotice.textContent = 'A criação de contas será liberada após a validação do acesso institucional com a Afya.';
+  }
+});
+
+guestAccessToggle?.addEventListener('click', () => {
+  const guestForm = document.querySelector<HTMLFormElement>('#guest-entry-form');
+  if (!guestForm) return;
+  guestForm.hidden = !guestForm.hidden;
+  guestAccessToggle.setAttribute('aria-expanded', String(!guestForm.hidden));
+  guestAccessToggle.textContent = guestForm.hidden ? 'Entrar como visitante' : 'Fechar acesso visitante';
+  if (!guestForm.hidden) {
+    document.querySelector<HTMLInputElement>('#student-name')?.focus();
+    if (authNotice) authNotice.textContent = 'Modo visitante: escolha um nome para entrar na demonstração.';
+  }
+});
 
 entryForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
