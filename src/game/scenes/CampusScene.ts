@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { CAMPUS_GRID, isWalkableTile, PLAYER_START } from '../world/campus-layout';
+import { isWalkableTile, PLAYER_START } from '../world/campus-layout';
 import { CAMPUS_BENCHES, createCampusEnvironment } from './CampusEnvironment';
 import type { CampusPlayer } from '../world/campus-player';
 import { findPath } from '../world/pathfinding';
@@ -19,7 +19,6 @@ import {
 
 const TILE_WIDTH = 56.1;
 const TILE_HEIGHT = 28.7;
-const HALF_TILE_WIDTH = TILE_WIDTH / 2;
 
 type CharacterPalette = AvatarPalette;
 
