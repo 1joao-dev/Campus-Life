@@ -550,7 +550,7 @@ body.in-game .game-chrome { display: block; }
     border-radius: 14px;
   }
   .welcome-story { min-height: 540px; padding: 22px 19px 18px; }
-  .welcome-campus-art { height: 56%; opacity: .76; object-position: center 55%; }
+  .welcome-campus-art { height: 56%; opacity: .82; object-fit: contain; object-position: left bottom; }
   .welcome-brand { margin-bottom: 20px; }
   .welcome-brand img { width: 205px; }
   .welcome-story h1 { font-size: 35px; }
