@@ -1,68 +1,64 @@
-import { normalizeAvatarPalette, type AvatarPalette } from '../game/world/avatar';
+import { drawAvatarCanvas } from '../game/art/avatar-art';
+import {
+  ACCESSORY_OPTIONS, AVATAR_COLOR_OPTIONS, HAIR_STYLE_OPTIONS, SHIRT_STYLE_OPTIONS,
+  normalizeAvatarPalette, type AvatarColorKey, type AvatarPalette
+} from '../game/world/avatar';
 
-const AVATAR_PRESETS: {
-  value: AvatarPalette['hairStyle'];
-  label: string;
-  description: string;
-  artClass: string;
-}[] = [
-  { value: 'curly', label: 'Cacheado', description: 'Jaqueta clara e mochila', artClass: 'avatar-art-curly' },
-  { value: 'bun', label: 'Coque', description: 'Visual Afya e óculos', artClass: 'avatar-art-bun' },
-  { value: 'short', label: 'Fones', description: 'Moletom e headphones', artClass: 'avatar-art-headphones' },
-  { value: 'cap', label: 'Boné', description: 'Boné magenta e mochila', artClass: 'avatar-art-cap' }
+const COLOR_LABELS: { key: AvatarColorKey; label: string }[] = [
+  { key: 'skin', label: 'Tom de pele' }, { key: 'hair', label: 'Cor do cabelo' },
+  { key: 'shirt', label: 'Cor da roupa' }, { key: 'pants', label: 'Calça' },
+  { key: 'accent', label: 'Detalhes' }
 ];
 
-export function renderAvatarEditor(palette: AvatarPalette): string {
-  const presets = AVATAR_PRESETS.map((preset) => {
-    const selected = palette.hairStyle === preset.value;
-    return '<button class="avatar-preset-button' + (selected ? ' is-active' : '') + '" type="button"'
-      + ' data-avatar-preset="' + preset.value + '" aria-pressed="' + selected + '">'
-      + '<span class="avatar-preset-art ' + preset.artClass + '" aria-hidden="true"></span>'
-      + '<span class="avatar-preset-copy"><strong>' + preset.label + '</strong><small>' + preset.description + '</small></span>'
-      + '</button>';
-  }).join('');
-
-  const selectedPreset = AVATAR_PRESETS.find((preset) => preset.value === palette.hairStyle)
-    ?? AVATAR_PRESETS[2]!;
-
-  return '<div class="avatar-editor">'
-    + '<div class="avatar-editor-preview">'
-    + '<span class="avatar-preview-art ' + selectedPreset.artClass + '" aria-hidden="true"></span>'
-    + '<div><strong>Seu personagem</strong><small>Personagens oficiais da identidade Campus Life</small></div>'
-    + '</div>'
-    + '<section class="avatar-field"><h3>Escolha seu personagem</h3>'
-    + '<div class="avatar-preset-grid">' + presets + '</div></section>'
-    + '<button class="avatar-reset-button" type="button" data-avatar-reset>Restaurar aparência padrão</button>'
-    + '<p class="avatar-save-status" id="avatar-save-status" aria-live="polite">Sua escolha é salva automaticamente neste navegador.</p>'
-    + '</div>';
+function preview(palette: AvatarPalette): string {
+  return drawAvatarCanvas(palette).toDataURL('image/png');
 }
 
-export function bindAvatarEditor(
-  root: HTMLElement,
-  initialPalette: AvatarPalette,
-  onChange: (palette: AvatarPalette) => void,
-  onReset: () => void
-): void {
-  let current = { ...initialPalette };
+function selectField(key: keyof AvatarPalette, label: string, options: readonly { value: string; label: string }[], current: string): string {
+  return `<label class="avatar-select-field">${label}<select data-avatar-option="${key}">${options.map(option =>
+    `<option value="${option.value}"${option.value === current ? ' selected' : ''}>${option.label}</option>`).join('')}</select></label>`;
+}
 
-  root.querySelectorAll<HTMLButtonElement>('[data-avatar-preset]').forEach((button) => {
+export function renderAvatarEditor(palette: AvatarPalette): string {
+  return '<div class="avatar-editor">'
+    + `<div class="avatar-editor-preview"><img class="avatar-preview-art" src="${preview(palette)}" alt="Prévia do seu avatar"><div><strong>Seu personagem</strong><small>Personalize seu estudante do Campus Life</small></div></div>`
+    + '<section class="avatar-field"><h3>Estilo</h3><div class="avatar-selects">'
+    + selectField('hairStyle', 'Penteado', HAIR_STYLE_OPTIONS, palette.hairStyle)
+    + selectField('shirtStyle', 'Roupa', SHIRT_STYLE_OPTIONS, palette.shirtStyle)
+    + selectField('accessory', 'Acessório', ACCESSORY_OPTIONS, palette.accessory)
+    + '</div></section>'
+    + COLOR_LABELS.map(({ key, label }) => `<section class="avatar-field"><h3>${label}</h3><div class="avatar-swatches">${AVATAR_COLOR_OPTIONS[key].map(option => `<button type="button" class="avatar-swatch${palette[key] === option.value ? ' is-active' : ''}" style="--swatch:#${option.value.toString(16).padStart(6, '0')}" data-avatar-color="${key}" data-color-value="${option.value}" aria-label="${label}: ${option.label}" title="${option.label}" aria-pressed="${palette[key] === option.value}"></button>`).join('')}</div></section>`).join('')
+    + '<button class="avatar-reset-button" type="button" data-avatar-reset>Restaurar aparência padrão</button>'
+    + '<p class="avatar-save-status" id="avatar-save-status" aria-live="polite">Sua escolha é salva automaticamente neste navegador.</p></div>';
+}
+
+export function bindAvatarEditor(root: HTMLElement, initialPalette: AvatarPalette, onChange: (palette: AvatarPalette) => void, onReset: () => void): void {
+  let current = { ...initialPalette };
+  const apply = (candidate: AvatarPalette): void => {
+    current = normalizeAvatarPalette(candidate);
+    const image = root.querySelector<HTMLImageElement>('.avatar-preview-art');
+    if (image) image.src = preview(current);
+    root.querySelectorAll<HTMLButtonElement>('[data-avatar-color]').forEach(button => {
+      const key = button.dataset.avatarColor as AvatarColorKey;
+      const selected = current[key] === Number(button.dataset.colorValue);
+      button.classList.toggle('is-active', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+    root.querySelectorAll<HTMLSelectElement>('[data-avatar-option]').forEach(select => {
+      const key = select.dataset.avatarOption as keyof AvatarPalette;
+      select.value = String(current[key]);
+    });
+    onChange(current);
+  };
+  root.querySelectorAll<HTMLButtonElement>('[data-avatar-color]').forEach(button => {
     button.addEventListener('click', () => {
-      const value = button.dataset.avatarPreset as AvatarPalette['hairStyle'] | undefined;
-      if (!value || !AVATAR_PRESETS.some((preset) => preset.value === value)) return;
-      current = normalizeAvatarPalette({ ...current, hairStyle: value });
-      root.querySelectorAll<HTMLButtonElement>('[data-avatar-preset]').forEach((presetButton) => {
-        const selected = presetButton.dataset.avatarPreset === value;
-        presetButton.classList.toggle('is-active', selected);
-        presetButton.setAttribute('aria-pressed', String(selected));
-      });
-      const selectedPreset = AVATAR_PRESETS.find((preset) => preset.value === value);
-      const preview = root.querySelector<HTMLElement>('.avatar-preview-art');
-      if (preview && selectedPreset) {
-        preview.className = 'avatar-preview-art ' + selectedPreset.artClass;
-      }
-      onChange(current);
+      const key = button.dataset.avatarColor as AvatarColorKey;
+      if (!Object.hasOwn(AVATAR_COLOR_OPTIONS, key)) return;
+      apply({ ...current, [key]: Number(button.dataset.colorValue) });
     });
   });
-
+  root.querySelectorAll<HTMLSelectElement>('[data-avatar-option]').forEach(select => {
+    select.addEventListener('change', () => apply({ ...current, [select.dataset.avatarOption!]: select.value }));
+  });
   root.querySelector<HTMLButtonElement>('[data-avatar-reset]')?.addEventListener('click', onReset);
 }

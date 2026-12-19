@@ -18,11 +18,11 @@ export function createCampusGame(
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent,
-    backgroundColor: '#1B1026',
+    backgroundColor: '#3b304a',
     width: 1280,
     height: 720,
     scale: {
-      mode: Phaser.Scale.FIT,
+      mode: Phaser.Scale.RESIZE,
       autoCenter: Phaser.Scale.CENTER_BOTH,
       width: 1280,
       height: 720

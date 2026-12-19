@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
-import { isWalkableTile, PLAYER_START } from '../world/campus-layout';
-import { CAMPUS_BENCHES, createCampusEnvironment } from './CampusEnvironment';
+import { AVATAR_PIXEL_HEIGHT, AVATAR_PIXEL_WIDTH, drawAvatarCanvas, type AvatarPose } from '../art/avatar-art';
+import { CAMPUS_BENCHES, isWalkableTile, PLAYER_START, TILE_WIDTH, TILE_HEIGHT } from '../world/campus-layout';
+import { createCampusEnvironment } from './CampusEnvironment';
 import type { CampusPlayer } from '../world/campus-player';
 import { findPath } from '../world/pathfinding';
 import {
@@ -17,13 +18,17 @@ import {
   type ScreenPoint
 } from '../world/isometric';
 
-const TILE_WIDTH = 56;
-const TILE_HEIGHT = 20;
 
 type CharacterPalette = AvatarPalette;
 
 interface CharacterAnimationParts {
-  body: Phaser.GameObjects.Container;
+  sprite: Phaser.GameObjects.Image;
+  palette: CharacterPalette;
+  facing: AvatarFacing;
+  pose: AvatarPose;
+  walkTimer?: Phaser.Time.TimerEvent;
+  bubble?: Phaser.GameObjects.Container;
+  bubbleTimer?: Phaser.Time.TimerEvent;
 }
 
 interface Student {
@@ -93,18 +98,8 @@ const STUDENTS: Student[] = [
   }
 ];
 
-function avatarFrameForPalette(palette: CharacterPalette): string {
-  switch (palette.hairStyle) {
-    case 'curly': return 'avatar-curly';
-    case 'bun': return 'avatar-bun';
-    case 'cap': return 'avatar-cap';
-    case 'long': return 'avatar-bun';
-    case 'short': return 'avatar-headphones';
-  }
-}
-
 export class CampusScene extends Phaser.Scene {
-  private origin: ScreenPoint = { x: 640, y: 300 };
+  private origin: ScreenPoint = { x: 556, y: 176 };
   private playerTile: GridPoint = { ...PLAYER_START };
   private player!: Phaser.GameObjects.Container;
   private readonly displayName: string;
@@ -118,6 +113,8 @@ export class CampusScene extends Phaser.Scene {
   private isWalking = false;
   private currentFacing: AvatarFacing = 'south';
   private avatarPalette: AvatarPalette;
+  private cameraLevel = 1;
+  private cameraFollowing = false;
 
   constructor(
     displayName: string,
@@ -130,50 +127,18 @@ export class CampusScene extends Phaser.Scene {
     this.avatarPalette = { ...avatarPalette };
   }
 
-  preload(): void {
-    this.load.image('campus-art-pack', '/assets/world/campus-art-pack.webp');
-  }
-
   create(): void {
-    this.cameras.main.setBackgroundColor('#1b1026');
-    this.origin = { x: this.scale.width / 2, y: 300 };
-
-    if (this.textures.exists('campus-art-pack')) {
-      const art = this.textures.get('campus-art-pack');
-      if (!art.has('campus-background')) {
-        // A arte original ocupa os 640x360 pixels à esquerda do atlas.
-        art.add('campus-background', 0, 0, 0, 640, 360);
-        art.add('avatar-curly', 0, 640, 0, 72, 160);
-        art.add('avatar-bun', 0, 712, 0, 72, 160);
-        art.add('avatar-headphones', 0, 784, 0, 72, 160);
-        art.add('avatar-cap', 0, 856, 0, 72, 160);
-      }
-      this.add.image(0, 0, 'campus-art-pack', 'campus-background')
-        .setOrigin(0, 0)
-        .setDisplaySize(this.scale.width, this.scale.height)
-        .setDepth(-2000);
-      // Identificação da instituição sobre a placa magenta vazia da arte original.
-      this.add.text(this.scale.width * 0.59, this.scale.height * 0.255, 'Afya', {
-        fontFamily: 'Georgia, serif',
-        fontSize: '36px',
-        fontStyle: 'italic',
-        color: '#ffffff',
-        stroke: '#8b0047',
-        strokeThickness: 2
-      }).setOrigin(0.5).setDepth(-1999);
-      this.add.text(this.scale.width * 0.59, this.scale.height * 0.296, 'UNINOVAFAPI', {
-        fontFamily: 'Montserrat, sans-serif',
-        fontSize: '11px',
-        fontStyle: 'bold',
-        color: '#ffffff',
-        letterSpacing: 1.8
-      }).setOrigin(0.5).setDepth(-1999);
-    } else {
-      createCampusEnvironment(this, (tile) => this.tileToScreen(tile));
-    }
+    this.cameras.main.setBackgroundColor('#251b36');
+    this.origin = { x: 556, y: 176 };
+    createCampusEnvironment(this, (tile) => this.tileToScreen(tile));
 
     this.createStudents();
     this.createPlayer();
+    this.cameraLevel = this.scale.width < 680 ? 1.75 : 1;
+    this.cameraFollowing = this.cameraLevel > 1;
+    this.updateCamera();
+    this.scale.on('resize', this.updateCamera, this);
+    this.events.once('shutdown', () => this.scale.off('resize', this.updateCamera, this));
 
     this.actionHint = this.add.text(0, 0, '', {
       fontFamily: 'Montserrat, sans-serif',
@@ -190,6 +155,20 @@ export class CampusScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown', this.handleKeyboard, this);
   }
 
+  public changeZoom(delta: number): void {
+    this.cameraLevel = delta === 0 ? 1 : Phaser.Math.Clamp(this.cameraLevel + delta, 1, 3.5);
+    this.cameraFollowing = this.cameraLevel > 1;
+    this.updateCamera();
+  }
+
+  private updateCamera(): void {
+    const zoom = Math.min(this.scale.width / 1280, this.scale.height / 720) * this.cameraLevel;
+    const camera = this.cameras.main;
+    camera.setZoom(zoom);
+    if (this.cameraFollowing && this.player) camera.startFollow(this.player, true, .12, .12, 0, 40);
+    else { camera.stopFollow(); camera.centerOn(640, 360); }
+  }
+
   update(): void {
     const nearbyBench = CAMPUS_BENCHES.some((bench) => {
       const distance = Math.abs(this.playerTile.col - bench.seatTile.col)
@@ -200,7 +179,7 @@ export class CampusScene extends Phaser.Scene {
     this.actionHint.setVisible(showHint);
     if (!showHint) return;
     this.actionHint.setText(this.isSeated ? 'E  ·  LEVANTAR' : 'E  ·  SENTAR');
-    this.actionHint.setPosition(this.player.x, this.player.y - 178);
+    this.actionHint.setPosition(this.player.x, this.player.y - 119);
     this.actionHint.setDepth(this.player.depth + 1000);
   }
 
@@ -230,7 +209,7 @@ export class CampusScene extends Phaser.Scene {
 
     this.tweens.killTweensOf(this.player);
     this.stopWalkAnimation(this.player, false);
-    this.player.destroy();
+    this.destroyCharacter(this.player);
     this.player = this.createCharacter(
       this.playerTile,
       this.displayName.toUpperCase(),
@@ -240,48 +219,56 @@ export class CampusScene extends Phaser.Scene {
     this.setCharacterFacing(this.player, this.currentFacing);
     if (this.isSeated) this.sitDown();
     else this.stopWalkAnimation(this.player);
+    this.updateCamera();
+  }
+
+  private avatarTexture(palette: CharacterPalette, facing: AvatarFacing, pose: AvatarPose): string {
+    const key = 'student:' + Object.values(palette).join(':') + ':' + facing + ':' + pose;
+    if (!this.textures.exists(key)) {
+      this.textures.addCanvas(key, drawAvatarCanvas(palette, facing, pose));
+    }
+    return key;
+  }
+
+  private setPose(parts: CharacterAnimationParts, pose: AvatarPose): void {
+    parts.pose = pose;
+    parts.sprite.setTexture(this.avatarTexture(parts.palette, parts.facing, pose));
   }
 
   private setCharacterFacing(character: Phaser.GameObjects.Container, facing: AvatarFacing): void {
     const parts = this.characterParts.get(character);
-    if (!parts) return;
-    parts.body.setScale(facing === 'west' ? -1 : 1, 1).setAngle(0);
+    if (!parts || parts.facing === facing) return;
+    parts.facing = facing;
+    this.setPose(parts, parts.pose);
   }
 
   private startWalkAnimation(character: Phaser.GameObjects.Container, facing: AvatarFacing): void {
     const parts = this.characterParts.get(character);
     if (!parts) return;
     this.setCharacterFacing(character, facing);
-    this.tweens.killTweensOf(parts.body);
-    parts.body.setY(0).setAngle(0);
-    this.tweens.add({
-      targets: parts.body,
-      y: -5,
-      angle: 2,
-      duration: 105,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.inOut'
-    });
+    parts.walkTimer?.remove(false);
+    this.setPose(parts, 'stride-a');
+    parts.walkTimer = this.time.addEvent({ delay: 115, loop: true, callback: () => {
+      this.setPose(parts, parts.pose === 'stride-a' ? 'stride-b' : 'stride-a');
+    } });
     if (character === this.player) this.isWalking = true;
   }
 
   private stopWalkAnimation(character: Phaser.GameObjects.Container, idle = true): void {
     const parts = this.characterParts.get(character);
     if (!parts) return;
-    this.tweens.killTweensOf(parts.body);
-    parts.body.setY(0).setAngle(0);
-    if (idle) {
-      this.tweens.add({
-        targets: parts.body,
-        y: -1.5,
-        duration: 720 + (character === this.player ? this.displayName.length * 19 : 0),
-        yoyo: true,
-        repeat: -1,
-        ease: 'Sine.inOut'
-      });
-    }
+    parts.walkTimer?.remove(false);
+    parts.walkTimer = undefined;
+    if (idle || parts.pose !== 'idle') this.setPose(parts, 'idle');
     if (character === this.player) this.isWalking = false;
+  }
+
+  private destroyCharacter(character: Phaser.GameObjects.Container): void {
+    const parts = this.characterParts.get(character);
+    parts?.walkTimer?.remove(false);
+    parts?.bubbleTimer?.remove(false);
+    this.characterParts.delete(character);
+    character.destroy();
   }
 
   private createCharacter(
@@ -292,61 +279,48 @@ export class CampusScene extends Phaser.Scene {
     bubble?: string
   ): Phaser.GameObjects.Container {
     const position = this.tileToScreen(tile);
-    const character = this.add.container(position.x, position.y).setDepth(position.y + 45);
-    const shadow = this.add.ellipse(0, 5, 42, 12, 0x1b1026, 0.24);
-    const body = this.add.container(0, 0);
-    const spriteFrame = avatarFrameForPalette(palette);
-    const sprite = this.add.image(0, 0, 'campus-art-pack', spriteFrame)
-      .setOrigin(0.5, 1)
-      .setDisplaySize(72, 160);
-    body.add(sprite);
-    character.add([shadow, body]);
-    this.characterParts.set(character, { body });
-
-    const nameTag = this.add.text(0, -171, name, {
-      fontFamily: 'Montserrat, sans-serif',
-      fontSize: '10px',
-      fontStyle: 'bold',
-      color: '#ffffff',
-      backgroundColor: isPlayer ? '#d5006d' : '#241326',
-      padding: { x: 8, y: 5 },
-      letterSpacing: 0.7
-    }).setOrigin(0.5).setStroke('#f3f3f3', 1);
+    const character = this.add.container(position.x, position.y).setDepth(position.y + 3);
+    const shadow = this.add.ellipse(0, 1, 32, 13, 0x2c383b, 0.23);
+    if (isPlayer) character.add(this.add.ellipse(0, 1, 40, 18, 0xffd5e7, 0.4).setStrokeStyle(2, 0xd7006e, 0.95));
+    const facing: AvatarFacing = isPlayer ? this.currentFacing : 'east';
+    const sprite = this.add.image(0, 0, this.avatarTexture(palette, facing, 'idle'))
+      .setOrigin(0.5, 1).setDisplaySize(AVATAR_PIXEL_WIDTH * 2, AVATAR_PIXEL_HEIGHT * 2);
+    character.add([shadow, sprite]);
+    this.characterParts.set(character, { sprite, palette, facing, pose: 'idle' });
+    const nameTag = this.add.text(0, -110, name, {
+      fontFamily: 'Inter, sans-serif', fontSize: '11px', fontStyle: 'bold', color: '#ffffff',
+      backgroundColor: isPlayer ? '#d7006e' : '#382c43', padding: { x: 5, y: 3 }
+    }).setOrigin(0.5);
     character.add(nameTag);
-
-    this.tweens.add({
-      targets: body,
-      y: isPlayer ? -1 : -1.5,
-      duration: 720 + (name.length * 19),
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.inOut',
-      delay: name.length * 23
-    });
-
-    if (bubble) {
-      const bubbleContainer = this.add.container(58, -204);
-      const bubbleWidth = Math.max(112, bubble.length * 7 + 30);
-      const bubbleShape = this.add.rectangle(0, 0, bubbleWidth, 31, 0xfff8ed)
-        .setStrokeStyle(2, 0x5a3848, 1);
-      const bubbleHighlight = this.add.rectangle(0, -12, bubbleWidth - 8, 2, 0xffffff, 0.72);
-      const bubbleText = this.add.text(0, 0, bubble, {
-        fontFamily: 'Inter, sans-serif',
-        fontSize: '10px',
-        fontStyle: 'bold',
-        color: '#382b36'
-      }).setOrigin(0.5);
-      const tail = this.add.graphics();
-      tail.fillStyle(0xfff8ed, 1);
-      tail.fillTriangle(-42, 12, -27, 12, -35, 23);
-      tail.lineStyle(2, 0x5a3848, 1);
-      tail.lineBetween(-42, 12, -35, 23);
-      tail.lineBetween(-35, 23, -27, 12);
-      bubbleContainer.add([bubbleShape, bubbleHighlight, bubbleText, tail]);
-      character.add(bubbleContainer);
-    }
-
+    if (bubble) this.addSpeechBubble(character, bubble, 4200 + name.length * 350);
     return character;
+  }
+
+  private addSpeechBubble(character: Phaser.GameObjects.Container, message: string, duration = 5000): void {
+    const parts = this.characterParts.get(character);
+    if (!parts) return;
+    parts.bubbleTimer?.remove(false);
+    parts.bubble?.destroy();
+    const text = this.add.text(0, 0, message, {
+      fontFamily: 'Inter, sans-serif', fontSize: '12px', fontStyle: 'bold', color: '#342b3d',
+      align: 'center', wordWrap: { width: 162, useAdvancedWrap: true }
+    }).setOrigin(0.5);
+    const w = Math.max(60, text.width + 18);
+    const h = text.height + 16;
+    const bubble = this.add.container(0, -128 - h / 2);
+    const frame = this.add.graphics();
+    frame.fillStyle(0xfffcf1, 1).lineStyle(2, 0x85536b, 1);
+    frame.fillRoundedRect(-w / 2, -h / 2, w, h, 8).strokeRoundedRect(-w / 2, -h / 2, w, h, 8);
+    frame.fillTriangle(-6, h / 2 - 1, 6, h / 2 - 1, 0, h / 2 + 6);
+    bubble.add([frame, text]);
+    character.add(bubble);
+    parts.bubble = bubble;
+    parts.bubbleTimer = this.time.delayedCall(duration, () => { bubble.destroy(); parts.bubble = undefined; });
+  }
+
+  public showChatBubble(message: string, remoteUserId?: string): void {
+    const character = remoteUserId ? this.remotePlayers.get(remoteUserId) : this.player;
+    if (character) this.addSpeechBubble(character, message);
   }
 
   public syncRemotePlayers(players: CampusPlayer[]): void {
@@ -355,7 +329,7 @@ export class CampusScene extends Phaser.Scene {
     for (const [userId, character] of this.remotePlayers) {
       if (visibleUsers.has(userId)) continue;
       this.tweens.killTweensOf(character);
-      character.destroy();
+      this.destroyCharacter(character);
       this.remotePlayers.delete(userId);
       this.remoteTiles.delete(userId);
       this.remoteAvatarKeys.delete(userId);
@@ -382,7 +356,7 @@ export class CampusScene extends Phaser.Scene {
 
     if (this.remoteAvatarKeys.get(player.userId) !== avatarKey) {
       this.tweens.killTweensOf(existing);
-      existing.destroy();
+      this.destroyCharacter(existing);
       const updatedCharacter = this.createCharacter({ ...player.tile }, name, palette, false);
       this.remotePlayers.set(player.userId, updatedCharacter);
       this.remoteTiles.set(player.userId, { ...player.tile });
@@ -402,9 +376,9 @@ export class CampusScene extends Phaser.Scene {
       y: target.y,
       duration: 125,
       ease: 'Linear',
-      onUpdate: () => existing.setDepth(existing.y + 45),
+      onUpdate: () => existing.setDepth(existing.y + 3),
       onComplete: () => {
-        existing.setDepth(target.y + 45);
+        existing.setDepth(target.y + 3);
         this.remoteTiles.set(player.userId, { ...player.tile });
         this.stopWalkAnimation(existing);
       }
@@ -447,10 +421,17 @@ export class CampusScene extends Phaser.Scene {
     const fractionalTile = screenToIso(worldPoint, this.origin, TILE_WIDTH, TILE_HEIGHT);
     const target = roundToTile(fractionalTile);
     if (!isWalkableTile(target)) return;
+    const mark = this.tileToScreen(target);
+    const indicator = this.add.graphics().setDepth(-1100);
+    indicator.lineStyle(3, 0xe13390, 0.9).fillStyle(0xffcee7, 0.52);
+    const diamond = [new Phaser.Geom.Point(mark.x, mark.y - TILE_HEIGHT / 2 + 2), new Phaser.Geom.Point(mark.x + TILE_WIDTH / 2 - 3, mark.y), new Phaser.Geom.Point(mark.x, mark.y + TILE_HEIGHT / 2 - 2), new Phaser.Geom.Point(mark.x - TILE_WIDTH / 2 + 3, mark.y)];
+    indicator.fillPoints(diamond, true).strokePoints(diamond, true);
+    this.tweens.add({ targets: indicator, alpha: 0, duration: 650, onComplete: () => indicator.destroy() });
     this.moveTo(target);
   }
 
   private handleKeyboard(event: KeyboardEvent): void {
+    if (event.target instanceof HTMLElement && (event.target.matches('input, textarea, select, [contenteditable="true"]'))) return;
     const key = event.key.toLowerCase();
     const directions: Record<string, GridPoint> = {
       arrowup: { col: 0, row: -1 },
@@ -497,7 +478,7 @@ export class CampusScene extends Phaser.Scene {
     const parts = this.characterParts.get(this.player);
     if (!parts) return;
     this.setCharacterFacing(this.player, this.currentFacing);
-    parts.body.setY(8).setScale(parts.body.scaleX, 0.82);
+    this.setPose(parts, 'seated');
   }
 
   private standUp(): void {
@@ -538,10 +519,11 @@ export class CampusScene extends Phaser.Scene {
         y: nextPosition.y,
         duration: 125,
         ease: 'Linear',
+        onUpdate: () => this.player.setDepth(this.player.y + 3),
         onComplete: () => {
           this.playerTile = nextTile;
           this.onLocalMove?.({ col: nextTile.col, row: nextTile.row });
-          this.player.setDepth(nextPosition.y + 45);
+          this.player.setDepth(nextPosition.y + 3);
           stepIndex += 1;
           moveNext();
         }

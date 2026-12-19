@@ -645,74 +645,10 @@ body.in-game .game-chrome { display: block; }
 .avatar-save-status { margin: -2px 0 0; color: #a99eaf; font-size: 8px; line-height: 1.45; }
 
 
-/* Official pixel-art avatar presets */
-.avatar-editor-preview {
-  min-height: 104px;
-  align-items: center;
-  gap: 12px;
-  overflow: hidden;
-}
-.avatar-preview-art,
-.avatar-preset-art {
-  display: block;
-  flex: 0 0 auto;
-  background-image: url('/assets/world/campus-art-pack.webp');
-  background-repeat: no-repeat;
-  background-size: 580px 225px;
-  image-rendering: pixelated;
-}
-.avatar-preview-art {
-  width: 45px;
-  height: 100px;
-  margin: 0 3px;
-}
-.avatar-preset-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-.avatar-preset-button {
-  min-width: 0;
-  min-height: 112px;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px;
-  border: 1px solid rgba(255,255,255,.12);
-  border-radius: 9px;
-  background: rgba(255,255,255,.035);
-  color: #fff;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color .16s ease, background .16s ease, transform .16s ease;
-}
-.avatar-preset-button:hover { transform: translateY(-2px); border-color: rgba(255,77,166,.5); }
-.avatar-preset-button.is-active {
-  border-color: #ff4da6;
-  background: rgba(213,0,109,.16);
-  box-shadow: inset 0 0 0 1px rgba(255,77,166,.16), 0 6px 18px rgba(213,0,109,.12);
-}
-.avatar-preset-art {
-  width: 45px;
-  height: 100px;
-}
-.avatar-preset-copy { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.avatar-preset-copy strong { font-size: 9px; line-height: 1.2; }
-.avatar-preset-copy small { color: #bdb4c4; font-size: 7px; line-height: 1.35; }
-.avatar-art-curly { background-position: -400px 0; }
-.avatar-art-bun { background-position: -445px 0; }
-.avatar-art-headphones { background-position: -490px 0; }
-.avatar-art-cap { background-position: -535px 0; }
-@media (max-width: 420px) {
-  .avatar-preset-button { min-height: 104px; gap: 4px; padding: 5px; }
-  .avatar-preset-art { width: 39px; height: 88px; background-size: 503px 195px; }
-  .avatar-art-curly { background-position: -347px 0; }
-  .avatar-art-bun { background-position: -386px 0; }
-  .avatar-art-headphones { background-position: -425px 0; }
-  .avatar-art-cap { background-position: -464px 0; }
-}
-
-
+/* Original pixel-art avatar preview */
+.avatar-preview-art { width: 64px; height: 104px; display: block; flex: 0 0 auto; object-fit: contain; image-rendering: pixelated; }
+.avatar-editor-preview { min-height: 116px; align-items: center; gap: 14px; }
+.avatar-swatch { background: var(--swatch); }
 /* Campus Life — tela de acesso alinhada ao guia visual oficial */
 .welcome-screen {
   padding: clamp(12px, 2.2vw, 30px);
@@ -1016,4 +952,49 @@ body.in-game .game-chrome { display: block; }
 @media (max-height: 760px) and (min-width: 681px) {
   .welcome-screen { align-items: start; }
   .welcome-shell { min-height: 700px; }
+}
+
+/* Compact in-game chrome: more playable space and higher contrast. */
+body.in-game #game-root { inset: 72px 0 0 76px; background: #3b304a; }
+body.in-game .topbar { height: 72px; background: #21182d; }
+body.in-game .topbar-logo { width: 112px; height: 55px; }
+body.in-game .side-nav { top: 72px; width: 76px; padding-inline: 6px; background: #241a31; }
+body.in-game .nav-button { width: 61px; min-height: 48px; border-radius: 8px; }
+body.in-game .nav-button small { font-size: 9px; }
+body.in-game .world-caption { top: 84px; left: 88px; padding: 8px 12px; background: #30243d; border-radius: 8px; }
+body.in-game .world-caption strong { font-size: 11px; }
+body.in-game .world-caption small { font-size: 9px; }
+body.in-game .event-card { top: 84px; right: 14px; width: 200px; background: #30243d; border-radius: 8px; }
+body.in-game .event-card p { font-size: 11px; }
+body.in-game .event-card > strong { font-size: 12px; }
+body.in-game .info-panel { top: 150px; left: 88px; width: min(316px, calc(100vw - 104px)); max-height: calc(100dvh - 172px); border-radius: 9px; background: #2a2038; }
+body.in-game .info-panel-content { font-size: 12px; }
+body.in-game .chat-dock { right: 14px; bottom: 14px; width: 290px; background: #2c213a; border-radius: 9px; }
+body.in-game .chat-head { min-height: 43px; }
+body.in-game .chat-head-title strong { font-size: 12px; }
+body.in-game .chat-head-title small { font-size: 8px; }
+body.in-game .chat-messages { max-height: 116px; gap: 6px; padding: 8px 11px; }
+body.in-game .chat-copy { font-size: 11px; }
+body.in-game .chat-user { font-size: 9px; }
+body.in-game .chat-form input { font-size: 12px; min-height: 36px; }
+body.in-game .movement-hint { bottom: 16px; left: calc(50% + 20px); font-size: 10px; }
+.avatar-editor-preview strong, .avatar-field h3 { font-size: 12px; }
+.avatar-editor-preview small, .avatar-save-status, .avatar-select-field { font-size: 11px; }
+.avatar-select-field select, .avatar-reset-button { font-size: 12px; }
+.avatar-swatch { width: 31px; height: 31px; flex-basis: 31px; }
+.camera-tools { position: absolute; bottom: 64px; left: 88px; display: flex; gap: 6px; pointer-events: auto; }
+.camera-tools button { width: 38px; height: 38px; border: 1px solid #85627c; border-radius: 7px; background: #30243d; color: #fff; cursor: pointer; font-size: 20px; font-weight: 700; }
+.camera-tools button:hover, .camera-tools button:focus-visible { background: #8b0047; outline: 2px solid #ff83be; }
+@media (max-width: 680px) {
+  body.in-game #game-root { inset: 62px 0 calc(66px + env(safe-area-inset-bottom)) 0; }
+  body.in-game .topbar { height: 62px; }
+  body.in-game .topbar-logo { width: 92px; height: 45px; }
+  body.in-game .side-nav { top: auto; width: 100%; padding-inline: 5px; }
+  body.in-game .nav-button { width: 54px; min-height: 48px; flex-basis: 54px; }
+  body.in-game .world-caption { top: 70px; left: 8px; }
+  body.in-game .info-panel { top: 120px; left: 8px; width: min(316px, calc(100vw - 16px)); max-height: calc(100dvh - 205px); }
+  body.in-game .chat-dock { bottom: calc(76px + env(safe-area-inset-bottom)); right: 8px; width: min(270px, calc(100vw - 65px)); }
+  body.in-game .chat-dock.is-collapsed { width: 150px; }
+  body.in-game .movement-hint { display: none; }
+  .camera-tools { left: 8px; bottom: calc(78px + env(safe-area-inset-bottom)); flex-direction: column; }
 }

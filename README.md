@@ -21,13 +21,14 @@ A interface e o mundo foram alinhados à identidade aprovada do Campus Life:
 
 ## Protótipo atual
 
-- Pátio principal externo montado em uma grade isométrica modular de 22 × 16 tiles.
+- Pátio principal externo em uma grade isométrica 2:1 de 22 × 16 tiles, com fachada conceitual em tijolo, vidro e cobertura metálica, palmeiras, cantina e mobiliário.
 - Fachada acadêmica conceitual construída por planos, paredes, telhado, janelas e letreiro separados.
 - Piso, gramado, árvores, canteiros, postes, lixeiras, bancos e mesas como elementos independentes do cenário.
 - Colisões próprias para a fachada e para os objetos do pátio.
 - Interação inicial com bancos: aproxime-se, pressione E para sentar e E novamente para levantar.
 - Editor de avatar com tons de pele, cores de cabelo/roupa/calça, penteados, roupas e acessórios; aparência salva no navegador.
-- Caminhada animada com balanço de braços e pernas, quatro direções isométricas e pose de sentado.
+- Avatares originais desenhados em canvas pixel art, sem dependência de atlas externo, com quatro direções, passada alternada e pose de sentado.
+- Prévia do avatar em tempo real, câmera com zoom e acompanhamento do personagem, indicador de clique e balões de fala.
 - Aparência do avatar incluída na presença do Supabase Realtime para que outros jogadores conectados vejam as personalizações.
 - Seis personagens demonstrativos e um avatar controlado pelo visitante.
 - Movimentação por WASD, setas do teclado ou clique no piso.
