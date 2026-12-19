@@ -1025,3 +1025,4 @@ body.in-game .nav-button:focus-visible, body.in-game .profile-chip:focus-visible
 .place-info small{font-size:10px;line-height:1.25;color:#ccbfd2}
 .place-arrow{color:#ff9bce;font-size:13px;font-weight:800}
 @media(max-width:680px){.location-link{padding:6px;font-size:10px}.world-caption{max-width:calc(100vw - 16px);gap:6px!important}.world-caption strong{max-width:135px}.place-card{min-height:54px}.location-link#return-patio{font-size:9px}}
+body.in-game .world-caption .location-link{pointer-events:auto}

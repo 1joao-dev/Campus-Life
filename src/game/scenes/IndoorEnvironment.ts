@@ -84,7 +84,7 @@ function createFloor(scene:Phaser.Scene,project:Project,place:Place):void{
     else window(walls,a,b);
   }
   for(let i=1;i<place.rows-1;i+=4){const a=project({col:-.5,row:i-.35}),b=project({col:-.5,row:i+2.5});window(walls,a,b);}
-  const tag=up(project({col:8,row:-.5}),107);sign(scene,tag,place.name.toUpperCase(),-1249,place.accent,12);
+  const tag=up(project({col:8,row:-.5}),132);sign(scene,tag,place.name.toUpperCase(),5000,place.accent,12);
   const door=project({col:-.5,row:place.rows-1.6}),door2=project({col:-.5,row:place.rows-.35});
   poly(walls,[door,door2,up(door2,76),up(door,76)],0x574852,ink,2);
   poly(walls,[up(door,5),up(door2,5),up(door2,70),up(door,70)],0x745e6b,ink);

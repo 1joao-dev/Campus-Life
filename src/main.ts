@@ -210,7 +210,7 @@ const panelContent: Record<string, { title: string; html: string }> = {
   },
   map: {
     title: 'Mapa do campus',
-    html: '<div class="map-preview"><span>⌖</span><strong>Pátio principal</strong><small>Você está aqui</small></div><div class="map-destination"><span>▤</span> Biblioteca <em>PRÓXIMA ETAPA</em></div><div class="map-destination"><span>●</span> Centro de convivência <em>PRÓXIMA ETAPA</em></div><div class="map-destination"><span>🧪</span> Laboratórios <em>PLANEJADO</em></div><div class="map-destination"><span>▦</span> Ginásio <em>PLANEJADO</em></div>'
+    html: ''
   },
   settings: {
     title: 'Configurações',
