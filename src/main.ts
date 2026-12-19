@@ -21,6 +21,7 @@ const studentNameInput = document.querySelector<HTMLInputElement>('#student-name
 let activeCampusRoom: CampusRoom | null = null;
 const AVATAR_STORAGE_KEY = 'campus-life-avatar-v1';
 let currentAvatarPalette = loadSavedAvatarPalette();
+let showLocalBubble: ((message: string) => void) | null = null;
 let applyAvatarToScene: ((palette: AvatarPalette) => void) | null = null;
 const currentStudent = document.querySelector<HTMLElement>('#current-student');
 
@@ -123,10 +124,17 @@ entryForm?.addEventListener('submit', async (event) => {
         gameHandle.scene.syncRemotePlayers(players);
         updateOnlineCount(players.length + 1);
       },
-      onChatMessage: (message: CampusChatMessage) => appendChatMessage(message),
+      onChatMessage: (message: CampusChatMessage) => {
+        appendChatMessage(message);
+        gameHandle.scene.showChatBubble(message.message, message.userId);
+      },
       onConnectionStatus: (status: CampusConnectionStatus) => updateRoomStatus(status)
     }, currentAvatarPalette);
     activeCampusRoom = room;
+    showLocalBubble = (message) => gameHandle.scene.showChatBubble(message);
+    document.querySelector('#zoom-in')?.addEventListener('click', () => gameHandle.scene.changeZoom(.35));
+    document.querySelector('#zoom-out')?.addEventListener('click', () => gameHandle.scene.changeZoom(-.35));
+    document.querySelector('#zoom-reset')?.addEventListener('click', () => gameHandle.scene.changeZoom(0));
     applyAvatarToScene = (palette) => {
       gameHandle.scene.setAvatarPalette(palette);
       void room.updateAvatar(palette).catch((error: unknown) => {
@@ -327,5 +335,6 @@ chatForm?.addEventListener('submit', async (event) => {
     }, true);
   }
 
+  showLocalBubble?.(message);
   if (chatInput) chatInput.value = '';
 });

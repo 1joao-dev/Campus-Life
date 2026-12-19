@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CAMPUS_GRID, isWalkableTile, PLAYER_START } from '../src/game/world/campus-layout';
+import { findPath } from '../src/game/world/pathfinding';
+import { CAMPUS_BENCHES, CAMPUS_GRID, CAMPUS_PROPS, isWalkableTile, PLAYER_START } from '../src/game/world/campus-layout';
 
 describe('campus walkability', () => {
   it('allows the configured player start tile', () => {
@@ -36,6 +37,15 @@ describe('campus walkability', () => {
   it('allows the paved social plaza', () => {
     expect(isWalkableTile({ col: 10, row: 11 })).toBe(true);
     expect(isWalkableTile({ col: 13, row: 13 })).toBe(true);
+  });
+
+  it('blocks every visible prop and keeps all seating reachable', () => {
+    for (const prop of Object.values(CAMPUS_PROPS).flat()) expect(isWalkableTile(prop)).toBe(false);
+    for (const bench of CAMPUS_BENCHES) {
+      expect(isWalkableTile(bench.tile)).toBe(false);
+      expect(isWalkableTile(bench.seatTile)).toBe(true);
+      expect(findPath(PLAYER_START, bench.seatTile, isWalkableTile)).not.toBeNull();
+    }
   });
 
   it('rejects coordinates outside the campus map', () => {
