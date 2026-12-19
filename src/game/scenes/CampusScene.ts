@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
-import { AVATAR_PIXEL_HEIGHT, AVATAR_PIXEL_WIDTH, drawAvatarCanvas, type AvatarPose } from '../art/avatar-art';
-import { CAMPUS_BENCHES, isWalkableTile, PLAYER_START, TILE_WIDTH, TILE_HEIGHT } from '../world/campus-layout';
+import { AVATAR_PIXEL_HEIGHT, AVATAR_PIXEL_WIDTH, AVATAR_SCALE, drawAvatarCanvas, type AvatarPose } from '../art/avatar-art';
+import { PLAYER_START, TILE_WIDTH, TILE_HEIGHT } from '../world/campus-layout';
 import { createCampusEnvironment } from './CampusEnvironment';
+import { createIndoorEnvironment } from './IndoorEnvironment';
+import { PLACES, canWalkInPlace, type PlaceId } from '../world/locations';
 import type { CampusPlayer } from '../world/campus-player';
 import { findPath } from '../world/pathfinding';
 import {
@@ -117,6 +119,11 @@ export class CampusScene extends Phaser.Scene {
   private isWalking = false;
   private currentFacing: AvatarFacing = 'south';
   private avatarPalette: AvatarPalette;
+  private placeId: PlaceId = 'patio';
+  private changingPlace = false;
+  private isReady = false;
+  private readonly onPlaceReady?: (id: PlaceId, count: number) => void;
+  private canWalk = (tile: GridPoint): boolean => canWalkInPlace(this.placeId, tile);
   private cameraLevel = 1;
   private cameraFollowing = false;
 
@@ -124,19 +131,36 @@ export class CampusScene extends Phaser.Scene {
     displayName: string,
     onLocalMove?: (tile: GridPoint) => void,
     avatarPalette: AvatarPalette = DEFAULT_AVATAR_PALETTE,
-    onBenchAction?: (action: BenchAction) => void
+    onBenchAction?: (action: BenchAction) => void,
+    onPlaceReady?: (id: PlaceId, count: number) => void
   ) {
     super('CampusScene');
     this.displayName = displayName;
     this.onLocalMove = onLocalMove;
     this.onBenchAction = onBenchAction;
+    this.onPlaceReady = onPlaceReady;
     this.avatarPalette = { ...avatarPalette };
   }
 
   create(): void {
     this.cameras.main.setBackgroundColor('#251b36');
-    this.origin = { x: 556, y: 176 };
-    createCampusEnvironment(this, (tile) => this.tileToScreen(tile));
+    const place = PLACES[this.placeId];
+    this.isReady = false;
+    this.playerTile = { ...place.start };
+    this.isWalking = false;
+    this.isSeated = false;
+    this.lastBenchAction = null;
+    this.onBenchAction?.(null);
+    this.currentFacing = 'south';
+    this.remotePlayers.clear(); this.remoteTiles.clear(); this.remoteAvatarKeys.clear();
+    this.origin = this.placeId === 'patio' ? { x: 556, y: 176 } : { x: 584, y: 188 };
+    if (this.placeId === 'patio') createCampusEnvironment(this, (tile) => this.tileToScreen(tile));
+    else {
+      createIndoorEnvironment(this, (tile) => this.tileToScreen(tile), place);
+      const exit = this.tileToScreen({ col: -.5, row: place.rows - .95 });
+      this.add.zone(exit.x, exit.y - 38, 55, 83).setDepth(9000).setInteractive({ useHandCursor: true })
+        .on('pointerdown', () => this.travelTo('patio'));
+    }
 
     this.createStudents();
     this.createPlayer();
@@ -159,6 +183,23 @@ export class CampusScene extends Phaser.Scene {
 
     this.input.on('pointerdown', this.handlePointer, this);
     this.input.keyboard?.on('keydown', this.handleKeyboard, this);
+    this.events.once('shutdown', () => {
+      this.isReady = false;
+      this.input.off('pointerdown', this.handlePointer, this);
+      this.input.keyboard?.off('keydown', this.handleKeyboard, this);
+    });
+    this.changingPlace = false;
+    this.isReady = true;
+    this.cameras.main.fadeIn(220, 38, 27, 48);
+    this.onPlaceReady?.(this.placeId, (this.placeId === 'patio' ? STUDENTS.length : place.students.length) + 1);
+  }
+
+  public travelTo(id: PlaceId): boolean {
+    if (!this.isReady || this.changingPlace || id === this.placeId || !Object.hasOwn(PLACES,id)) return false;
+    this.changingPlace = true;
+    this.placeId = id;
+    this.scene.restart();
+    return true;
   }
 
   public changeZoom(delta: number): void {
@@ -176,7 +217,7 @@ export class CampusScene extends Phaser.Scene {
   }
 
   update(): void {
-    const nearbyBench = CAMPUS_BENCHES.some((bench) => {
+    const nearbyBench = PLACES[this.placeId].seats.some((bench) => {
       const distance = Math.abs(this.playerTile.col - bench.seatTile.col)
         + Math.abs(this.playerTile.row - bench.seatTile.row);
       return distance <= 1;
@@ -187,7 +228,7 @@ export class CampusScene extends Phaser.Scene {
     this.actionHint.setVisible(showHint);
     if (!showHint) return;
     this.actionHint.setText(this.isSeated ? 'LEVANTAR · E' : 'SENTAR · E');
-    this.actionHint.setPosition(this.player.x, this.player.y - 119);
+    this.actionHint.setPosition(this.player.x, this.player.y - AVATAR_PIXEL_HEIGHT * AVATAR_SCALE - 18);
     this.actionHint.setDepth(this.player.depth + 1000);
   }
 
@@ -196,6 +237,16 @@ export class CampusScene extends Phaser.Scene {
   }
 
   private createStudents(): void {
+    if (this.placeId !== 'patio') {
+      const place = PLACES[this.placeId];
+      place.students.forEach((tile,index) => {
+        const student=STUDENTS[index]!;
+        const character=this.createCharacter(tile,student.name,student.palette,false,index===0 ? 'Bem-vindo!' : undefined);
+        const target=place.students[(index+1)%place.students.length]!;
+        if(index % 2 === 0) this.animateDemoStudent(character,tile,target,index);
+      });
+      return;
+    }
     const destinations: (GridPoint | null)[] = [{ col: 8, row: 7 }, { col: 11, row: 12 }, null, { col: 6, row: 11 }, null, { col: 17, row: 13 }];
     for (const [index, student] of STUDENTS.entries()) {
       const character = this.createCharacter(student.tile, student.name, student.palette, false, student.bubble);
@@ -208,7 +259,7 @@ export class CampusScene extends Phaser.Scene {
     let current = start;
     let destination = end;
     const stroll = (): void => {
-      const path = findPath(current, destination, isWalkableTile);
+      const path = findPath(current, destination, this.canWalk);
       if (!path?.length) { this.time.delayedCall(4000, stroll); return; }
       let step = 0;
       const move = (): void => {
@@ -249,7 +300,7 @@ export class CampusScene extends Phaser.Scene {
 
   public setAvatarPalette(palette: AvatarPalette): void {
     this.avatarPalette = { ...palette };
-    if (!this.player) return;
+    if (!this.player || !this.isReady || this.changingPlace) return;
 
     this.tweens.killTweensOf(this.player);
     this.stopWalkAnimation(this.player, false);
@@ -328,10 +379,10 @@ export class CampusScene extends Phaser.Scene {
     if (isPlayer) character.add(this.add.ellipse(0, 1, 40, 18, 0xffd5e7, 0.4).setStrokeStyle(2, 0xd7006e, 0.95));
     const facing: AvatarFacing = isPlayer ? this.currentFacing : 'east';
     const sprite = this.add.image(0, 0, this.avatarTexture(palette, facing, 'idle'))
-      .setOrigin(0.5, 1).setDisplaySize(AVATAR_PIXEL_WIDTH * 2, AVATAR_PIXEL_HEIGHT * 2);
+      .setOrigin(0.5, 1).setDisplaySize(AVATAR_PIXEL_WIDTH * AVATAR_SCALE, AVATAR_PIXEL_HEIGHT * AVATAR_SCALE);
     character.add([shadow, sprite]);
     this.characterParts.set(character, { sprite, palette, facing, pose: 'idle' });
-    const nameTag = this.add.text(0, -110, name, {
+    const nameTag = this.add.text(0, -AVATAR_PIXEL_HEIGHT * AVATAR_SCALE - 7, name, {
       fontFamily: 'Inter, sans-serif', fontSize: '11px', fontStyle: 'bold', color: '#ffffff',
       backgroundColor: isPlayer ? '#d7006e' : '#382c43', padding: { x: 5, y: 3 }
     }).setOrigin(0.5);
@@ -351,7 +402,7 @@ export class CampusScene extends Phaser.Scene {
     }).setOrigin(0.5);
     const w = Math.max(60, text.width + 18);
     const h = text.height + 16;
-    const bubble = this.add.container(0, -128 - h / 2);
+    const bubble = this.add.container(0, -AVATAR_PIXEL_HEIGHT * AVATAR_SCALE - 25 - h / 2);
     const frame = this.add.graphics();
     frame.fillStyle(0xfffcf1, 1).lineStyle(2, 0x85536b, 1);
     frame.fillRoundedRect(-w / 2, -h / 2, w, h, 8).strokeRoundedRect(-w / 2, -h / 2, w, h, 8);
@@ -368,6 +419,7 @@ export class CampusScene extends Phaser.Scene {
   }
 
   public syncRemotePlayers(players: CampusPlayer[]): void {
+    if (!this.isReady || this.placeId !== 'patio') return;
     const visibleUsers = new Set(players.map((player) => player.userId));
 
     for (const [userId, character] of this.remotePlayers) {
@@ -383,7 +435,7 @@ export class CampusScene extends Phaser.Scene {
   }
 
   private upsertRemotePlayer(player: CampusPlayer): void {
-    if (!isWalkableTile(player.tile)) return;
+    if (!this.canWalk(player.tile)) return;
 
     const name = player.displayName.trim().slice(0, 18).toUpperCase() || 'ESTUDANTE';
     const existing = this.remotePlayers.get(player.userId);
@@ -460,13 +512,14 @@ export class CampusScene extends Phaser.Scene {
   }
 
   private handlePointer(pointer: Phaser.Input.Pointer): void {
+    if (!this.isReady || this.changingPlace) return;
     if (this.isSeated) this.standUp();
     const worldPoint = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
     const fractionalTile = screenToIso(worldPoint, this.origin, TILE_WIDTH, TILE_HEIGHT);
     const target = roundToTile(fractionalTile);
-    const bench = CAMPUS_BENCHES.find(item => item.tile.col === target.col && item.tile.row === target.row);
+    const bench = PLACES[this.placeId].seats.find(item => item.tile.col === target.col && item.tile.row === target.row);
     if (bench) { this.moveTo(bench.seatTile, () => this.sitDown()); return; }
-    if (!isWalkableTile(target)) return;
+    if (!this.canWalk(target)) return;
     const mark = this.tileToScreen(target);
     const indicator = this.add.graphics().setDepth(-1100);
     indicator.lineStyle(3, 0xe13390, 0.9).fillStyle(0xffcee7, 0.52);
@@ -477,6 +530,7 @@ export class CampusScene extends Phaser.Scene {
   }
 
   private handleKeyboard(event: KeyboardEvent): void {
+    if (!this.isReady || this.changingPlace) return;
     if (event.target instanceof HTMLElement && (event.target.matches('input, textarea, select, [contenteditable="true"]'))) return;
     const key = event.key.toLowerCase();
     const directions: Record<string, GridPoint> = {
@@ -509,7 +563,7 @@ export class CampusScene extends Phaser.Scene {
       this.standUp();
       return;
     }
-    const bench = CAMPUS_BENCHES.find((item) => {
+    const bench = PLACES[this.placeId].seats.find((item) => {
       const distance = Math.abs(this.playerTile.col - item.seatTile.col)
         + Math.abs(this.playerTile.row - item.seatTile.row);
       return distance <= 1;
@@ -535,7 +589,7 @@ export class CampusScene extends Phaser.Scene {
   }
 
   private moveTo(target: GridPoint, onComplete?: () => void): void {
-    const path = findPath(this.playerTile, target, isWalkableTile);
+    const path = findPath(this.playerTile, target, this.canWalk);
     if (!path) return;
     if (path.length === 0) {
       onComplete?.();
@@ -568,7 +622,7 @@ export class CampusScene extends Phaser.Scene {
         onUpdate: () => this.player.setDepth(this.player.y + 3),
         onComplete: () => {
           this.playerTile = nextTile;
-          this.onLocalMove?.({ col: nextTile.col, row: nextTile.row });
+          if (this.placeId === 'patio') this.onLocalMove?.({ col: nextTile.col, row: nextTile.row });
           this.player.setDepth(nextPosition.y + 3);
           stepIndex += 1;
           moveNext();

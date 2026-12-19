@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { AVATAR_PIXEL_HEIGHT, AVATAR_PIXEL_WIDTH, drawAvatarCanvas, type AvatarPose } from '../art/avatar-art';
+import { AVATAR_PIXEL_HEIGHT, AVATAR_PIXEL_WIDTH, AVATAR_SCALE, drawAvatarCanvas, type AvatarPose } from '../art/avatar-art';
 import { DEFAULT_AVATAR_PALETTE, getAvatarFacing, type AvatarFacing, type AvatarPalette } from '../world/avatar';
 import { TILE_WIDTH, TILE_HEIGHT, isWalkableTile } from '../world/campus-layout';
 import { isoToScreen, type GridPoint } from '../world/isometric';
@@ -40,7 +40,7 @@ class CampusIntroScene extends Phaser.Scene {
         if (!this.textures.exists(key)) this.textures.addCanvas(key, drawAvatarCanvas(actor.palette, facing, pose));
         return key;
       };
-      const sprite = this.add.image(0, 0, texture('east','idle')).setOrigin(.5,1).setDisplaySize(AVATAR_PIXEL_WIDTH * 2, AVATAR_PIXEL_HEIGHT * 2);
+      const sprite = this.add.image(0, 0, texture('east','idle')).setOrigin(.5,1).setDisplaySize(AVATAR_PIXEL_WIDTH * AVATAR_SCALE, AVATAR_PIXEL_HEIGHT * AVATAR_SCALE);
       person.add([shadow,sprite]);
       let tile = actor.start;
       let destination = actor.destination;
