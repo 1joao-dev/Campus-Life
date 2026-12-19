@@ -138,6 +138,12 @@
           </form>
         </section>
 
+        <div class="social-actions" aria-label="Ações do avatar">
+          <button type="button" data-avatar-emote="wave" title="Acenar"><span aria-hidden="true">✋</span>Acenar</button>
+          <button type="button" data-avatar-emote="dance" title="Dançar"><span aria-hidden="true">♫</span>Dançar</button>
+          <button type="button" data-avatar-emote="stop" title="Parar gesto"><span aria-hidden="true">■</span>Parar</button>
+          <p id="emote-feedback" role="status" aria-live="polite"></p>
+        </div>
         <div class="movement-hint">
           <span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span>
           <span class="hint-divider">ou</span>
@@ -177,14 +183,14 @@
               </div>
             </div>
             <div class="intro-feature-row" aria-label="Recursos da prévia">
-              <div class="intro-feature"><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-map"></use></svg><div><strong>Explore</strong><small>Descubra o pátio virtual</small></div></div>
+              <div class="intro-feature"><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-map"></use></svg><div><strong>Explore</strong><small>Explore os 7 ambientes</small></div></div>
               <div class="intro-feature"><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-shirt"></use></svg><div><strong>Personalize</strong><small>Crie seu estudante</small></div></div>
               <div class="intro-feature"><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-chat"></use></svg><div><strong>Converse</strong><small>Experimente o chat local</small></div></div>
             </div>
           </main>
 
           <aside class="login-panel" aria-labelledby="login-title">
-            <div class="login-welcome-avatar" aria-hidden="true"><div class="login-avatar-orbit"></div><img id="welcome-avatar" alt="" /><span class="login-avatar-spark spark-a">✦</span><span class="login-avatar-spark spark-b">✦</span></div>
+            <div class="login-welcome-avatar"><div class="login-avatar-orbit" aria-hidden="true"></div><button type="button" id="welcome-look-prev" class="welcome-look-arrow" aria-label="Visual anterior">‹</button><img id="welcome-avatar" alt="Seu avatar no Campus Life" /><button type="button" id="welcome-look-next" class="welcome-look-arrow" aria-label="Próximo visual">›</button><span id="welcome-look-label" class="welcome-look-label" aria-live="polite">Escolha seu visual</span></div>
             <h2 id="login-title">Seu próximo capítulo começa <span>aqui.</span></h2>
             <p class="login-description">Escolha seu apelido e comece a explorar o Campus Life.</p>
             <form id="guest-entry-form" class="guest-entry-form">
@@ -205,7 +211,7 @@
             <p class="login-footnote">Projeto independente em fase de demonstração.</p>
           </aside>
 
-          <footer class="welcome-bottom"><span>Campus Life</span><span>Um novo jeito de viver a faculdade.</span><span>Versão 0.4 · Protótipo</span></footer>
+          <footer class="welcome-bottom"><span>Campus Life</span><span>Um novo jeito de viver a faculdade.</span><span>Versão 0.5 · Prévia</span></footer>
         </div>
       </section>
     </div>

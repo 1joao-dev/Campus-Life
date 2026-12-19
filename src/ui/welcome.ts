@@ -1,5 +1,5 @@
 import { drawAvatarCanvas } from '../game/art/avatar-art';
-import type { AvatarPalette } from '../game/world/avatar';
+import { AVATAR_PRESETS, type AvatarPalette } from '../game/world/avatar';
 import type { CampusIntroHandle } from '../game/scenes/CampusIntro';
 
 const PHRASES = [
@@ -11,13 +11,26 @@ const PHRASES = [
 
 export interface WelcomeHandle { destroy: () => void }
 
-export function mountWelcome(palette: AvatarPalette): WelcomeHandle {
+export function mountWelcome(palette: AvatarPalette, onAvatarChange: (palette:AvatarPalette)=>void): WelcomeHandle {
   const screen = document.querySelector<HTMLElement>('#welcome-screen');
   const world = document.querySelector<HTMLElement>('#welcome-world');
   const phrase = document.querySelector<HTMLElement>('#welcome-phrase');
   const avatar = document.querySelector<HTMLImageElement>('#welcome-avatar');
   const toggle = document.querySelector<HTMLButtonElement>('#intro-motion-toggle');
   const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const previousLook=document.querySelector<HTMLButtonElement>('#welcome-look-prev');
+  const nextLook=document.querySelector<HTMLButtonElement>('#welcome-look-next');
+  const lookLabel=document.querySelector<HTMLElement>('#welcome-look-label');
+  let lookIndex=-1;
+  const chooseLook=(delta:number):void=>{
+    lookIndex=lookIndex<0?(delta>0?0:AVATAR_PRESETS.length-1):(lookIndex+delta+AVATAR_PRESETS.length)%AVATAR_PRESETS.length;
+    const look=AVATAR_PRESETS[lookIndex]!;
+    if(avatar)avatar.src=drawAvatarCanvas(look.palette,'east').toDataURL('image/png');
+    if(lookLabel)lookLabel.textContent=look.label;
+    onAvatarChange(look.palette);
+  };
+  const prev=()=>chooseLook(-1),next=()=>chooseLook(1);
+  previousLook?.addEventListener('click',prev);nextLook?.addEventListener('click',next);
   let paused = preference.matches;
   let intro: CampusIntroHandle | undefined;
   let stopped = false;
@@ -83,6 +96,7 @@ export function mountWelcome(palette: AvatarPalette): WelcomeHandle {
     clearTimers();
     intro?.destroy();
     toggle?.removeEventListener('click', onToggle);
+    previousLook?.removeEventListener('click',prev);nextLook?.removeEventListener('click',next);
     document.removeEventListener('visibilitychange', onVisibility);
     preference.removeEventListener('change', onMotionPreference);
   } };

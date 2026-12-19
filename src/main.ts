@@ -6,6 +6,7 @@ import { bindAvatarEditor, renderAvatarEditor } from './ui/avatar-editor';
 import { mountWelcome } from './ui/welcome';
 import { drawAvatarCanvas } from './game/art/avatar-art';
 import { PLACE_LIST, PLACES, type PlaceId } from './game/world/locations';
+import type { AvatarEmote } from './game/world/controls';
 
 import './styles.css';
 import './realtime/realtime.css';
@@ -23,7 +24,11 @@ let travelTo: ((id: PlaceId) => boolean) | null = null;
 const visitedPlaces = new Set<PlaceId>(['patio']);
 const AVATAR_STORAGE_KEY = 'campus-life-avatar-v1';
 let currentAvatarPalette = loadSavedAvatarPalette();
-const welcome = mountWelcome(currentAvatarPalette);
+const welcome = mountWelcome(currentAvatarPalette,(palette)=>{
+  currentAvatarPalette={...palette};
+  saveAvatarPalette(currentAvatarPalette);
+  syncHudAvatar();
+});
 const hudAvatar = document.querySelector<HTMLImageElement>('#hud-avatar');
 const syncHudAvatar = (): void => { if (hudAvatar) hudAvatar.src = drawAvatarCanvas(currentAvatarPalette).toDataURL('image/png'); };
 syncHudAvatar();
@@ -85,10 +90,9 @@ entryForm?.addEventListener('submit', async (event) => {
   if (welcomeStatus) welcomeStatus.textContent = 'CARREGANDO O MUNDO VIRTUAL...';
 
   try {
-    const [{ createCampusGame }, { CampusRoom }, { PLAYER_START }] = await Promise.all([
+    const [{ createCampusGame }, { CampusRoom }] = await Promise.all([
       import('./game/createGame'),
-      import('./realtime/CampusRoom'),
-      import('./game/world/campus-layout')
+      import('./realtime/CampusRoom')
     ]);
     const benchButton = document.querySelector<HTMLButtonElement>('#bench-action');
     const gameHandle = createCampusGame(
@@ -138,7 +142,7 @@ entryForm?.addEventListener('submit', async (event) => {
           }
         }, currentAvatarPalette);
         activeCampusRoom = room;
-        void room.connect(PLAYER_START).then(() => {
+        void room.connect(PLACES.patio.start).then(() => {
           if (activeCampusRoom !== room) return room.disconnect();
         }).catch((error: unknown) => {
           console.warn('Multiplayer indisponível; mantendo o modo local.', error);
@@ -148,6 +152,13 @@ entryForm?.addEventListener('submit', async (event) => {
     travelTo = (id) => gameHandle.scene.travelTo(id);
     showLocalBubble = (message) => gameHandle.scene.showChatBubble(message);
     benchButton?.addEventListener('click', () => gameHandle.scene.toggleBenchSeat());
+    document.querySelectorAll<HTMLButtonElement>('[data-avatar-emote]').forEach(button=>button.addEventListener('click',()=>{
+      const action=button.dataset.avatarEmote as AvatarEmote;
+      const played=gameHandle.scene.playEmote(action);
+      const status=document.querySelector<HTMLElement>('#emote-feedback');
+      if(status)status.textContent=played?({wave:'Acenando!',dance:'Dançando!',stop:'Gesto encerrado.'}[action]):'Pare de caminhar para fazer o gesto.';
+      window.setTimeout(()=>{if(status)status.textContent='';},2500);
+    }));
     document.querySelector('#zoom-in')?.addEventListener('click', () => gameHandle.scene.changeZoom(.35));
     document.querySelector('#zoom-out')?.addEventListener('click', () => gameHandle.scene.changeZoom(-.35));
     document.querySelector('#zoom-reset')?.addEventListener('click', () => gameHandle.scene.changeZoom(0));
@@ -240,6 +251,12 @@ document.querySelectorAll<HTMLButtonElement>('[data-panel]').forEach((button) =>
     infoPanelTitle.textContent = panelContent[key].title;
     infoPanelContent.innerHTML = panelContent[key].html;
     if (key === 'avatar') showAvatarEditor();
+    if(key==='profile'){
+      const preview=infoPanelContent.querySelector<HTMLElement>('.profile-preview-avatar');
+      if(preview){const image=document.createElement('img');image.src=drawAvatarCanvas(currentAvatarPalette,'south-east').toDataURL('image/png');image.alt='Seu avatar';preview.replaceChildren(image);}
+      const name=infoPanelContent.querySelector<HTMLElement>('.profile-preview strong');
+      if(name)name.textContent=currentStudent?.textContent||'Visitante';
+    }
     if (key === 'map') renderPlaceMap();
     if (key === 'achievements') { const explore = infoPanelContent.querySelector('.event-panel-card:nth-child(2) small'); if(explore) explore.textContent = 'Locais visitados · ' + visitedPlaces.size + '/' + PLACE_LIST.length; }
     infoPanel.hidden = false;

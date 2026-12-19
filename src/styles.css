@@ -1026,3 +1026,40 @@ body.in-game .nav-button:focus-visible, body.in-game .profile-chip:focus-visible
 .place-arrow{color:#ff9bce;font-size:13px;font-weight:800}
 @media(max-width:680px){.location-link{padding:6px;font-size:10px}.world-caption{max-width:calc(100vw - 16px);gap:6px!important}.world-caption strong{max-width:135px}.place-card{min-height:54px}.location-link#return-patio{font-size:9px}}
 body.in-game .world-caption .location-link{pointer-events:auto}
+
+/* Campus Life 0.5 — character studio and compact in-world actions. */
+body.in-game .info-panel:has(.studio-editor){width:min(354px,calc(100vw - 104px))}
+.studio-editor{gap:14px}
+.studio-stage{background:radial-gradient(ellipse at 50% 54%,#6a3b64 0%,#393047 55%,#211a2d 100%);border:1px solid #8b597f;border-radius:13px;padding:10px;overflow:hidden}
+.studio-stage-top,.studio-field-head{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.studio-stage-top{font-size:11px;color:#f0dbe9;font-weight:700}
+.studio-angle{color:#ff9fc9;font-size:10px;letter-spacing:.04em}
+.studio-portrait{height:180px;display:flex;align-items:center;justify-content:space-between;position:relative;isolation:isolate;margin:2px 0}
+.studio-portrait::before{content:'';width:116px;height:34px;position:absolute;bottom:8px;left:50%;transform:translateX(-50%);border:1px solid #c184ae;border-radius:50%;background:#271c37;z-index:-1;box-shadow:0 10px 26px #180f24aa}
+.studio-portrait .avatar-preview-art{width:130px;height:174px;image-rendering:pixelated;object-fit:contain;filter:drop-shadow(2px 3px 3px #1c1426)}
+.studio-portrait>button{background:#49354c;color:#fff;border:1px solid #8c6285;border-radius:8px;width:30px;height:40px;font-size:25px;cursor:pointer;flex:none}
+.studio-portrait>button:hover{background:#93446e}
+.studio-preview-actions{display:flex;gap:6px}
+.studio-preview-actions button{flex:1;min-height:31px;border-radius:6px;border:1px solid #835571;background:#34263d;color:#dbc8d9;font:600 10px Inter,sans-serif;cursor:pointer}
+.studio-preview-actions button[aria-pressed="true"]{background:#a9236e;color:#fff;border-color:#f191c1}
+.studio-shuffle{color:#ffadd4;border:0;background:transparent;font:700 10px Inter,sans-serif;text-decoration:underline;cursor:pointer;padding:8px 3px}
+.studio-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.studio-preset{background:#38283f;border:1px solid #60475e;border-radius:8px;padding:3px 2px 7px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;color:#fdf4f9;font:600 9px Inter,sans-serif;cursor:pointer;min-width:0}
+.studio-preset:hover,.studio-preset:focus-visible{background:#663b5e;border-color:#f29ac9}
+.studio-preset img{width:49px;height:66px;max-width:100%;object-fit:contain;image-rendering:pixelated}
+.studio-editor .avatar-swatches{flex-wrap:wrap;gap:7px}
+.studio-editor .avatar-swatch{width:29px;height:29px;flex-basis:29px}
+.profile-preview-avatar img{width:100%;height:125%;object-fit:contain;object-position:top;image-rendering:pixelated}
+.social-actions{z-index:7;pointer-events:auto;position:absolute;bottom:57px;left:calc(50% + 35px);transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:5px;background:#241b31f2;border:1px solid #75516d;border-radius:10px;box-shadow:0 8px 24px #15101e4f}
+.social-actions button{display:flex;align-items:center;justify-content:center;gap:6px;color:#e8dbea;background:#3c2e46;border:1px solid #60445f;border-radius:6px;min-height:36px;padding:7px 12px;font:700 11px Inter,sans-serif;cursor:pointer}
+.social-actions button>span{font-size:15px;color:#ffc7e5}
+.social-actions button:hover,.social-actions button:focus-visible{background:#8b1757;color:#fff;border-color:#e28bbd;outline:0}
+.social-actions p:not(:empty){position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#44283c;color:white;border:1px solid #b777a0;padding:6px 9px;border-radius:7px;font-size:11px;margin:0 0 5px}
+.social-actions p:empty{display:none}
+body.in-game .profile-avatar img{width:38px;height:51px;max-width:none}
+@media(max-width:680px){
+  body.in-game .info-panel:has(.studio-editor){width:min(354px,calc(100vw - 16px))}
+  .social-actions{bottom:calc(127px + env(safe-area-inset-bottom));left:auto;right:8px;transform:none;gap:3px}
+  .social-actions button{padding:6px 8px;min-height:34px;font-size:10px}
+  .social-actions button>span{font-size:13px}
+}

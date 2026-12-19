@@ -44,3 +44,11 @@ describe('avatar direction', () => {
     expect(getAvatarFacing(center, { col: 8, row: 7 })).toBe('north');
   });
 });
+
+it('maps diagonal paths to four additional facing directions',()=>{
+  const start={col:8,row:8};
+  expect(getAvatarFacing(start,{col:9,row:9})).toBe('south-east');
+  expect(getAvatarFacing(start,{col:9,row:7})).toBe('north-east');
+  expect(getAvatarFacing(start,{col:7,row:9})).toBe('south-west');
+  expect(getAvatarFacing(start,{col:7,row:7})).toBe('north-west');
+});

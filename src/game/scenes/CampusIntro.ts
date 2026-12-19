@@ -40,14 +40,14 @@ class CampusIntroScene extends Phaser.Scene {
         if (!this.textures.exists(key)) this.textures.addCanvas(key, drawAvatarCanvas(actor.palette, facing, pose));
         return key;
       };
-      const sprite = this.add.image(0, 0, texture('east','idle')).setOrigin(.5,1).setDisplaySize(AVATAR_PIXEL_WIDTH * AVATAR_SCALE, AVATAR_PIXEL_HEIGHT * AVATAR_SCALE);
+      const sprite = this.add.image(0, 0, texture('east','idle')).setOrigin(.5,.965).setDisplaySize(AVATAR_PIXEL_WIDTH * AVATAR_SCALE, AVATAR_PIXEL_HEIGHT * AVATAR_SCALE);
       person.add([shadow,sprite]);
       let tile = actor.start;
       let destination = actor.destination;
       let facing: AvatarFacing = 'east';
       let stride = false;
       const stroll = (): void => {
-        const path = findPath(tile, destination, isWalkableTile);
+        const path = findPath(tile, destination, isWalkableTile, true);
         if (!path?.length) return;
         let step = 0;
         const move = (): void => {
