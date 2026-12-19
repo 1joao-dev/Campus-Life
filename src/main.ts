@@ -3,24 +3,26 @@ import type { CampusPlayer } from './game/world/campus-player';
 import type { CampusChatMessage, CampusConnectionStatus } from './realtime/protocol';
 import { DEFAULT_AVATAR_PALETTE, normalizeAvatarPalette, type AvatarPalette } from './game/world/avatar';
 import { bindAvatarEditor, renderAvatarEditor } from './ui/avatar-editor';
+import { mountWelcome } from './ui/welcome';
+import { drawAvatarCanvas } from './game/art/avatar-art';
 
 import './styles.css';
 import './realtime/realtime.css';
+import './welcome.css';
 
 const gameRoot = document.querySelector<HTMLElement>('#game-root');
 const welcomeScreen = document.querySelector<HTMLElement>('#welcome-screen');
 const entryForm = document.querySelector<HTMLFormElement>('#guest-entry-form');
-const institutionalLoginForm = document.querySelector<HTMLFormElement>('#institutional-login-form');
-const authNotice = document.querySelector<HTMLElement>('#auth-notice');
-const guestAccessToggle = document.querySelector<HTMLButtonElement>('#guest-access-toggle');
-const forgotPasswordButton = document.querySelector<HTMLButtonElement>('#forgot-password');
-const createAccountButton = document.querySelector<HTMLButtonElement>('#create-account');
 const enterButton = document.querySelector<HTMLButtonElement>('#enter-campus');
 const welcomeStatus = document.querySelector<HTMLElement>('#welcome-status');
 const studentNameInput = document.querySelector<HTMLInputElement>('#student-name');
 let activeCampusRoom: CampusRoom | null = null;
 const AVATAR_STORAGE_KEY = 'campus-life-avatar-v1';
 let currentAvatarPalette = loadSavedAvatarPalette();
+const welcome = mountWelcome(currentAvatarPalette);
+const hudAvatar = document.querySelector<HTMLImageElement>('#hud-avatar');
+const syncHudAvatar = (): void => { if (hudAvatar) hudAvatar.src = drawAvatarCanvas(currentAvatarPalette).toDataURL('image/png'); };
+syncHudAvatar();
 let showLocalBubble: ((message: string) => void) | null = null;
 let applyAvatarToScene: ((palette: AvatarPalette) => void) | null = null;
 const currentStudent = document.querySelector<HTMLElement>('#current-student');
@@ -53,49 +55,20 @@ function showAvatarEditor(message = 'As mudanças são salvas automaticamente ne
   bindAvatarEditor(content, currentAvatarPalette, (palette) => {
     currentAvatarPalette = { ...palette };
     saveAvatarPalette(currentAvatarPalette);
+    syncHudAvatar();
     applyAvatarToScene?.(currentAvatarPalette);
     const status = content.querySelector<HTMLElement>('#avatar-save-status');
     if (status) status.textContent = 'Aparência aplicada e salva neste navegador.';
   }, () => {
     currentAvatarPalette = { ...DEFAULT_AVATAR_PALETTE };
     saveAvatarPalette(currentAvatarPalette);
+    syncHudAvatar();
     applyAvatarToScene?.(currentAvatarPalette);
     showAvatarEditor('A aparência padrão foi restaurada.');
   });
   const status = content.querySelector<HTMLElement>('#avatar-save-status');
   if (status) status.textContent = message;
 }
-
-institutionalLoginForm?.addEventListener('submit', (event) => {
-  event.preventDefault();
-  if (authNotice) {
-    authNotice.textContent = 'O login institucional ainda não está conectado. Use “Entrar como visitante” para testar o protótipo.';
-  }
-});
-
-forgotPasswordButton?.addEventListener('click', () => {
-  if (authNotice) {
-    authNotice.textContent = 'A recuperação de senha será habilitada junto com a autenticação institucional.';
-  }
-});
-
-createAccountButton?.addEventListener('click', () => {
-  if (authNotice) {
-    authNotice.textContent = 'A criação de contas será liberada após a validação do acesso institucional com a Afya.';
-  }
-});
-
-guestAccessToggle?.addEventListener('click', () => {
-  const guestForm = document.querySelector<HTMLFormElement>('#guest-entry-form');
-  if (!guestForm) return;
-  guestForm.hidden = !guestForm.hidden;
-  guestAccessToggle.setAttribute('aria-expanded', String(!guestForm.hidden));
-  guestAccessToggle.textContent = guestForm.hidden ? 'Entrar como visitante' : 'Fechar acesso visitante';
-  if (!guestForm.hidden) {
-    document.querySelector<HTMLInputElement>('#student-name')?.focus();
-    if (authNotice) authNotice.textContent = 'Modo visitante: escolha um nome para entrar na demonstração.';
-  }
-});
 
 entryForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -113,11 +86,18 @@ entryForm?.addEventListener('submit', async (event) => {
       import('./realtime/CampusRoom'),
       import('./game/world/campus-layout')
     ]);
+    const benchButton = document.querySelector<HTMLButtonElement>('#bench-action');
     const gameHandle = createCampusGame(
       gameRoot,
       displayName,
       (tile) => activeCampusRoom?.updatePosition(tile),
-      currentAvatarPalette
+      currentAvatarPalette,
+      (action) => {
+        if (benchButton) {
+          benchButton.hidden = action === null;
+          benchButton.textContent = action === 'stand' ? 'Levantar' : 'Sentar';
+        }
+      }
     );
     const room = new CampusRoom(displayName, {
       onPlayersChanged: (players: CampusPlayer[]) => {
@@ -132,6 +112,7 @@ entryForm?.addEventListener('submit', async (event) => {
     }, currentAvatarPalette);
     activeCampusRoom = room;
     showLocalBubble = (message) => gameHandle.scene.showChatBubble(message);
+    benchButton?.addEventListener('click', () => gameHandle.scene.toggleBenchSeat());
     document.querySelector('#zoom-in')?.addEventListener('click', () => gameHandle.scene.changeZoom(.35));
     document.querySelector('#zoom-out')?.addEventListener('click', () => gameHandle.scene.changeZoom(-.35));
     document.querySelector('#zoom-reset')?.addEventListener('click', () => gameHandle.scene.changeZoom(0));
@@ -145,8 +126,10 @@ entryForm?.addEventListener('submit', async (event) => {
       console.warn('Multiplayer indisponível; mantendo o modo local.', error);
     });
     if (currentStudent) currentStudent.textContent = displayName;
+    welcome.destroy();
     document.body.classList.add('in-game');
     welcomeScreen?.classList.add('is-hidden');
+    if (window.matchMedia('(max-width: 680px)').matches && !chatDock?.classList.contains('is-collapsed')) chatMinimize?.click();
   } catch (error) {
     console.error('Não foi possível iniciar o Campus Life.', error);
     enterButton.disabled = false;

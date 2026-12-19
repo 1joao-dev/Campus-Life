@@ -31,6 +31,8 @@ interface CharacterAnimationParts {
   bubbleTimer?: Phaser.Time.TimerEvent;
 }
 
+export type BenchAction = 'sit' | 'stand' | null;
+
 interface Student {
   tile: GridPoint;
   name: string;
@@ -104,6 +106,8 @@ export class CampusScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Container;
   private readonly displayName: string;
   private readonly onLocalMove?: (tile: GridPoint) => void;
+  private readonly onBenchAction?: (action: BenchAction) => void;
+  private lastBenchAction: BenchAction = null;
   private readonly remotePlayers = new Map<string, Phaser.GameObjects.Container>();
   private readonly remoteTiles = new Map<string, GridPoint>();
   private readonly remoteAvatarKeys = new Map<string, string>();
@@ -119,11 +123,13 @@ export class CampusScene extends Phaser.Scene {
   constructor(
     displayName: string,
     onLocalMove?: (tile: GridPoint) => void,
-    avatarPalette: AvatarPalette = DEFAULT_AVATAR_PALETTE
+    avatarPalette: AvatarPalette = DEFAULT_AVATAR_PALETTE,
+    onBenchAction?: (action: BenchAction) => void
   ) {
     super('CampusScene');
     this.displayName = displayName;
     this.onLocalMove = onLocalMove;
+    this.onBenchAction = onBenchAction;
     this.avatarPalette = { ...avatarPalette };
   }
 
@@ -175,10 +181,12 @@ export class CampusScene extends Phaser.Scene {
         + Math.abs(this.playerTile.row - bench.seatTile.row);
       return distance <= 1;
     });
-    const showHint = this.isSeated || nearbyBench;
+    const action: BenchAction = this.isSeated ? 'stand' : nearbyBench ? 'sit' : null;
+    if (action !== this.lastBenchAction) { this.lastBenchAction = action; this.onBenchAction?.(action); }
+    const showHint = action !== null;
     this.actionHint.setVisible(showHint);
     if (!showHint) return;
-    this.actionHint.setText(this.isSeated ? 'E  ·  LEVANTAR' : 'E  ·  SENTAR');
+    this.actionHint.setText(this.isSeated ? 'LEVANTAR · E' : 'SENTAR · E');
     this.actionHint.setPosition(this.player.x, this.player.y - 119);
     this.actionHint.setDepth(this.player.depth + 1000);
   }
@@ -188,9 +196,45 @@ export class CampusScene extends Phaser.Scene {
   }
 
   private createStudents(): void {
-    for (const student of STUDENTS) {
-      this.createCharacter(student.tile, student.name, student.palette, false, student.bubble);
+    const destinations: (GridPoint | null)[] = [{ col: 8, row: 7 }, { col: 11, row: 12 }, null, { col: 6, row: 11 }, null, { col: 17, row: 13 }];
+    for (const [index, student] of STUDENTS.entries()) {
+      const character = this.createCharacter(student.tile, student.name, student.palette, false, student.bubble);
+      const destination = destinations[index];
+      if (destination) this.animateDemoStudent(character, student.tile, destination, index);
     }
+  }
+
+  private animateDemoStudent(character: Phaser.GameObjects.Container, start: GridPoint, end: GridPoint, index: number): void {
+    let current = start;
+    let destination = end;
+    const stroll = (): void => {
+      const path = findPath(current, destination, isWalkableTile);
+      if (!path?.length) { this.time.delayedCall(4000, stroll); return; }
+      let step = 0;
+      const move = (): void => {
+        const tile = path[step];
+        if (!tile) {
+          this.stopWalkAnimation(character);
+          destination = destination === end ? start : end;
+          this.time.delayedCall(4500 + index * 550, stroll);
+          return;
+        }
+        // Demonstration students politely wait if the visitor occupies their next tile.
+        if (this.playerTile.col === tile.col && this.playerTile.row === tile.row) {
+          this.stopWalkAnimation(character);
+          this.time.delayedCall(1200, move);
+          return;
+        }
+        const facing = getAvatarFacing(current, tile);
+        this.startWalkAnimation(character, facing);
+        const point = this.tileToScreen(tile);
+        this.tweens.add({ targets: character, x: point.x, y: point.y, duration: 380, ease: 'Linear',
+          onUpdate: () => character.setDepth(character.y + 3),
+          onComplete: () => { current = tile; step++; move(); } });
+      };
+      move();
+    };
+    this.time.delayedCall(1800 + index * 570, stroll);
   }
 
   private createPlayer(): void {
@@ -420,6 +464,8 @@ export class CampusScene extends Phaser.Scene {
     const worldPoint = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
     const fractionalTile = screenToIso(worldPoint, this.origin, TILE_WIDTH, TILE_HEIGHT);
     const target = roundToTile(fractionalTile);
+    const bench = CAMPUS_BENCHES.find(item => item.tile.col === target.col && item.tile.row === target.row);
+    if (bench) { this.moveTo(bench.seatTile, () => this.sitDown()); return; }
     if (!isWalkableTile(target)) return;
     const mark = this.tileToScreen(target);
     const indicator = this.add.graphics().setDepth(-1100);
@@ -458,7 +504,7 @@ export class CampusScene extends Phaser.Scene {
     });
   }
 
-  private toggleBenchSeat(): void {
+  public toggleBenchSeat(): void {
     if (this.isSeated) {
       this.standUp();
       return;

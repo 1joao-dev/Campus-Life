@@ -998,3 +998,11 @@ body.in-game .movement-hint { bottom: 16px; left: calc(50% + 20px); font-size: 1
   body.in-game .movement-hint { display: none; }
   .camera-tools { left: 8px; bottom: calc(78px + env(safe-area-inset-bottom)); flex-direction: column; }
 }
+
+/* Profile identity and touch-friendly contextual interaction. */
+body.in-game .profile-avatar { width: 31px; height: 34px; background: #482238; overflow: hidden; border: 1px solid #b65486; border-radius: 6px; }
+body.in-game .profile-avatar img { width: 28px; height: 46px; object-fit: contain; image-rendering: pixelated; align-self: start; transform: translateY(-1px); }
+.camera-tools .world-action { font-size: 12px; width: auto; padding: 0 12px; background: #9a1959; border-color: #eb82b9; }
+.camera-tools .world-action[hidden] { display: none; }
+body.in-game .nav-button:focus-visible, body.in-game .profile-chip:focus-visible { outline: 2px solid #ffadd9; outline-offset: 2px; }
+@media (max-width:680px) { .camera-tools .world-action { position: fixed; bottom: calc(76px + env(safe-area-inset-bottom)); left: 54px; min-height: 38px; } }
