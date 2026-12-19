@@ -37,3 +37,14 @@ describe('grid pathfinding', () => {
     expect(findPath({ col: 0, row: 0 }, { col: 3, row: 3 }, enclosed)).toBeNull();
   });
 });
+describe('eight-way pathfinding',()=>{
+  it('uses a direct diagonal route in open space',()=>{
+    const open=(p:{col:number;row:number})=>p.row>=0&&p.row<5&&p.col>=0&&p.col<5;
+    expect(findPath({col:0,row:0},{col:3,row:3},open,true)).toEqual([{col:1,row:1},{col:2,row:2},{col:3,row:3}]);
+  });
+  it('does not cut through corners of furniture',()=>{
+    const open=(p:{col:number;row:number})=>p.row>=0&&p.row<3&&p.col>=0&&p.col<3&&!(p.col===1&&p.row===0);
+    const route=findPath({col:0,row:0},{col:1,row:1},open,true);
+    expect(route).toEqual([{col:0,row:1},{col:1,row:1}]);
+  });
+});

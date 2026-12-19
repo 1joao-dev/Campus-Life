@@ -122,3 +122,7 @@ npm run build
 ## Versão 0.4 — Campus explorável
 
 Sete cenários virtuais originais: pátio, biblioteca, cantina, centro de convivência, laboratórios, sala de aula e ginásio. O mapa permite trocar de ambiente; os cenários internos são conceituais e contam com colisões, avatares demonstrativos, chat local e assentos. O canal multiplayer existente permanece restrito ao pátio quando configurado. Os sprites foram redesenhados em pixel art, com animações e opções de aparência preservadas.
+
+## Versão 0.5 — Estúdio de personagens
+
+Motor de sprites próprio, escrito em TypeScript: rasterização ortográfica de formas volumétricas para pixel art com oito vistas, paleta de luz quantizada, roupas e acessórios modulares, quatro quadros de passada, piscar, sentar, acenar e dançar. Editor com rotação, presets e aleatorização, seleção inicial de visual e salvamento local. A* de oito direções com custo isométrico e sem atravessar cantos de móveis; controles por teclado mantido, mouse e toque, zoom por roda. As ações sociais são locais nesta prévia. As sete áreas permanecem exploráveis.
