@@ -126,3 +126,7 @@ Sete cenários virtuais originais: pátio, biblioteca, cantina, centro de conviv
 ## Versão 0.5 — Estúdio de personagens
 
 Motor de sprites próprio, escrito em TypeScript: rasterização ortográfica de formas volumétricas para pixel art com oito vistas, paleta de luz quantizada, roupas e acessórios modulares, quatro quadros de passada, piscar, sentar, acenar e dançar. Editor com rotação, presets e aleatorização, seleção inicial de visual e salvamento local. A* de oito direções com custo isométrico e sem atravessar cantos de móveis; controles por teclado mantido, mouse e toque, zoom por roda. As ações sociais são locais nesta prévia. As sete áreas permanecem exploráveis.
+
+### Versão 0.6 — Campus social
+
+Avatares compactos originais, navegação com miniaturas geradas a partir das salas, busca, favoritos locais e locais visitados. Três novos ambientes virtuais: recepção, auditório e laboratório de informática. Clique em um personagem para ver sua aparência e caminhar até ele; colegas demonstrativos também respondem a um cumprimento local. Marcadores de piso e redirecionamento seguro ao final do tile atual. Interface com dock inferior responsivo. Cenários são interpretações virtuais, não plantas oficiais.

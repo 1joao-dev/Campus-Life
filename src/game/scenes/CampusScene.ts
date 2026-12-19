@@ -5,6 +5,7 @@ import { createCampusEnvironment } from './CampusEnvironment';
 import { createIndoorEnvironment } from './IndoorEnvironment';
 import { PLACES, canWalkInPlace, type PlaceId } from '../world/locations';
 import type { CampusPlayer } from '../world/campus-player';
+import { approachTile, type CharacterCard } from '../world/interactions';
 import { findPath, isoDistance } from '../world/pathfinding';
 import { MOVEMENT_KEYS, movementDirection, type AvatarEmote } from '../world/controls';
 import {
@@ -28,6 +29,8 @@ const WALK_FRAMES: AvatarPose[] = ['stride-a', 'passing-a', 'stride-b', 'passing
 
 interface CharacterAnimationParts {
   sprite: Phaser.GameObjects.Image;
+  card: CharacterCard;
+  halo: Phaser.GameObjects.Ellipse;
   palette: CharacterPalette;
   facing: AvatarFacing;
   pose: AvatarPose;
@@ -136,6 +139,12 @@ export class CampusScene extends Phaser.Scene {
   private readonly onPlaceReady?: (id: PlaceId, count: number) => void;
   private canWalk = (tile: GridPoint): boolean => canWalkInPlace(this.placeId, tile);
   private cameraLevel = 1;
+  private selectedCharacter?: Phaser.GameObjects.Container;
+  private hoverMarker!: Phaser.GameObjects.Graphics;
+  private goalMarker!: Phaser.GameObjects.Graphics;
+  private hoverKey = '';
+  private pendingMove?: { target: GridPoint; complete?: () => void };
+  private readonly onCharacterSelected?: (card: CharacterCard | null) => void;
   private cameraFollowing = false;
 
   constructor(
@@ -143,20 +152,24 @@ export class CampusScene extends Phaser.Scene {
     onLocalMove?: (tile: GridPoint) => void,
     avatarPalette: AvatarPalette = DEFAULT_AVATAR_PALETTE,
     onBenchAction?: (action: BenchAction) => void,
-    onPlaceReady?: (id: PlaceId, count: number) => void
+    onPlaceReady?: (id: PlaceId, count: number) => void,
+    onCharacterSelected?: (card: CharacterCard | null) => void
   ) {
     super('CampusScene');
     this.displayName = displayName;
     this.onLocalMove = onLocalMove;
     this.onBenchAction = onBenchAction;
     this.onPlaceReady = onPlaceReady;
+    this.onCharacterSelected = onCharacterSelected;
     this.avatarPalette = { ...avatarPalette };
   }
 
   create(): void {
-    this.cameras.main.setBackgroundColor('#251b36');
+    this.cameras.main.setBackgroundColor('#293644');
     const place = PLACES[this.placeId];
     this.isReady = false;
+    this.selectedCharacter=undefined;this.onCharacterSelected?.(null);
+    this.pendingMove=undefined;this.hoverKey='';
     this.playerTile = { ...place.start };
     this.isWalking = false;
     this.isSeated = false;
@@ -167,7 +180,11 @@ export class CampusScene extends Phaser.Scene {
     this.heldKeys.clear();
     this.remotePlayers.clear(); this.remoteTiles.clear(); this.remoteAvatarKeys.clear();
     this.origin = this.placeId === 'patio' ? { x: 556, y: 176 } : { x: 584, y: 188 };
-    if (this.placeId === 'patio') createCampusEnvironment(this, (tile) => this.tileToScreen(tile));
+    if (this.placeId === 'patio') {
+      createCampusEnvironment(this, (tile) => this.tileToScreen(tile));
+      this.addPortal({col:12.4,row:4.75},'Recepção','recepcao',-27);
+      this.addPortal({col:17,row:8},'Cantina','cantina',-52);
+    }
     else {
       createIndoorEnvironment(this, (tile) => this.tileToScreen(tile), place);
       const exit = this.tileToScreen({ col: -.5, row: place.rows - .95 });
@@ -175,9 +192,11 @@ export class CampusScene extends Phaser.Scene {
         .on('pointerdown', () => this.travelTo('patio'));
     }
 
+    this.hoverMarker=this.add.graphics().setDepth(-1100);
+    this.goalMarker=this.add.graphics().setDepth(-1099);
     this.createStudents();
     this.createPlayer();
-    this.cameraLevel = this.scale.width < 680 ? 1.75 : 1;
+    this.cameraLevel = this.scale.width < 680 ? 2.1 : 1;
     this.cameraFollowing = this.cameraLevel > 1;
     this.updateCamera();
     this.scale.on('resize', this.updateCamera, this);
@@ -195,6 +214,8 @@ export class CampusScene extends Phaser.Scene {
     }).setOrigin(0.5).setDepth(10000).setVisible(false);
 
     this.input.on('pointerdown', this.handlePointer, this);
+    this.input.on('pointermove', this.handleHover, this);
+    this.input.on('gameout', this.clearHover,this);
     this.input.keyboard?.on('keydown', this.handleKeyboard, this);
     this.input.keyboard?.on('keyup', this.handleKeyUp, this);
     this.game.events.on(Phaser.Core.Events.BLUR,this.clearHeldKeys,this);
@@ -202,6 +223,8 @@ export class CampusScene extends Phaser.Scene {
     this.events.once('shutdown', () => {
       this.isReady = false;
       this.input.off('pointerdown', this.handlePointer, this);
+      this.input.off('pointermove', this.handleHover,this);
+      this.input.off('gameout', this.clearHover,this);
       this.input.keyboard?.off('keydown', this.handleKeyboard, this);
       this.input.keyboard?.off('keyup', this.handleKeyUp, this);
       this.input.off('wheel',this.handleWheel,this);
@@ -340,6 +363,7 @@ export class CampusScene extends Phaser.Scene {
     const parts = this.characterParts.get(this.player);
     if (!parts) return;
     parts.palette = { ...palette };
+    parts.card.palette={...palette};
     this.setPose(parts, parts.pose);
   }
 
@@ -406,6 +430,7 @@ export class CampusScene extends Phaser.Scene {
     parts?.blinkTimer?.remove(false);
     parts?.blinkEnd?.remove(false);
     parts?.bubbleTimer?.remove(false);
+    if(this.selectedCharacter===character)this.clearSelection();
     this.activeCharacters.delete(character);
     this.characterParts.delete(character);
     character.destroy();
@@ -416,17 +441,25 @@ export class CampusScene extends Phaser.Scene {
     name: string,
     palette: CharacterPalette,
     isPlayer: boolean,
-    bubble?: string
+    bubble?: string,
+    online = false
   ): Phaser.GameObjects.Container {
     const position = this.tileToScreen(tile);
     const character = this.add.container(position.x, position.y).setDepth(position.y + 3);
     const shadow = this.add.ellipse(0, 1, 29, 12, 0x2c383b, 0.25);
-    if (isPlayer) character.add(this.add.ellipse(0, 1, 40, 18, 0xffd5e7, 0.4).setStrokeStyle(2, 0xd7006e, 0.95));
+    const halo=this.add.ellipse(0,1,39,17,0xffd5e7,.28).setStrokeStyle(2,isPlayer?0xd7006e:0xf5cc77,.95).setVisible(isPlayer);
+    character.add(halo);
     const facing: AvatarFacing = isPlayer ? this.currentFacing : 'east';
     const sprite = this.add.image(0, 0, this.avatarTexture(palette, facing, 'idle'))
       .setOrigin(0.5, .965).setDisplaySize(AVATAR_PIXEL_WIDTH * AVATAR_SCALE, AVATAR_PIXEL_HEIGHT * AVATAR_SCALE);
     character.add([shadow, sprite]);
-    const parts: CharacterAnimationParts={sprite,palette,facing,pose:'idle'};
+    const parts: CharacterAnimationParts={sprite,palette,facing,pose:'idle',halo,card:{name,palette:{...palette},kind:isPlayer?'self':online?'online':'demo'}};
+    sprite.setInteractive(new Phaser.Geom.Rectangle(6,3,AVATAR_PIXEL_WIDTH-12,AVATAR_PIXEL_HEIGHT-6),Phaser.Geom.Rectangle.Contains);
+    sprite.on('pointerdown',(_p:Phaser.Input.Pointer,_x:number,_y:number,event:Phaser.Types.Input.EventData)=>{
+      event.stopPropagation();this.selectCharacter(character);
+    });
+    sprite.on('pointerover',()=>{this.clearHover();if(!isPlayer)halo.setVisible(true);});
+    sprite.on('pointerout',()=>{if(!isPlayer&&this.selectedCharacter!==character)halo.setVisible(false);});
     this.characterParts.set(character,parts);
     this.activeCharacters.add(character);
     parts.blinkTimer=this.time.addEvent({delay:3400+Math.floor(Math.random()*1700),loop:true,callback:()=>{
@@ -436,7 +469,7 @@ export class CampusScene extends Phaser.Scene {
     }});
     const nameTag = this.add.text(0, -AVATAR_PIXEL_HEIGHT * AVATAR_SCALE - 7, name, {
       fontFamily: 'Inter, sans-serif', fontSize: '11px', fontStyle: 'bold', color: '#ffffff',
-      backgroundColor: isPlayer ? '#a71965' : '#362d40', padding: { x: 6, y: 3 }
+      backgroundColor: isPlayer ? '#a71965' : '#29333d', padding: { x: 5, y: 3 }
     }).setOrigin(0.5);
     character.add(nameTag);
     if (!isPlayer) nameTag.setAlpha(.86);
@@ -498,7 +531,7 @@ export class CampusScene extends Phaser.Scene {
     const avatarKey = JSON.stringify(palette);
 
     if (!existing) {
-      const character = this.createCharacter({ ...player.tile }, name, palette, false);
+      const character = this.createCharacter({ ...player.tile }, name, palette, false, undefined,true);
       this.remotePlayers.set(player.userId, character);
       this.remoteTiles.set(player.userId, { ...player.tile });
       this.remoteAvatarKeys.set(player.userId, avatarKey);
@@ -508,7 +541,7 @@ export class CampusScene extends Phaser.Scene {
     if (this.remoteAvatarKeys.get(player.userId) !== avatarKey) {
       this.tweens.killTweensOf(existing);
       this.destroyCharacter(existing);
-      const updatedCharacter = this.createCharacter({ ...player.tile }, name, palette, false);
+      const updatedCharacter = this.createCharacter({ ...player.tile }, name, palette, false, undefined,true);
       this.remotePlayers.set(player.userId, updatedCharacter);
       this.remoteTiles.set(player.userId, { ...player.tile });
       this.remoteAvatarKeys.set(player.userId, avatarKey);
@@ -566,21 +599,82 @@ export class CampusScene extends Phaser.Scene {
     };
   }
 
+  private addPortal(tile:GridPoint,label:string,id:PlaceId,offsetY:number):void {
+    const p=this.tileToScreen(tile);
+    const tag=this.add.text(p.x,p.y+offsetY,label+'  ›',{fontFamily:'Inter, sans-serif',fontSize:'12px',fontStyle:'bold',color:'#ffffff',backgroundColor:'#a51e61',padding:{x:7,y:4}}).setOrigin(.5).setDepth(8500);
+    tag.setInteractive({useHandCursor:true}).on('pointerdown',(_p:Phaser.Input.Pointer,_x:number,_y:number,event:Phaser.Types.Input.EventData)=>{event.stopPropagation();this.travelTo(id);});
+  }
+
+  private selectCharacter(character:Phaser.GameObjects.Container):void{
+    if(!this.isReady||this.changingPlace)return;
+    this.clearSelection();
+    const parts=this.characterParts.get(character);
+    if(!parts)return;
+    this.selectedCharacter=character;
+    parts.halo.setVisible(true);
+    this.onCharacterSelected?.({...parts.card,palette:{...parts.card.palette}});
+  }
+
+  public clearSelection():void{
+    if(this.selectedCharacter&&this.selectedCharacter!==this.player)this.characterParts.get(this.selectedCharacter)?.halo.setVisible(false);
+    this.selectedCharacter=undefined;
+    this.onCharacterSelected?.(null);
+  }
+
+  public approachSelected(greet=false):boolean{
+    const character=this.selectedCharacter;
+    if(!character||character===this.player||!this.isReady||!this.activeCharacters.has(character))return false;
+    const target=roundToTile(screenToIso(character,this.origin,TILE_WIDTH,TILE_HEIGHT));
+    const tile=approachTile(this.playerTile,target,this.canWalk);
+    if(!tile)return false;
+    if(this.isSeated)this.standUp();
+    this.moveTo(tile,()=>{
+      if(!this.activeCharacters.has(character))return;
+      const now=roundToTile(screenToIso(character,this.origin,TILE_WIDTH,TILE_HEIGHT));
+      this.currentFacing=getAvatarFacing(this.playerTile,now);
+      this.setCharacterFacing(this.player,this.currentFacing);
+      if(greet){
+        this.playEmote('wave');this.showChatBubble('Olá!');
+        if(this.characterParts.get(character)?.card.kind==='demo')this.time.delayedCall(650,()=>{
+          if(this.activeCharacters.has(character))this.addSpeechBubble(character,'Oi! Tudo bem?',2800);
+        });
+      }
+    });
+    return true;
+  }
+
+  private tileUnderPointer(pointer:Phaser.Input.Pointer):GridPoint{
+    return roundToTile(screenToIso(this.cameras.main.getWorldPoint(pointer.x,pointer.y),this.origin,TILE_WIDTH,TILE_HEIGHT));
+  }
+
+  private paintTile(g:Phaser.GameObjects.Graphics,target:GridPoint,goal=false):void{
+    const mark=this.tileToScreen(target);
+    g.clear().lineStyle(goal?3:2,goal?0xff5d9f:0xffffff,goal?.95:.74).fillStyle(goal?0xe9448c:0xffffff,goal?.32:.14);
+    const diamond=[new Phaser.Geom.Point(mark.x,mark.y-TILE_HEIGHT/2+2),new Phaser.Geom.Point(mark.x+TILE_WIDTH/2-3,mark.y),new Phaser.Geom.Point(mark.x,mark.y+TILE_HEIGHT/2-2),new Phaser.Geom.Point(mark.x-TILE_WIDTH/2+3,mark.y)];
+    g.fillPoints(diamond,true).strokePoints(diamond,true);
+    if(goal)g.fillStyle(0xffffff,.9).fillCircle(mark.x,mark.y,3);
+  }
+
+  private clearHover():void{this.hoverKey='';this.hoverMarker?.clear();}
+  private handleHover(pointer:Phaser.Input.Pointer):void{
+    if(!this.isReady||this.changingPlace)return;
+    const target=this.tileUnderPointer(pointer),key=target.col+':'+target.row;
+    if(key===this.hoverKey)return;
+    this.hoverKey=key;
+    this.hoverMarker.clear();
+    const seat=PLACES[this.placeId].seats.find(s=>s.tile.col===target.col&&s.tile.row===target.row);
+    if(seat)this.paintTile(this.hoverMarker,seat.seatTile);
+    else if(this.canWalk(target))this.paintTile(this.hoverMarker,target);
+  }
+
   private handlePointer(pointer: Phaser.Input.Pointer): void {
     if (!this.isReady || this.changingPlace) return;
+    this.clearSelection();
     if (this.isSeated) this.standUp();
-    const worldPoint = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
-    const fractionalTile = screenToIso(worldPoint, this.origin, TILE_WIDTH, TILE_HEIGHT);
-    const target = roundToTile(fractionalTile);
-    const bench = PLACES[this.placeId].seats.find(item => item.tile.col === target.col && item.tile.row === target.row);
+    const target=this.tileUnderPointer(pointer);
+    const bench = PLACES[this.placeId].seats.find(item => (item.tile.col === target.col && item.tile.row === target.row)||(item.seatTile.col===target.col&&item.seatTile.row===target.row));
     if (bench) { this.moveTo(bench.seatTile, () => this.sitDown()); return; }
     if (!this.canWalk(target)) return;
-    const mark = this.tileToScreen(target);
-    const indicator = this.add.graphics().setDepth(-1100);
-    indicator.lineStyle(3, 0xe13390, 0.9).fillStyle(0xffcee7, 0.52);
-    const diamond = [new Phaser.Geom.Point(mark.x, mark.y - TILE_HEIGHT / 2 + 2), new Phaser.Geom.Point(mark.x + TILE_WIDTH / 2 - 3, mark.y), new Phaser.Geom.Point(mark.x, mark.y + TILE_HEIGHT / 2 - 2), new Phaser.Geom.Point(mark.x - TILE_WIDTH / 2 + 3, mark.y)];
-    indicator.fillPoints(diamond, true).strokePoints(diamond, true);
-    this.tweens.add({ targets: indicator, alpha: 0, duration: 650, onComplete: () => indicator.destroy() });
     this.moveTo(target);
   }
 
@@ -665,13 +759,16 @@ export class CampusScene extends Phaser.Scene {
   }
 
   private moveTo(target: GridPoint, onComplete?: () => void): void {
+    if(this.isWalking){this.pendingMove={target,complete:onComplete};this.paintTile(this.goalMarker,target,true);return;}
     const path = findPath(this.playerTile, target, this.canWalk, true);
     if (!path) return;
     if (path.length === 0) {
+      this.goalMarker.clear();
       onComplete?.();
       return;
     }
 
+    this.paintTile(this.goalMarker,target,true);
     this.cancelEmote(false);
     this.tweens.killTweensOf(this.player);
     this.stopWalkAnimation(this.player, false);
@@ -680,6 +777,7 @@ export class CampusScene extends Phaser.Scene {
       const nextTile = path[stepIndex];
       if (!nextTile) {
         this.stopWalkAnimation(this.player);
+        this.goalMarker.clear();
         onComplete?.();
         return;
       }
@@ -701,6 +799,11 @@ export class CampusScene extends Phaser.Scene {
           this.playerTile = nextTile;
           if (this.placeId === 'patio') this.onLocalMove?.({ col: nextTile.col, row: nextTile.row });
           this.player.setDepth(nextPosition.y + 3);
+          if(this.pendingMove){
+            const pending=this.pendingMove;this.pendingMove=undefined;
+            this.stopWalkAnimation(this.player);this.goalMarker.clear();
+            this.moveTo(pending.target,pending.complete);return;
+          }
           stepIndex += 1;
           moveNext();
         }

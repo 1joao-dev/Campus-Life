@@ -53,7 +53,7 @@ function createBackdrop(scene: Phaser.Scene): void {
   const bands = 32;
   for (let i = 0; i < bands; i++) {
     const t = i / (bands - 1);
-    const r = Math.round(42 + t * 28), green = Math.round(30 + t * 22), b = Math.round(59 + t * 26);
+    const r = Math.round(34 + t * 23), green = Math.round(48 + t * 25), b = Math.round(65 + t * 23);
     box(g, 0, i * h / bands, w, h / bands + 1, (r << 16) | (green << 8) | b);
   }
   g.fillStyle(0xeecb9c, .06).fillCircle(w * .82, 138, 79);
@@ -61,12 +61,13 @@ function createBackdrop(scene: Phaser.Scene): void {
   // A restrained horizon silhouette; the interactive world remains a separate modular map.
   for (let i = 0; i < 25; i++) {
     const x = i * 58 - 30, height = 26 + (i * 43 % 64);
-    g.fillStyle(0x211c34, .2).fillRect(x, 263 - height, 46, height);
+    g.fillStyle(0x1a2836, .25).fillRect(x, 263 - height, 46, height);
   }
 }
 
 function createGround(scene: Phaser.Scene, project: Project): void {
   const g = scene.add.graphics().setDepth(-1400);
+  g.fillStyle(0x14232e,.24).fillEllipse(618,532,1160,340);
   const a = project({ col: -.5, row: -.5 }), b = project({ col: CAMPUS_GRID.columns - .5, row: -.5 });
   const c = project({ col: CAMPUS_GRID.columns - .5, row: CAMPUS_GRID.rows - .5 }), d = project({ col: -.5, row: CAMPUS_GRID.rows - .5 });
   const down = (p: Point, y: number): Point => pt(p.x, p.y + y);
