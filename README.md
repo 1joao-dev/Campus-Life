@@ -25,7 +25,7 @@ A interface e o mundo foram alinhados à identidade aprovada do Campus Life:
 - Fachada acadêmica conceitual construída por planos, paredes, telhado, janelas e letreiro separados.
 - Piso, gramado, árvores, canteiros, postes, lixeiras, bancos e mesas como elementos independentes do cenário.
 - Colisões próprias para a fachada e para os objetos do pátio.
-- Interação inicial com bancos: aproxime-se, pressione E para sentar e E novamente para levantar.
+- Bancos interativos por clique, botão contextual ou tecla E; aproxime-se para sentar ou levantar.
 - Editor de avatar com tons de pele, cores de cabelo/roupa/calça, penteados, roupas e acessórios; aparência salva no navegador.
 - Avatares originais desenhados em canvas pixel art, sem dependência de atlas externo, com quatro direções, passada alternada e pose de sentado.
 - Prévia do avatar em tempo real, câmera com zoom e acompanhamento do personagem, indicador de clique e balões de fala.
@@ -33,7 +33,7 @@ A interface e o mundo foram alinhados à identidade aprovada do Campus Life:
 - Seis personagens demonstrativos e um avatar controlado pelo visitante.
 - Movimentação por WASD, setas do teclado ou clique no piso.
 - Busca de caminho e bloqueio de edifícios/mobiliário.
-- Tela de entrada com escolha de apelido.
+- Tela de entrada com prévia animada do próprio pátio, estudantes em movimento, mensagens motivacionais rotativas, controle de pausa e acesso demonstrativo por apelido.
 - Painéis demonstrativos de perfil, comunidade, mochila, loja, eventos, conquistas, cursos, atléticas, mapa e configurações.
 - Cliente multiplayer preparado para Supabase Realtime: presença, posição de avatares e chat ao vivo no pátio principal.
 - Sem credenciais do Supabase, o jogo permanece em modo demonstrativo local.
@@ -50,7 +50,7 @@ A interface e o mundo foram alinhados à identidade aprovada do Campus Life:
 - **Vitest** — testes unitários.
 - **GitHub Actions** — validação automatizada.
 
-O motor Phaser é carregado sob demanda quando o estudante entra no campus, reduzindo o peso inicial da tela de entrada.
+O motor Phaser é carregado de forma assíncrona para a prévia animada da tela inicial, com ilustração alternativa em caso de falha. A prévia é encerrada ao entrar no jogo.
 
 ## Requisitos
 
