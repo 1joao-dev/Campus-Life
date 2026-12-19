@@ -3,7 +3,7 @@ import { PLACE_LIST, canWalkInPlace } from '../src/game/world/locations';
 import { findPath } from '../src/game/world/pathfinding';
 
 describe('campus destinations',()=>{
-  it('has seven distinct playable destinations',()=>expect(new Set(PLACE_LIST.map(p=>p.id)).size).toBe(7));
+  it('has ten distinct playable destinations',()=>expect(new Set(PLACE_LIST.map(p=>p.id)).size).toBe(10));
   for(const place of PLACE_LIST) it(place.name+' has reachable entrances, actors and seats',()=>{
     const canWalk=(tile:{col:number;row:number})=>canWalkInPlace(place.id,tile);
     expect(canWalk(place.start)).toBe(true);

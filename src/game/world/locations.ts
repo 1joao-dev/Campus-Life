@@ -1,8 +1,8 @@
 import type { GridPoint } from './isometric';
 import { CAMPUS_BENCHES, CAMPUS_GRID, PLAYER_START, isWalkableTile } from './campus-layout';
 
-export type PlaceId = 'patio' | 'biblioteca' | 'cantina' | 'convivencia' | 'laboratorio' | 'sala' | 'ginasio';
-export type FurnitureKind = 'shelf' | 'study' | 'chair' | 'counter' | 'cafe' | 'sofa' | 'plant' | 'lab' | 'cabinet' | 'desk' | 'teacher' | 'bleacher' | 'hoop' | 'screen';
+export type PlaceId = 'patio' | 'biblioteca' | 'cantina' | 'convivencia' | 'laboratorio' | 'sala' | 'ginasio' | 'recepcao' | 'auditorio' | 'informatica';
+export type FurnitureKind = 'shelf' | 'study' | 'chair' | 'counter' | 'cafe' | 'sofa' | 'plant' | 'lab' | 'cabinet' | 'desk' | 'teacher' | 'bleacher' | 'hoop' | 'screen' | 'computer' | 'stage' | 'theater' | 'reception';
 export interface Fixture { kind: FurnitureKind; col: number; row: number; w: number; d: number; color?: number }
 export interface Seat { tile: GridPoint; seatTile: GridPoint }
 export interface Place {
@@ -31,6 +31,15 @@ export const PLACES: Record<PlaceId,Place>={
   sala:{...common,id:'sala',name:'Sala de aula',icon:'▦',description:'Aulas, trabalhos e projetos',floor:[0xd6cebf,0xe1d9c8,0xdad1c3,0xe5ddcf],wall:0xf1e5d8,accent:0xa75c75,
     fixtures:[f('screen',4,0,8,1,0x386759),f('teacher',6,2,3,1),...([4,7,9].flatMap(row=>[f('desk',2,row,2,1),f('desk',6,row,2,1),f('desk',11,row,2,1)])),f('plant',15,1),f('cabinet',1,0,2,1)],
     seats:[seat(2,4,2,5),seat(6,4,6,5),seat(11,4,11,5),seat(2,7,2,8),seat(6,7,6,8),seat(11,7,11,8),seat(2,9,2,10),seat(6,9,6,10),seat(11,9,11,10)],students:[t(4,6),t(9,6),t(13,7),t(13,10)]},
+  recepcao:{...common,id:'recepcao',name:'Recepção',icon:'⌂',description:'Boas-vindas e atendimento acadêmico',floor:[0xe5d9ce,0xdccbc2,0xeae1d7,0xe4d8c7],wall:0xf3e1e5,accent:0xb11b64,
+    fixtures:[f('reception',5,1,7,2,0x9b345f),f('cabinet',6,0,5,1,0xe3b9c9),f('sofa',1,4,4,1,0x4b7e85),f('sofa',12,4,4,1,0xba678a),f('study',2,7,2,1,0xc8966e),f('study',13,7,2,1,0xc8966e),f('plant',1,1),f('plant',15,1),f('plant',1,11),f('plant',15,11)],
+    seats:[seat(2,4,2,5),seat(4,4,4,5),seat(13,4,13,5),seat(15,4,15,5)],students:[t(6,4),t(10,5),t(4,10),t(12,10)]},
+  auditorio:{...common,id:'auditorio',name:'Auditório',icon:'♫',description:'Palestras, apresentações e eventos',floor:[0x8d809b,0x95869f,0x9c8ca5,0x91819b],wall:0xc6b6cd,accent:0x8f3567,
+    fixtures:[f('stage',3,1,11,2,0x856365),f('screen',5,0,7,1,0x374658),...([5,7,9].flatMap(row=>[f('theater',2,row,5,1,0xa34268),f('theater',10,row,5,1,0xa34268)])),f('plant',1,1),f('plant',15,1)],
+    seats:[seat(3,5,3,6),seat(5,5,5,6),seat(11,5,11,6),seat(13,5,13,6),seat(3,7,3,8),seat(11,7,11,8),seat(5,9,5,10),seat(13,9,13,10)],students:[t(8,4),t(8,7),t(4,11),t(12,11)]},
+  informatica:{...common,id:'informatica',name:'Lab. de informática',icon:'▣',description:'Tecnologia, estudos e projetos',floor:[0xadb9ba,0xbac5c5,0xc4cecb,0xb3bfc1],wall:0xdce8e8,accent:0x397d91,
+    fixtures:[f('screen',5,0,7,1,0x223c51),...([3,7].flatMap(row=>[f('computer',2,row,5,1,0x9f8b79),f('computer',10,row,5,1,0x9f8b79)])),f('cabinet',1,0,3,1,0x658a9b),f('cabinet',13,0,3,1,0x658a9b),f('plant',1,11),f('plant',15,11)],
+    seats:[seat(3,3,3,4),seat(5,3,5,4),seat(11,3,11,4),seat(13,3,13,4),seat(3,7,3,8),seat(5,7,5,8),seat(11,7,11,8),seat(13,7,13,8)],students:[t(8,3),t(8,5),t(4,11),t(12,11)]},
   ginasio:{...common,id:'ginasio',name:'Ginásio',icon:'◉',description:'Esporte e atléticas',floor:[0xbe966b,0xc9a477,0xd7b27d,0xc8a477],wall:0xd6dfda,accent:0x3d7b87,
     fixtures:[f('bleacher',2,0,5,2,0x4b7f95),f('bleacher',10,0,5,2,0x4b7f95),f('hoop',0,6),f('hoop',16,6),f('plant',1,11),f('plant',15,11)],
     seats:[seat(4,1,4,2),seat(12,1,12,2)]}

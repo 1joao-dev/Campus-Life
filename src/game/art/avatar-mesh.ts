@@ -1,9 +1,9 @@
 import type { AvatarFacing, AvatarPalette } from '../world/avatar';
 
 export type AvatarPose = 'idle' | 'blink' | 'stride-a' | 'stride-b' | 'passing-a' | 'passing-b' | 'seated' | 'wave-a' | 'wave-b' | 'dance-a' | 'dance-b';
-export const AVATAR_PIXEL_WIDTH = 48;
-export const AVATAR_PIXEL_HEIGHT = 64;
-export const AVATAR_SCALE = 1.55;
+export const AVATAR_PIXEL_WIDTH = 40;
+export const AVATAR_PIXEL_HEIGHT = 52;
+export const AVATAR_SCALE = 1.75;
 type V = [number, number, number];
 type Axes = [V,V,V];
 type Material = { base: number; lights: number[] };
@@ -24,7 +24,7 @@ function color(base:number,factor:number):number {
 const MATERIAL_CACHE=new Map<number,Material>();
 const material=(base:number):Material=>{
   let m=MATERIAL_CACHE.get(base);
-  if(!m){m={base,lights:[.57,.73,.88,1.02,1.16,1.32].map(k=>color(base,k))};MATERIAL_CACHE.set(base,m);}
+  if(!m){m={base,lights:[.64,.79,.92,1.04,1.16,1.29].map(k=>color(base,k))};MATERIAL_CACHE.set(base,m);}
   return m;
 };
 const YAW: Record<AvatarFacing,number>={east:45,south:-45,north:135,west:-135,'south-east':0,'north-east':90,'south-west':-90,'north-west':180};
@@ -57,7 +57,7 @@ function buildAvatar(palette:AvatarPalette,pose:AvatarPose):Solid[]{
   const sway=dance?(pose==='dance-a'?-1.4:1.4):0;
   const low=sit?-9.5:passing?-.8:dance?-1.4:0;
   const body=(x:number,y:number,z:number):V=>[x+sway,y+low,z];
-  // Proportionally small shoulders and long tapered pants give the students their own silhouette.
+  // Compact student silhouette: short legs, oversized expressive head and broad sneakers.
   for(const side of [-1,1]){
     const phase=motion*side;
     const hip=body(side*3.05,23,0);
@@ -119,11 +119,12 @@ function buildAvatar(palette:AvatarPalette,pose:AvatarPose):Solid[]{
     if(raised)round(add(hand,[1.65,-.45,1]),[1,1.6,.9],skin);
   }
   round(body(0,37.3,0),[3.2,3.5,3],skin);
-  // Head modeled as a rounded, stylised portrait with distinct chin, ears and coiffure.
+  const faceStart=solids.length;
+  // Original toy-like portrait, with readable eyes and rounded geometric cheeks.
   const H=body(0,45,.2);
   const head=(x:number,y:number,z:number):V=>add(H,[x,y,z]);
-  round(H,[9.3,10.0,7.7],skin);
-  round(head(0,-4.7,1.3),[7.6,5.9,6.6],skin);
+  round(H,[9.4,9.0,7.55],skin);
+  round(head(0,-4.15,1.3),[8.0,5.7,6.65],skin);
   for(const side of [-1,1]){ round(head(side*8.65,-1.7,.1),[1.9,2.75,2.1],skin);round(head(side*9.05,-1.6,1.18),[.78,1.5,.87],color(skin,.78)); }
   // Softly angular side-swept hair, not an imported game sprite.
   if(palette.hairStyle==='long'||palette.hairStyle==='bun'||palette.hairStyle==='braids'||palette.hairStyle==='wavy'){
@@ -147,7 +148,7 @@ function buildAvatar(palette:AvatarPalette,pose:AvatarPose):Solid[]{
     round(head(0,1.05,-4),[8.95,4.9,4.4],hair);
   }else if(palette.hairStyle==='cap'){
     round(head(0,4.5,-.35),[9.6,6.35,8.0],shirt);
-    box(head(0,1.45,7.1),[8.4,1.05,4.45],shirt);
+    box(head(0,2.4,7.1),[8.4,1.05,4.45],shirt);
     box(head(0,4.8,7.20),[2.1,1.45,.65],accent);
     round(head(0,1.2,-4.7),[8.9,3.3,3.4],hair);
   }else{
@@ -163,13 +164,14 @@ function buildAvatar(palette:AvatarPalette,pose:AvatarPose):Solid[]{
     const x=side*3.5,z=6.98;
     if(pose==='blink')box(head(x,.0,z+.2),[1.65,.38,.42],0x332831);
     else{
-      round(head(x,.15,z),[1.77,1.58,.83],0xf8eee1);
-      round(head(x+.18,.05,z+.64),[.90,1.26,.43],0x302936);
-      round(head(x-.13,.51,z+.95),[.42,.44,.20],0xffffff);
+      box(head(x,.15,z),[1.75,1.85,.83],0xfff4e8);
+      box(head(x+.18,.05,z+.84),[.92,1.42,.46],0x302936);
+      box(head(x-.19,.67,z+1.17),[.43,.5,.20],0xffffff);
     }
     round(head(x,2.24,z-.42),[1.95,.43,.53],hair);
   }
-  round(head(0,-1.65,7.4),[1.26,1.38,1.54],skin);
+  for(const side of [-1,1])round(head(side*5.7,-2.6,7.1),[1.45,.68,.55],color(skin,.96));
+  round(head(0,-1.65,7.55),[1.1,.9,1.14],skin);
   round(head(0,-4.4,7.17),[2.05,.46,.54],color(skin,.57));
   round(head(.1,-4.88,6.97),[1.5,.35,.38],color(skin,1.13));
   if(palette.accessory==='glasses'||palette.accessory==='sunglasses'){
@@ -190,10 +192,26 @@ function buildAvatar(palette:AvatarPalette,pose:AvatarPose):Solid[]{
     }
     for(let i=0;i<=8;i++){const a=Math.PI*i/8;round(head(Math.cos(a)*9.5,Math.sin(a)*11,-.8),[1.0,1.0,1.7],trim);}
   }
+  // Sculpt compact proportions without flattening the face or changing the poses.
+  const pivot=37+low;
+  for(const [i,solid] of solids.entries()){
+    const facial=i>=faceStart;
+    const factors:V=facial?[1.10,.99,1.06]:[1.04,.69,1.04];
+    solid.center=facial
+      ? [sway+(solid.center[0]-sway)*factors[0],pivot*.69+(solid.center[1]-pivot)*factors[1],solid.center[2]*factors[2]]
+      : [solid.center[0]*factors[0],solid.center[1]*factors[1],solid.center[2]*factors[2]];
+    for(let k=0;k<3;k++){
+      const a=solid.axes[k]!;
+      const scaled:V=[a[0]*factors[0],a[1]*factors[1],a[2]*factors[2]];
+      solid.radii=[...solid.radii] as V;
+      solid.radii[k]=solid.radii[k]!*Math.hypot(...scaled);
+    }
+    // Horizontal / vertical axes stay orthogonal; tilted limbs keep their original solid basis.
+  }
   return solids;
 }
 
-const WIDTH=AVATAR_PIXEL_WIDTH,HEIGHT=AVATAR_PIXEL_HEIGHT,S=1.075;
+const WIDTH=AVATAR_PIXEL_WIDTH,HEIGHT=AVATAR_PIXEL_HEIGHT,S=1.02;
 const CENTER_X=WIDTH/2,GROUND_Y=HEIGHT-5;
 const toLocal=(v:V,axes:Axes,radii:V):V=>[dot(v,axes[0])/radii[0],dot(v,axes[1])/radii[1],dot(v,axes[2])/radii[2]];
 function lighting(normal:V,solid:Solid,v:View):number{
@@ -242,7 +260,7 @@ export function renderAvatarPixels(palette:AvatarPalette,facing:AvatarFacing='ea
     let c=rgb[i]!;
     if(own<0){
       if(!neighbors.some(n=>owners[n]!>=0))continue;
-      c=0x302b37;
+      c=0x302735;
     }else{
       const seam=neighbors.some(n=>owners[n]!>=0&&owners[n]!==own&&depths[i]!-depths[n]!>2.25&&solids[owners[n]!]!.material.base!==solids[own]!.material.base);
       if(seam)c=color(c,.77);

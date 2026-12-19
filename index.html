@@ -55,7 +55,7 @@
         </header>
 
         <aside class="side-nav" aria-label="Menu do Campus Life">
-          <div class="side-nav-label">CAMPUS</div>
+          
           <button class="nav-button is-selected" type="button" data-panel="profile" aria-label="Perfil">
             <span class="nav-icon"><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-profile"></use></svg></span><small>Perfil</small>
           </button>
@@ -87,7 +87,7 @@
             <span class="nav-icon"><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-athletics"></use></svg></span><small>Atléticas</small>
           </button>
           <button class="nav-button" type="button" data-panel="map" aria-label="Mapa">
-            <span class="nav-icon"><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-map"></use></svg></span><small>Mapa</small>
+            <span class="nav-icon"><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-map"></use></svg></span><small>Locais</small>
           </button>
           <div class="side-nav-spacer"></div>
           <button class="nav-button nav-settings" type="button" data-panel="settings" aria-label="Configurações">
@@ -108,6 +108,11 @@
           <div id="info-panel-content" class="info-panel-content"></div>
         </aside>
 
+        <aside id="character-card" class="character-card" aria-label="Personagem selecionado" hidden>
+          <button id="character-card-close" type="button" class="panel-close" aria-label="Fechar personagem">×</button>
+          <div class="character-card-top"><img id="character-card-art" alt="Avatar selecionado"><div><strong id="character-card-name"></strong><small id="character-card-status"></small></div></div>
+          <div id="character-card-actions" class="character-card-actions"></div>
+        </aside>
         <div class="camera-tools" aria-label="Controles da câmera">
           <button type="button" id="zoom-in" aria-label="Aproximar câmera" title="Aproximar">+</button>
           <button type="button" id="zoom-out" aria-label="Afastar câmera" title="Afastar">−</button>
@@ -115,7 +120,7 @@
           <button type="button" id="bench-action" class="world-action" hidden>Sentar</button>
         </div>
 
-        <aside class="event-card">
+        <aside class="event-card" hidden>
           <div class="event-card-top"><span class="event-icon">✦</span><span>AGENDA DO CAMPUS</span></div>
           <strong>Semana de boas-vindas</strong>
           <p>Conheça os espaços, encontre colegas e descubra o que acontece na Afya.</p>
@@ -148,7 +153,7 @@
           <span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span>
           <span class="hint-divider">ou</span>
           <span class="keycap">↑</span><span class="keycap">←</span><span class="keycap">↓</span><span class="keycap">→</span>
-          <span class="hint-copy">mover personagem · clique no piso para caminhar</span>
+          <span class="hint-copy">Clique no piso para andar · no avatar para interagir</span>
         </div>
       </div>
 
@@ -183,7 +188,7 @@
               </div>
             </div>
             <div class="intro-feature-row" aria-label="Recursos da prévia">
-              <div class="intro-feature"><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-map"></use></svg><div><strong>Explore</strong><small>Explore os 7 ambientes</small></div></div>
+              <div class="intro-feature"><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-map"></use></svg><div><strong>Explore</strong><small>Explore os 10 ambientes</small></div></div>
               <div class="intro-feature"><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-shirt"></use></svg><div><strong>Personalize</strong><small>Crie seu estudante</small></div></div>
               <div class="intro-feature"><svg class="pixel-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-chat"></use></svg><div><strong>Converse</strong><small>Experimente o chat local</small></div></div>
             </div>
@@ -211,7 +216,7 @@
             <p class="login-footnote">Projeto independente em fase de demonstração.</p>
           </aside>
 
-          <footer class="welcome-bottom"><span>Campus Life</span><span>Um novo jeito de viver a faculdade.</span><span>Versão 0.5 · Prévia</span></footer>
+          <footer class="welcome-bottom"><span>Campus Life</span><span>Um novo jeito de viver a faculdade.</span><span>Versão 0.6 · Prévia</span></footer>
         </div>
       </section>
     </div>

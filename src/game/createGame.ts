@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type { PlaceId } from './world/locations';
+import type { CharacterCard } from './world/interactions';
 import type { GridPoint } from './world/isometric';
 import { DEFAULT_AVATAR_PALETTE, type AvatarPalette } from './world/avatar';
 import { CampusScene, type BenchAction } from './scenes/CampusScene';
@@ -15,9 +16,10 @@ export function createCampusGame(
   onLocalMove?: (tile: GridPoint) => void,
   avatarPalette: AvatarPalette = DEFAULT_AVATAR_PALETTE,
   onBenchAction?: (action: BenchAction) => void,
-  onPlaceReady?: (id: PlaceId, count: number) => void
+  onPlaceReady?: (id: PlaceId, count: number) => void,
+  onCharacterSelected?: (card: CharacterCard | null) => void
 ): CampusGameHandle {
-  const scene = new CampusScene(displayName, onLocalMove, avatarPalette, onBenchAction, onPlaceReady);
+  const scene = new CampusScene(displayName, onLocalMove, avatarPalette, onBenchAction, onPlaceReady, onCharacterSelected);
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent,

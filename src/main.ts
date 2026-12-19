@@ -6,6 +6,8 @@ import { bindAvatarEditor, renderAvatarEditor } from './ui/avatar-editor';
 import { mountWelcome } from './ui/welcome';
 import { drawAvatarCanvas } from './game/art/avatar-art';
 import { PLACE_LIST, PLACES, type PlaceId } from './game/world/locations';
+import type { CharacterCard } from './game/world/interactions';
+import { mountRoomNavigator } from './ui/room-navigator';
 import type { AvatarEmote } from './game/world/controls';
 
 import './styles.css';
@@ -21,6 +23,35 @@ const studentNameInput = document.querySelector<HTMLInputElement>('#student-name
 let activeCampusRoom: CampusRoom | null = null;
 let currentPlace: PlaceId = 'patio';
 let travelTo: ((id: PlaceId) => boolean) | null = null;
+let clearSelected: (()=>void)|undefined;
+let approachSelected: ((greet:boolean)=>boolean)|undefined;
+const selectedCard=document.querySelector<HTMLElement>('#character-card');
+const cardClose=document.querySelector<HTMLButtonElement>('#character-card-close');
+cardClose?.addEventListener('click',()=>clearSelected?.());
+
+function showCharacterCard(card:CharacterCard|null):void{
+  if(!selectedCard)return;
+  selectedCard.hidden=!card;
+  if(!card)return;
+  const name=selectedCard.querySelector<HTMLElement>('#character-card-name')!;
+  const caption=selectedCard.querySelector<HTMLElement>('#character-card-status')!;
+  const art=selectedCard.querySelector<HTMLImageElement>('#character-card-art')!;
+  name.textContent=card.name;
+  caption.textContent=card.kind==='self'?'Seu estudante':card.kind==='demo'?'Colega demonstrativo':'Jogador conectado';
+  art.src=drawAvatarCanvas(card.palette,'south-east').toDataURL('image/png');
+  const actions=selectedCard.querySelector<HTMLElement>('#character-card-actions')!;
+  actions.replaceChildren();
+  const action=(label:string,callback:()=>void):void=>{
+    const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.addEventListener('click',callback);actions.append(btn);
+  };
+  if(card.kind==='self'){
+    action('Mudar visual',()=>{clearSelected?.();document.querySelector<HTMLButtonElement>('[data-panel="avatar"]')?.click();});
+    action('Meu perfil',()=>{clearSelected?.();document.querySelector<HTMLButtonElement>('[data-panel="profile"]')?.click();});
+  }else{
+    action('Ir até',()=>{if(approachSelected?.(false))clearSelected?.();});
+    if(card.kind==='demo')action('Cumprimentar',()=>{if(approachSelected?.(true))clearSelected?.();});
+  }
+}
 const visitedPlaces = new Set<PlaceId>(['patio']);
 const AVATAR_STORAGE_KEY = 'campus-life-avatar-v1';
 let currentAvatarPalette = loadSavedAvatarPalette();
@@ -117,7 +148,7 @@ entryForm?.addEventListener('submit', async (event) => {
         const back = document.querySelector<HTMLButtonElement>('#return-patio');
         if (back) back.hidden = id === 'patio';
         const agenda = document.querySelector<HTMLElement>('.event-card');
-        if (agenda) agenda.hidden = id !== 'patio';
+        if (agenda) agenda.hidden = true;
         const oldRoom = activeCampusRoom;
         activeCampusRoom = null;
         if (oldRoom) void oldRoom.disconnect().catch(() => undefined);
@@ -147,8 +178,11 @@ entryForm?.addEventListener('submit', async (event) => {
         }).catch((error: unknown) => {
           console.warn('Multiplayer indisponível; mantendo o modo local.', error);
         });
-      }
+      },
+      showCharacterCard
     );
+    clearSelected=()=>gameHandle.scene.clearSelection();
+    approachSelected=(greet)=>gameHandle.scene.approachSelected(greet);
     travelTo = (id) => gameHandle.scene.travelTo(id);
     showLocalBubble = (message) => gameHandle.scene.showChatBubble(message);
     benchButton?.addEventListener('click', () => gameHandle.scene.toggleBenchSeat());
@@ -220,7 +254,7 @@ const panelContent: Record<string, { title: string; html: string }> = {
     html: '<div class="event-panel-card"><span>ESPORTE UNIVERSITÁRIO</span><strong>Conheça as atléticas</strong><small>Torcida, integração e identidade dos cursos</small></div><div class="inventory-grid"><div><span><svg class="pixel-icon" viewBox="0 0 32 32"><use href="#icon-athletics"></use></svg></span><small>Futebol</small></div><div><span><svg class="pixel-icon" viewBox="0 0 32 32"><use href="#icon-athletics"></use></svg></span><small>Basquete</small></div><div><span><svg class="pixel-icon" viewBox="0 0 32 32"><use href="#icon-athletics"></use></svg></span><small>Vôlei</small></div><div><span><svg class="pixel-icon" viewBox="0 0 32 32"><use href="#icon-trophy"></use></svg></span><small>Competições</small></div></div><p class="panel-note">Espaço demonstrativo. As atléticas oficiais poderão ter páginas próprias mediante autorização.</p>'
   },
   map: {
-    title: 'Mapa do campus',
+    title: 'Locais do campus',
     html: ''
   },
   settings: {
@@ -239,6 +273,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-panel]').forEach((button) =>
     const key = button.dataset.panel;
     if (!key || !panelContent[key] || !infoPanel || !infoPanelTitle || !infoPanelContent) return;
 
+    clearSelected?.();
     const isAlreadyOpen = !infoPanel.hidden && infoPanelTitle.textContent === panelContent[key].title;
     document.querySelectorAll('.nav-button').forEach((item) => item.classList.remove('is-selected'));
     if (button.classList.contains('nav-button') && !isAlreadyOpen) button.classList.add('is-selected');
@@ -271,13 +306,9 @@ closeInfoPanel?.addEventListener('click', () => {
 
 function renderPlaceMap(): void {
   if (!infoPanelContent) return;
-  infoPanelContent.innerHTML = '<div class="place-map-head"><span>EXPLORE O CAMPUS</span><strong>Onde vamos?</strong><small>Escolha um espaço para entrar.</small></div><div class="place-map-list">' +
-    PLACE_LIST.map(place => `<button type="button" class="place-card ${place.id === currentPlace ? 'is-current' : ''}" data-place="${place.id}" ${place.id === currentPlace ? 'disabled aria-current="location"' : ''}><span class="place-icon" style="--place-accent:#${place.accent.toString(16).padStart(6,'0')}">${place.icon}</span><span class="place-info"><strong>${place.name}</strong><small>${place.description}</small></span><span class="place-arrow">${place.id===currentPlace?'Aqui':'→'}</span></button>`).join('') +
-    '</div><p class="panel-note">Cenários virtuais inspirados na vida universitária.</p>';
-  infoPanelContent.querySelectorAll<HTMLButtonElement>('[data-place]').forEach(button => button.addEventListener('click', () => {
-    const destination = button.dataset.place as PlaceId;
-    if (travelTo?.(destination)) closeInfoPanel?.click();
-  }));
+  mountRoomNavigator(infoPanelContent,currentPlace,visitedPlaces,(id)=>{
+    if(travelTo?.(id))closeInfoPanel?.click();
+  });
 }
 document.querySelector('#return-patio')?.addEventListener('click', () => travelTo?.('patio'));
 

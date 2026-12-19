@@ -5,7 +5,7 @@ import type { Fixture, Place } from '../world/locations';
 type P=ScreenPoint;
 type G=Phaser.GameObjects.Graphics;
 type Project=(tile:GridPoint)=>P;
-const ink=0x524950;
+const ink=0x45404c;
 const p=(x:number,y:number):P=>({x:Math.round(x),y:Math.round(y)});
 const up=(a:P,z:number):P=>p(a.x,a.y-z);
 const tint=(c:number,k:number):number=>[16,8,0].reduce((n,s)=>n|(Math.min(255,Math.round(((c>>s)&255)*k))<<s),0);
@@ -34,7 +34,10 @@ function sign(scene:Phaser.Scene,a:P,content:string,depth:number,background=0x53
 }
 function wallPanel(g:G,a:P,b:P,h:number,color:number):void{
   poly(g,[a,b,up(b,h),up(a,h)],color,ink,2);
-  line(g,up(a,7),up(b,7),tint(color,.73),5);
+  poly(g,[a,b,up(b,23),up(a,23)],tint(color,.84));
+  line(g,up(a,24),up(b,24),tint(color,.70),2);
+  line(g,up(a,6),up(b,6),tint(color,.62),4);
+  line(g,up(a,27),up(b,27),tint(color,1.12),2);
   line(g,up(a,h),up(b,h),tint(color,1.16),3);
 }
 function window(g:G,a:P,b:P):void{
@@ -47,13 +50,15 @@ function window(g:G,a:P,b:P):void{
 }
 function createFloor(scene:Phaser.Scene,project:Project,place:Place):void{
   const bg=scene.add.graphics().setDepth(-4000);
-  for(let y=0;y<720;y+=18)rect(bg,0,y,1280,19,tint(0x3a2a43,.83+y/1600));
-  bg.fillStyle(place.accent,.08).fillEllipse(645,395,1050,580);
+  for(let y=0;y<720;y+=18)rect(bg,0,y,1280,19,tint(0x32414c,.80+y/1650));
+  bg.fillStyle(0x121d28,.24).fillEllipse(645,477,1080,435);
+  bg.fillStyle(place.accent,.06).fillEllipse(645,380,1050,580);
   const g=scene.add.graphics().setDepth(-1400);
   slab(g,project,-.5,-.5,place.columns,place.rows,-18,18,0x8e7f82,0xb2a4a6);
   for(let r=0;r<place.rows;r++)for(let c=0;c<place.columns;c++){
     const col=place.floor[(c*7+r*13+c*r)%place.floor.length]!;
-    surface(g,project,c-.5,r-.5,1,1,0,col,tint(col,.79));
+    surface(g,project,c-.5,r-.5,1,1,0,col,tint(col,.76));
+    const a0=project({col:c-.46,row:r-.46}),b0=project({col:c+.46,row:r-.46});line(g,a0,b0,tint(col,1.10));
     if(place.id==='biblioteca'||place.id==='ginasio'||place.id==='convivencia'){
       const a=project({col:c-.5,row:r-.18}),b=project({col:c+.5,row:r-.18});line(g,a,b,tint(col,.89));
     }
@@ -67,6 +72,12 @@ function createFloor(scene:Phaser.Scene,project:Project,place:Place):void{
     const court=area(project,1.5,2.5,14,9,4);g.lineStyle(3,0xfff5df,1).strokePoints(court.map(q=>new Phaser.Geom.Point(q.x,q.y)),true);
     line(g,up(project({col:8.5,row:2.5}),4),up(project({col:8.5,row:11.5}),4),0xfff5df,3);
     const center=up(project({col:8.5,row:7}),4);g.lineStyle(3,0xfff5df,1).strokeEllipse(center.x,center.y,106,53);
+  }else if(place.id==='auditorio'){
+    surface(g,project,7,3,2,10,1,0x6f294d,0xae6689);
+    surface(g,project,1,11,15,1,1,0x6f294d,0xae6689);
+  }else if(place.id==='recepcao'){
+    surface(g,project,5.5,3,6,3,1,0xaa5a78,0x7d3d60);
+    const rug=area(project,5.8,3.2,5.4,2.6,2);g.lineStyle(2,0xf5dfcc,1).strokePoints(rug.map(q=>new Phaser.Geom.Point(q.x,q.y)),true);
   }else if(place.id==='convivencia'){
     surface(g,project,2.5,4.5,11,4.7,1,0x996d98,0x70506f);
     const points=area(project,2.8,4.8,10.4,4.1,2);g.lineStyle(2,0xe2b7ca,1).strokePoints(points.map(q=>new Phaser.Geom.Point(q.x,q.y)),true);
@@ -176,6 +187,35 @@ function createFixture(scene:Phaser.Scene,project:Project,item:Fixture):void{
       for(const x of [-12,-6,0,6,12])line(g,p(a.x+x,a.y-77),p(a.x+x*.45,a.y-61),0xe7e3e1);
       line(g,p(a.x-7,a.y-61),p(a.x+7,a.y-61),0xe7e3e1);break;
     }
+    case 'computer':{
+      legs(29);box(27,5,color,0xe4d6c1);
+      for(let i=0;i<w;i++){
+        const a=up(project({col:col+i,row}),32);
+        rect(g,a.x-12,a.y-24,24,17,0x323e4e);rect(g,a.x-10,a.y-22,20,13,0x7cc2cc);
+        rect(g,a.x-9,a.y-21,18,3,0x456784);rect(g,a.x-7,a.y-16,7,5,0xc0e2e3);
+        rect(g,a.x-2,a.y-7,4,5,0x3e4650);rect(g,a.x-6,a.y-2,12,2,0x3e4650);
+        surface(g,project,col+i-.22,row+.14,.42,.24,33,0xd7dfe1,0x586575);
+      }break;
+    }
+    case 'stage':{
+      box(0,18,color,0xc4a38c);const a=up(project({col:col+5,row:row+d-.3}),19);
+      rect(g,a.x-10,a.y-40,20,40,0x614552);rect(g,a.x-13,a.y-45,26,7,0xa56b86);
+      rect(g,a.x-1,a.y-55,2,12,0x352d39);rect(g,a.x-2,a.y-57,8,3,0x352d39);break;
+    }
+    case 'theater':{
+      for(let i=0;i<w;i++){
+        slab(g,project,col+i-.37,r,.74,dd,0,13,0x67354f);
+        slab(g,project,col+i-.37,r,.74,dd,13,9,color,tint(color,1.25));
+        slab(g,project,col+i-.37,r,.74,.16,22,21,color,tint(color,1.16));
+        for(const x of [col+i-.37,col+i+.28])slab(g,project,x,r,.08,dd,20,9,0x68485f);
+      }break;
+    }
+    case 'reception':{
+      box(0,36,color,tint(color,1.2));box(36,6,0xe5d1c3,0xffefdf);
+      const a=up(project({col:col+3,row:row+d-.05}),15);rect(g,a.x-21,a.y-8,42,18,0xb11b64);rect(g,a.x-15,a.y-3,30,3,0xffb5d2);rect(g,a.x-10,a.y+3,20,2,0xf9e4ed);
+      for(const i of [1,w-2]){const q=up(project({col:col+i,row}),42);rect(g,q.x-13,q.y-20,26,15,0x364a59);rect(g,q.x-11,q.y-18,22,11,0x82c7c8);rect(g,q.x-2,q.y-5,4,5,0x364a59);}
+      break;
+    }
     case 'chair':box(0,13,color);break;
   }
 }
@@ -183,10 +223,11 @@ export function createIndoorEnvironment(scene:Phaser.Scene,project:Project,place
   createFloor(scene,project,place);
   place.fixtures.forEach(item=>createFixture(scene,project,item));
   // Seat tiles are walkable; their low chairs deliberately sit behind the student's feet.
-  if(place.id!=='ginasio'&&place.id!=='convivencia'){
+  if(place.id!=='ginasio'){
     for(const {seatTile} of place.seats){
       const a=project(seatTile),g=scene.add.graphics().setDepth(a.y-1);
-      slab(g,project,seatTile.col-.27,seatTile.row-.27,.54,.54,0,13,place.accent,0xd9c1b1);
+      for(const x of [-.24,.2])for(const y of [-.24,.2])slab(g,project,seatTile.col+x,seatTile.row+y,.07,.07,0,10,0x514652);
+      slab(g,project,seatTile.col-.31,seatTile.row-.31,.62,.62,10,5,place.accent,tint(place.accent,1.35));
       line(g,p(a.x-9,a.y-10),p(a.x-9,a.y+3),ink,2);line(g,p(a.x+9,a.y-10),p(a.x+9,a.y+3),ink,2);
     }
   }
