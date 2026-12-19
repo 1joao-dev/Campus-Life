@@ -118,3 +118,7 @@ npm run build
 ## Status
 
 **Protótipo jogável em evolução.** O pátio é uma representação conceitual, não uma reprodução arquitetônica certificada. Para aproximar o mapa da estrutura real da Afya UNINOVAFAPI, serão necessárias referências autorizadas, como fotos dos ambientes, planta ou mapa fornecido pela instituição.
+
+## Versão 0.4 — Campus explorável
+
+Sete cenários virtuais originais: pátio, biblioteca, cantina, centro de convivência, laboratórios, sala de aula e ginásio. O mapa permite trocar de ambiente; os cenários internos são conceituais e contam com colisões, avatares demonstrativos, chat local e assentos. O canal multiplayer existente permanece restrito ao pátio quando configurado. Os sprites foram redesenhados em pixel art, com animações e opções de aparência preservadas.

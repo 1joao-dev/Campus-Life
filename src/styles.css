@@ -1006,3 +1006,22 @@ body.in-game .profile-avatar img { width: 28px; height: 46px; object-fit: contai
 .camera-tools .world-action[hidden] { display: none; }
 body.in-game .nav-button:focus-visible, body.in-game .profile-chip:focus-visible { outline: 2px solid #ffadd9; outline-offset: 2px; }
 @media (max-width:680px) { .camera-tools .world-action { position: fixed; bottom: calc(76px + env(safe-area-inset-bottom)); left: 54px; min-height: 38px; } }
+
+/* Navegação entre os ambientes do campus. */
+.location-link{background:#4b2c46;color:#ffcee5;border:1px solid #87506d;border-radius:6px;padding:7px 10px;font:700 11px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.location-link:hover,.location-link:focus-visible{background:#8b0047;color:#fff}
+.location-link[hidden],.event-card[hidden]{display:none!important}
+.place-map-head{display:flex;flex-direction:column;gap:4px;padding:12px 10px;background:linear-gradient(120deg,#64304f,#513c59);border:1px solid #9b5377;border-radius:9px;margin-bottom:10px}
+.place-map-head>span{font-size:9px;letter-spacing:.1em;color:#ff9bc9;font-weight:800}
+.place-map-head>strong{font-size:18px;color:#fff}
+.place-map-head>small{font-size:11px;color:#f0dae8}
+.place-map-list{display:grid;gap:7px}
+.place-card{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#241b30;color:#fff;border:1px solid #58435d;padding:8px;border-radius:9px;min-height:59px;cursor:pointer}
+.place-card:hover,.place-card:focus-visible{border-color:#ff91c3;background:#4c2b46}
+.place-card.is-current{border-color:#d65794;background:#50263f;cursor:default}
+.place-icon{height:38px;width:38px;flex:none;display:grid;place-items:center;border-radius:7px;background:color-mix(in srgb,var(--place-accent) 45%,#251c33);border:1px solid color-mix(in srgb,var(--place-accent) 65%,#c8c2ce);font-size:20px;color:#fff}
+.place-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.place-info strong{font-size:12px;line-height:1.25}
+.place-info small{font-size:10px;line-height:1.25;color:#ccbfd2}
+.place-arrow{color:#ff9bce;font-size:13px;font-weight:800}
+@media(max-width:680px){.location-link{padding:6px;font-size:10px}.world-caption{max-width:calc(100vw - 16px);gap:6px!important}.world-caption strong{max-width:135px}.place-card{min-height:54px}.location-link#return-patio{font-size:9px}}

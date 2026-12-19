@@ -5,6 +5,7 @@ import { DEFAULT_AVATAR_PALETTE, normalizeAvatarPalette, type AvatarPalette } fr
 import { bindAvatarEditor, renderAvatarEditor } from './ui/avatar-editor';
 import { mountWelcome } from './ui/welcome';
 import { drawAvatarCanvas } from './game/art/avatar-art';
+import { PLACE_LIST, PLACES, type PlaceId } from './game/world/locations';
 
 import './styles.css';
 import './realtime/realtime.css';
@@ -17,6 +18,9 @@ const enterButton = document.querySelector<HTMLButtonElement>('#enter-campus');
 const welcomeStatus = document.querySelector<HTMLElement>('#welcome-status');
 const studentNameInput = document.querySelector<HTMLInputElement>('#student-name');
 let activeCampusRoom: CampusRoom | null = null;
+let currentPlace: PlaceId = 'patio';
+let travelTo: ((id: PlaceId) => boolean) | null = null;
+const visitedPlaces = new Set<PlaceId>(['patio']);
 const AVATAR_STORAGE_KEY = 'campus-life-avatar-v1';
 let currentAvatarPalette = loadSavedAvatarPalette();
 const welcome = mountWelcome(currentAvatarPalette);
@@ -97,20 +101,51 @@ entryForm?.addEventListener('submit', async (event) => {
           benchButton.hidden = action === null;
           benchButton.textContent = action === 'stand' ? 'Levantar' : 'Sentar';
         }
+      },
+      (id, count) => {
+        currentPlace = id;
+        visitedPlaces.add(id);
+        const place = PLACES[id];
+        const caption = document.querySelector<HTMLElement>('#current-place');
+        const topLocation = document.querySelector<HTMLElement>('#top-location');
+        if (caption) caption.textContent = place.name.toUpperCase();
+        if (topLocation) topLocation.textContent = place.name.toUpperCase() + ' · TERESINA, PI';
+        const back = document.querySelector<HTMLButtonElement>('#return-patio');
+        if (back) back.hidden = id === 'patio';
+        const agenda = document.querySelector<HTMLElement>('.event-card');
+        if (agenda) agenda.hidden = id !== 'patio';
+        const oldRoom = activeCampusRoom;
+        activeCampusRoom = null;
+        if (oldRoom) void oldRoom.disconnect().catch(() => undefined);
+        updateOnlineCount(count);
+        updateRoomStatus('demo');
+        if (chatMessages) chatMessages.innerHTML = '';
+        appendSystemChatMessage('Você chegou: ' + place.name + '.');
+        if (id !== 'patio') return;
+        const room = new CampusRoom(displayName, {
+          onPlayersChanged: (players: CampusPlayer[]) => {
+            if (activeCampusRoom !== room || currentPlace !== 'patio') return;
+            gameHandle.scene.syncRemotePlayers(players);
+            if (room.isConnected) updateOnlineCount(players.length + 1);
+          },
+          onChatMessage: (message: CampusChatMessage) => {
+            if (activeCampusRoom !== room || currentPlace !== 'patio') return;
+            appendChatMessage(message);
+            gameHandle.scene.showChatBubble(message.message, message.userId);
+          },
+          onConnectionStatus: (status: CampusConnectionStatus) => {
+            if (activeCampusRoom === room && currentPlace === 'patio') updateRoomStatus(status);
+          }
+        }, currentAvatarPalette);
+        activeCampusRoom = room;
+        void room.connect(PLAYER_START).then(() => {
+          if (activeCampusRoom !== room) return room.disconnect();
+        }).catch((error: unknown) => {
+          console.warn('Multiplayer indisponível; mantendo o modo local.', error);
+        });
       }
     );
-    const room = new CampusRoom(displayName, {
-      onPlayersChanged: (players: CampusPlayer[]) => {
-        gameHandle.scene.syncRemotePlayers(players);
-        updateOnlineCount(players.length + 1);
-      },
-      onChatMessage: (message: CampusChatMessage) => {
-        appendChatMessage(message);
-        gameHandle.scene.showChatBubble(message.message, message.userId);
-      },
-      onConnectionStatus: (status: CampusConnectionStatus) => updateRoomStatus(status)
-    }, currentAvatarPalette);
-    activeCampusRoom = room;
+    travelTo = (id) => gameHandle.scene.travelTo(id);
     showLocalBubble = (message) => gameHandle.scene.showChatBubble(message);
     benchButton?.addEventListener('click', () => gameHandle.scene.toggleBenchSeat());
     document.querySelector('#zoom-in')?.addEventListener('click', () => gameHandle.scene.changeZoom(.35));
@@ -118,13 +153,10 @@ entryForm?.addEventListener('submit', async (event) => {
     document.querySelector('#zoom-reset')?.addEventListener('click', () => gameHandle.scene.changeZoom(0));
     applyAvatarToScene = (palette) => {
       gameHandle.scene.setAvatarPalette(palette);
-      void room.updateAvatar(palette).catch((error: unknown) => {
+      void activeCampusRoom?.updateAvatar(palette).catch((error: unknown) => {
         console.warn('Não foi possível sincronizar a aparência no multiplayer.', error);
       });
     };
-    void room.connect(PLAYER_START).catch((error: unknown) => {
-      console.warn('Multiplayer indisponível; mantendo o modo local.', error);
-    });
     if (currentStudent) currentStudent.textContent = displayName;
     welcome.destroy();
     document.body.classList.add('in-game');
@@ -208,6 +240,8 @@ document.querySelectorAll<HTMLButtonElement>('[data-panel]').forEach((button) =>
     infoPanelTitle.textContent = panelContent[key].title;
     infoPanelContent.innerHTML = panelContent[key].html;
     if (key === 'avatar') showAvatarEditor();
+    if (key === 'map') renderPlaceMap();
+    if (key === 'achievements') { const explore = infoPanelContent.querySelector('.event-panel-card:nth-child(2) small'); if(explore) explore.textContent = 'Locais visitados · ' + visitedPlaces.size + '/' + PLACE_LIST.length; }
     infoPanel.hidden = false;
   });
 });
@@ -216,6 +250,19 @@ closeInfoPanel?.addEventListener('click', () => {
   if (infoPanel) infoPanel.hidden = true;
   document.querySelectorAll('.nav-button').forEach((item) => item.classList.remove('is-selected'));
 });
+
+
+function renderPlaceMap(): void {
+  if (!infoPanelContent) return;
+  infoPanelContent.innerHTML = '<div class="place-map-head"><span>EXPLORE O CAMPUS</span><strong>Onde vamos?</strong><small>Escolha um espaço para entrar.</small></div><div class="place-map-list">' +
+    PLACE_LIST.map(place => `<button type="button" class="place-card ${place.id === currentPlace ? 'is-current' : ''}" data-place="${place.id}" ${place.id === currentPlace ? 'disabled aria-current="location"' : ''}><span class="place-icon" style="--place-accent:#${place.accent.toString(16).padStart(6,'0')}">${place.icon}</span><span class="place-info"><strong>${place.name}</strong><small>${place.description}</small></span><span class="place-arrow">${place.id===currentPlace?'Aqui':'→'}</span></button>`).join('') +
+    '</div><p class="panel-note">Cenários virtuais inspirados na vida universitária.</p>';
+  infoPanelContent.querySelectorAll<HTMLButtonElement>('[data-place]').forEach(button => button.addEventListener('click', () => {
+    const destination = button.dataset.place as PlaceId;
+    if (travelTo?.(destination)) closeInfoPanel?.click();
+  }));
+}
+document.querySelector('#return-patio')?.addEventListener('click', () => travelTo?.('patio'));
 
 const chatDock = document.querySelector<HTMLElement>('#chat-dock');
 const chatMinimize = document.querySelector<HTMLButtonElement>('#chat-minimize');
@@ -286,7 +333,7 @@ function updateRoomStatus(status: CampusConnectionStatus): void {
     appendSystemChatMessage('Não foi possível conectar ao multiplayer. Você continua no modo local.');
   } else {
     if (onlineLabel) onlineLabel.textContent = 'avatares demonstrativos';
-    if (channelStatus) channelStatus.textContent = 'CANAL GERAL · DEMONSTRAÇÃO';
+    if (channelStatus) channelStatus.textContent = PLACES[currentPlace].name.toUpperCase() + ' · DEMONSTRAÇÃO';
   }
 }
 

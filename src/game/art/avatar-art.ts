@@ -1,115 +1,144 @@
 import type { AvatarFacing, AvatarPalette } from '../world/avatar';
 
 export type AvatarPose = 'idle' | 'stride-a' | 'stride-b' | 'seated';
-export const AVATAR_PIXEL_WIDTH = 32;
+export const AVATAR_PIXEL_WIDTH = 36;
 export const AVATAR_PIXEL_HEIGHT = 52;
+export const AVATAR_SCALE = 1.8;
 
 function shade(color: number, factor: number): string {
   const channel = (shift: number): number => Math.min(255, Math.round(((color >> shift) & 255) * factor));
   return `rgb(${channel(16)},${channel(8)},${channel(0)})`;
 }
 
-/** Original Campus Life student art. All parts use a shared, crisp pixel grid. */
+type Pixel = readonly [number, number];
+
+/** Original pixel sprites with a three-quarter silhouette, articulated limbs and hand-drawn pixel clusters. */
 export function drawAvatarCanvas(palette: AvatarPalette, facing: AvatarFacing = 'east', pose: AvatarPose = 'idle'): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
-  canvas.width = AVATAR_PIXEL_WIDTH;
-  canvas.height = AVATAR_PIXEL_HEIGHT;
+  canvas.width = AVATAR_PIXEL_WIDTH; canvas.height = AVATAR_PIXEL_HEIGHT;
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
   ctx.imageSmoothingEnabled = false;
-  const outline = '#29202c';
-  const skin = shade(palette.skin, 1);
-  const skinShadow = shade(palette.skin, .77);
-  const skinLight = shade(palette.skin, 1.16);
-  const hair = shade(palette.hair, 1);
-  const hairLight = shade(palette.hair, 1.55);
-  const shirt = shade(palette.shirt, 1);
-  const shirtShadow = shade(palette.shirt, .69);
-  const shirtLight = shade(palette.shirt, 1.21);
-  const pants = shade(palette.pants, 1);
-  const pantLight = shade(palette.pants, 1.23);
-  const accent = shade(palette.accent, 1);
-  const backpack = shade(palette.backpack, 1);
-  const back = facing === 'west' || facing === 'north';
-  if (facing === 'south' || facing === 'west') { ctx.translate(32, 0); ctx.scale(-1, 1); }
-  const seated = pose === 'seated';
-  if (seated) ctx.translate(0, 5);
-  const step = pose === 'stride-a' ? 1 : pose === 'stride-b' ? -1 : 0;
-  const rect = (x: number, y: number, w: number, h: number, color: string): void => {
-    ctx.fillStyle = color; ctx.fillRect(x, y, w, h);
+  const ink = '#302631', skin = shade(palette.skin, 1), skinDark = shade(palette.skin, .72), skinLight = shade(palette.skin, 1.19);
+  const hair = shade(palette.hair, 1), hairDark = shade(palette.hair, .62), hairLight = shade(palette.hair, 1.55);
+  const shirt = shade(palette.shirt, 1), shirtDark = shade(palette.shirt, .66), shirtLight = shade(palette.shirt, 1.24);
+  const pants = shade(palette.pants, 1), pantsDark = shade(palette.pants, .68), pantsLight = shade(palette.pants, 1.33);
+  const accent = shade(palette.accent, 1), bag = shade(palette.backpack, 1);
+  const back = facing === 'north' || facing === 'west';
+  if (facing === 'south' || facing === 'west') { ctx.translate(36, 0); ctx.scale(-1, 1); }
+  const sit = pose === 'seated';
+  const stride = pose === 'stride-a' ? 1 : pose === 'stride-b' ? -1 : 0;
+  if (sit) ctx.translate(0, 6);
+  const rect = (x: number,y: number,w: number,h: number,c: string): void => { ctx.fillStyle=c; ctx.fillRect(x,y,w,h); };
+  // Integer scanlines, not anti-aliased vector contours.
+  const poly = (points: readonly Pixel[], color: string, dx=0, dy=0): void => {
+    const ys=points.map(p=>p[1]); ctx.fillStyle=color;
+    for(let y=Math.min(...ys);y<Math.max(...ys);y++){
+      const cross:number[]=[];
+      for(let i=0;i<points.length;i++){const a=points[i]!,b=points[(i+1)%points.length]!;
+        if((a[1]<=y+.5 && b[1]>y+.5)||(b[1]<=y+.5 && a[1]>y+.5)) cross.push(a[0]+(y+.5-a[1])*(b[0]-a[0])/(b[1]-a[1]));
+      }
+      cross.sort((a,b)=>a-b);
+      for(let i=0;i+1<cross.length;i+=2){const l=Math.ceil(cross[i]!-.5),r=Math.ceil(cross[i+1]!-.5);if(r>l)ctx.fillRect(l+dx,y+dy,r-l,1);}
+    }
   };
-  const block = (x: number, y: number, w: number, h: number, color: string, edge = outline): void => {
-    rect(x, y, w, h, edge); rect(x + 1, y + 1, w - 2, h - 2, color);
+  const limb = (x:number,y:number,front:boolean,step:number):void=>{
+    if(sit){
+      poly([[x,y],[x+7,y],[x+12,y+5],[x+11,y+9],[x+5,y+9],[x+1,y+5]],ink);
+      poly([[x+1,y+1],[x+6,y+1],[x+11,y+5],[x+10,y+7],[x+5,y+7]],front?pants:pantsDark);
+      rect(x+9,y+7,6,3,ink);rect(x+10,y+8,4,1,'#e8e8e7');
+    } else {
+      const off=step*2;
+      poly([[x,y],[x+7,y],[x+6+off,y+9],[x+5+off,y+14],[x+off,y+14],[x-1+off,y+8]],ink);
+      poly([[x+1,y+1],[x+6,y+1],[x+5+off,y+9],[x+4+off,y+13],[x+off+1,y+13],[x+off,y+8]],front?pants:pantsDark);
+      poly([[x+2,y+1],[x+4,y+1],[x+2+off,y+11],[x+1+off,y+11]],front?pantsLight:pants);
+      poly([[x+off-1,y+12],[x+off+5,y+12],[x+off+8,y+15],[x+off+8,y+17],[x+off-2,y+17],[x+off-2,y+15]],ink);
+      rect(x+off,y+14,5,1,'#50535a');rect(x+off-1,y+16,8,1,'#dedbd7');
+    }
   };
-  // Far arm, shoe and leg sit behind the body.
-  block(7, 28 - step, 6, 12, shirtShadow);
-  block(7, 36 - step, 5, 5, skinShadow);
-  if (seated) {
-    block(10, 37, 10, 7, pants); block(17, 40, 9, 5, outline); rect(18, 41, 6, 2, '#f4eee5');
-  } else {
-    block(11 - step, 38, 7, 10 - step, pants); rect(12 - step, 40, 2, 5, pantLight);
-    block(10 - step, 46 - step, 9, 5, '#33333b'); rect(11 - step, 48 - step, 7, 1, '#e2e4e5');
-    block(18 + step, 38, 8, 11 + step, pants); rect(19 + step, 40, 2, 6, pantLight);
-    block(18 + step, 47 + step, 10, 5 - Math.max(0, step), '#36343e'); rect(19 + step, 49 + step, 8, 1, '#f2eee9');
+  // Far arm, articulated pants and angled shoes.
+  const arm = (x:number,y:number,front:boolean,step:number):void=>{
+    poly([[x,y],[x+5,y],[x+6,y+7],[x+5+step,y+13],[x+1+step,y+13],[x-1,y+8]],ink);
+    poly([[x+1,y+1],[x+4,y+1],[x+5,y+7],[x+4+step,y+11],[x+2+step,y+11],[x,y+7]],front?shirt:shirtDark);
+    poly([[x+step,y+10],[x+5+step,y+10],[x+5+step,y+14],[x+3+step,y+15],[x+step,y+14]],ink);
+    rect(x+1+step,y+11,3,3,front?skin:skinDark);rect(x+1+step,y+11,1,2,skinLight);
+  };
+  arm(8,25,false,-stride); limb(13,34,false,-stride); limb(20,34,true,stride);
+  // Slim torso, shoulder line and layered garments.
+  poly([[11,24],[16,21],[22,22],[27,25],[27,35],[24,39],[12,39],[10,34]],ink);
+  poly([[12,25],[16,22],[22,23],[26,26],[25,35],[23,38],[13,38],[11,34]],shirt);
+  poly([[12,26],[15,24],[15,35],[13,36],[12,33]],shirtLight);
+  poly([[23,24],[26,26],[25,35],[23,38],[21,38],[23,30]],shirtDark);
+  rect(14,37,9,1,shirtDark);
+  if(back){
+    poly([[12,24],[18,23],[23,26],[23,35],[21,37],[12,36]],ink);
+    poly([[13,25],[18,24],[22,27],[22,34],[20,36],[13,35]],bag);
+    rect(14,26,5,2,shade(palette.backpack,1.3));rect(14,32,6,2,accent);
+  }else if(palette.shirtStyle==='hoodie'){
+    poly([[14,24],[17,25],[22,24],[21,28],[17,29]],shirtDark);rect(17,28,1,4,accent);rect(21,28,1,4,accent);
+    poly([[15,33],[22,33],[23,36],[14,36]],shirtDark);rect(16,34,5,1,shirtLight);
+  }else if(palette.shirtStyle==='coat'){
+    poly([[15,24],[18,27],[17,31],[14,27]],shirtDark);poly([[22,24],[19,28],[20,31],[23,27]],shirtLight);
+    rect(18,27,2,10,accent);rect(21,32,3,2,shirtDark);rect(22,29,2,2,'#e04b98');
+  }else{
+    rect(16,24,6,2,shirtDark);rect(22,29,3,2,accent);
+    if(!back){rect(12,25,2,9,bag);rect(13,26,1,5,shade(palette.backpack,1.3));}
   }
-  // Backpack and jacket volume.
-  block(back ? 17 : 7, 25, back ? 12 : 10, 15, backpack);
-  rect(back ? 19 : 9, 27, 3, 9, shade(palette.backpack, 1.3));
-  block(11, 25, 14, 16, shirt);
-  rect(12, 27, 3, 12, shirtLight); rect(22, 27, 2, 12, shirtShadow);
-  rect(15, 25, 6, 3, skinShadow);
-  if (back) {
-    block(12, 27, 13, 12, backpack);
-    rect(15, 29, 7, 2, shade(palette.backpack, 1.35)); rect(16, 35, 5, 2, accent);
-  } else if (palette.shirtStyle === 'coat') {
-    rect(16, 28, 3, 12, accent); rect(14, 28, 2, 5, shirtShadow);
-    rect(20, 29, 2, 4, '#f5f0e2'); rect(21, 34, 3, 2, shirtShadow);
-  } else if (palette.shirtStyle === 'hoodie') {
-    rect(15, 27, 6, 3, shirtShadow); rect(16, 30, 1, 4, accent); rect(20, 30, 1, 4, accent);
-    rect(15, 36, 6, 3, shirtShadow);
-  } else {
-    rect(15, 27, 6, 2, shirtShadow); rect(20, 31, 2, 3, accent);
+  arm(24,26,true,stride);
+  // Neck and hair fall behind the face.
+  rect(17,20,6,5,ink);rect(18,21,4,3,skinDark);
+  if(palette.hairStyle==='long'){
+    poly([[9,8],[14,3],[24,4],[28,9],[29,24],[25,29],[21,26],[12,27],[8,22]],ink);
+    poly([[10,8],[14,4],[24,5],[27,10],[28,23],[25,27],[22,25],[13,26],[9,21]],hair);
+    poly([[10,12],[12,11],[13,23],[11,24]],hairLight);
   }
-  block(23, 28 + step, 7, 11, shirtShadow); rect(24, 29 + step, 3, 5, shirt);
-  block(24, 36 + step, 5, 6, skin); rect(25, 37 + step, 1, 3, skinLight);
-  // Head, shaded from above and the left; a distinct angular student silhouette.
-  if (palette.hairStyle === 'long') {
-    block(7, 7, 7, 22, hair); block(22, 8, 6, 21, hair); rect(9, 11, 2, 14, hairLight);
+  if(palette.hairStyle==='bun'){
+    poly([[12,6],[12,3],[15,0],[21,0],[24,3],[24,7]],ink);
+    poly([[13,5],[13,3],[16,1],[20,1],[23,4],[22,6]],hair);rect(15,2,5,1,hairLight);
   }
-  if (palette.hairStyle === 'bun') { block(10, 1, 11, 8, hair); rect(12, 2, 6, 2, hairLight); }
-  rect(11, 5, 13, 2, outline); rect(8, 7, 19, 14, outline); rect(10, 21, 15, 4, outline);
-  rect(11, 7, 13, 3, skinShadow); rect(9, 10, 17, 11, skin); rect(11, 21, 13, 3, skin);
-  rect(10, 11, 4, 9, skinShadow); rect(14, 10, 8, 3, skinLight);
-  rect(25, 15, 2, 5, skinShadow); rect(23, 22, 1, 1, skinShadow);
-  rect(10, 6, 15, 4, hair); rect(8, 9, 5, 7, hair); rect(12, 6, 10, 2, hairLight);
-  if (back) {
-    rect(10, 9, 16, 12, hair); rect(12, 21, 12, 2, hair); rect(13, 9, 3, 8, hairLight);
-    rect(23, 12, 2, 9, shade(palette.hair, .65));
-  } else {
-    rect(15, 14, 2, 3, outline); rect(23, 14, 2, 3, outline);
-    rect(15, 13, 3, 1, hair); rect(22, 13, 3, 1, hair);
-    rect(20, 17, 2, 2, skinShadow); rect(19, 21, 4, 1, '#864349');
-    rect(13, 18, 2, 1, skinLight);
+  // Cheek, jaw and a small profile nose; dark edges follow the contour rather than boxes.
+  poly([[12,5],[22,4],[27,7],[29,11],[29,16],[31,18],[29,20],[28,23],[24,25],[17,24],[12,21],[10,17],[10,10]],ink);
+  poly([[13,6],[22,5],[26,8],[28,12],[28,16],[29,18],[28,19],[27,22],[24,24],[17,23],[13,20],[11,16],[11,11]],skin);
+  poly([[12,10],[15,9],[15,19],[18,22],[24,23],[23,24],[17,23],[13,20],[11,16]],skinDark);
+  poly([[17,8],[24,8],[27,11],[27,14],[24,13],[18,13]],skinLight);
+  if(back){
+    poly([[11,8],[14,5],[23,5],[28,9],[29,17],[26,22],[17,23],[12,20],[10,14]],ink);
+    poly([[12,9],[15,6],[23,6],[27,10],[28,17],[25,21],[17,22],[13,19],[11,14]],hair);
+    poly([[13,10],[16,7],[22,7],[20,10],[15,13],[14,18],[12,16]],hairLight);
+    poly([[25,9],[27,11],[27,17],[25,20],[22,21],[24,16]],hairDark);
+    rect(26,18,2,3,skinDark);
+  }else{
+    rect(18,13,4,1,hairDark);rect(26,13,2,1,hairDark);
+    rect(19,15,3,3,'#f8f2e9');rect(26,15,2,3,'#f8f2e9');
+    rect(20,15,2,3,ink);rect(27,15,1,3,ink);rect(20,15,1,1,'#ffffff');
+    rect(24,18,2,1,skinDark);rect(23,21,4,1,'#8d5050');rect(24,22,2,1,skinLight);
+    rect(13,16,3,4,skinDark);rect(14,16,2,3,skin);
   }
-  switch (palette.hairStyle) {
-    case 'curly':
-      for (const [x, y] of [[8, 6], [12, 4], [17, 3], [22, 5], [25, 8], [7, 10], [11, 9]] as const) {
-        block(x, y, 6, 6, hair); rect(x + 1, y + 1, 3, 2, hairLight);
-      } break;
-    case 'cap':
-      block(8, 4, 19, 7, shirt); rect(10, 5, 11, 2, shirtLight); rect(20, 6, 3, 3, accent);
-      if (!back) { rect(22, 10, 9, 3, outline); rect(22, 10, 7, 1, shirtLight); } break;
-    case 'short': rect(14, 9, 6, 3, hair); rect(21, 8, 4, 2, hair); break;
-    case 'long': rect(11, 9, 5, 4, hair); break;
-    case 'bun': rect(12, 9, 5, 3, hair); break;
+  // Distinct hair silhouettes. Front hair is asymmetrical and sits over the forehead.
+  if(!back){
+    poly([[10,11],[10,7],[14,4],[21,3],[26,5],[29,8],[29,11],[25,10],[23,12],[18,10],[15,13],[12,14]],ink);
+    poly([[11,10],[11,7],[15,5],[21,4],[26,6],[28,9],[25,9],[23,11],[18,9],[15,12],[12,13]],hair);
+    poly([[13,7],[16,5],[21,5],[24,7],[19,7],[15,9]],hairLight);
   }
-  if (palette.accessory === 'glasses' && !back) {
-    rect(13, 13, 6, 1, outline); rect(13, 14, 1, 4, outline); rect(18, 14, 1, 4, outline); rect(13, 18, 6, 1, outline);
-    rect(21, 13, 6, 1, outline); rect(21, 14, 1, 4, outline); rect(26, 14, 1, 4, outline); rect(21, 18, 6, 1, outline);
-    rect(19, 15, 2, 1, outline); rect(14, 14, 3, 1, '#b9e6ec');
-  } else if (palette.accessory === 'headphones') {
-    rect(8, 7, 3, 10, outline); rect(9, 5, 17, 2, outline); rect(26, 7, 2, 10, outline);
-    block(7, 13, 5, 8, accent); block(25, 13, 5, 8, accent);
+  if(palette.hairStyle==='curly'){
+    for(const [x,y] of [[10,7],[13,4],[17,2],[22,3],[26,6],[9,11],[15,8]] as const){
+      poly([[x,y+2],[x+2,y],[x+5,y],[x+7,y+3],[x+6,y+6],[x+1,y+6]],ink);
+      poly([[x+1,y+2],[x+2,y+1],[x+5,y+1],[x+6,y+3],[x+5,y+5],[x+2,y+5]],hair);rect(x+2,y+1,3,1,hairLight);
+    }
+  }else if(palette.hairStyle==='cap'){
+    poly([[10,9],[11,5],[16,2],[23,3],[28,6],[29,10],[23,12],[11,12]],ink);
+    poly([[11,9],[12,6],[16,3],[23,4],[27,7],[28,10],[23,11],[12,11]],shirt);
+    rect(15,5,6,2,shirtLight);rect(23,6,3,3,accent);
+    if(!back){poly([[22,10],[29,9],[34,12],[33,14],[27,14],[22,12]],ink);poly([[23,10],[29,10],[33,12],[28,13],[23,12]],shirtDark);}
+  }else if(palette.hairStyle==='long' && !back){
+    poly([[11,10],[15,9],[15,16],[13,22],[11,22],[9,18]],hairDark);rect(11,12,2,7,hairLight);
+  }
+  if(palette.accessory==='glasses' && !back){
+    rect(17,14,6,1,ink);rect(17,15,1,5,ink);rect(22,15,1,5,ink);rect(17,19,6,1,ink);
+    rect(25,14,5,1,ink);rect(25,15,1,5,ink);rect(29,15,1,5,ink);rect(25,19,5,1,ink);rect(23,16,2,1,ink);rect(14,15,3,1,ink);rect(18,15,3,1,'#b8e2e3');
+  }else if(palette.accessory==='headphones'){
+    poly([[10,15],[10,6],[15,2],[23,2],[28,6],[29,14],[27,14],[26,7],[22,4],[16,4],[12,7],[12,15]],ink);
+    rect(10,13,5,8,ink);rect(11,14,3,6,accent);rect(27,13,4,7,ink);rect(28,14,2,5,accent);
   }
   return canvas;
 }
