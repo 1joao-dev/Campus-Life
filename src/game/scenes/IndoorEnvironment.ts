@@ -198,9 +198,19 @@ function createFixture(scene:Phaser.Scene,project:Project,item:Fixture):void{
       }break;
     }
     case 'stage':{
-      box(0,18,color,0xc4a38c);const a=up(project({col:col+5,row:row+d-.3}),19);
-      rect(g,a.x-10,a.y-40,20,40,0x614552);rect(g,a.x-13,a.y-45,26,7,0xa56b86);
-      rect(g,a.x-1,a.y-55,2,12,0x352d39);rect(g,a.x-2,a.y-57,8,3,0x352d39);break;
+      // A long stage is built in depth-sorted wooden sections so it cannot hide
+      // students standing in front of its left side.
+      g.clear();
+      for(let i=0;i<w;i++){
+        const segment=scene.add.graphics().setDepth(project({col:col+i,row:row+d-1}).y+2);
+        const start=c+i,span=i===w-1?.84:1;
+        slab(segment,project,start,r,span,dd,0,18,color,i%2?0xc7a78f:0xc4a38c);
+        if(i===Math.floor(w/2)){
+          const a=up(project({col:col+i,row:row+d-.55}),19);
+          rect(segment,a.x-10,a.y-40,20,40,0x614552);rect(segment,a.x-13,a.y-45,26,7,0xa56b86);
+          rect(segment,a.x-1,a.y-55,2,12,0x352d39);rect(segment,a.x-2,a.y-57,8,3,0x352d39);
+        }
+      }break;
     }
     case 'theater':{
       for(let i=0;i<w;i++){
